@@ -80,6 +80,7 @@ export type Entry = File | Directory;
 
 export class PortalsFS implements vscode.FileSystemProvider {
     root = new Directory("");
+    private hasWarnedAboutIncompleteSearch = false;
 
     // --- manage file metadata
 
@@ -338,15 +339,11 @@ export class PortalsFS implements vscode.FileSystemProvider {
         return files;
     }
 
-    async searchTextResults(query: vscode.TextSearchQuery, options: vscode.TextSearchOptions, progress: vscode.Progress<vscode.TextSearchResult>) {
+    async searchTextResults(query: vscode.TextSearchQuery, options: vscode.TextSearchOptions, progress: vscode.Progress<vscode.TextSearchResult>): Promise<vscode.TextSearchComplete> {
         const results = await this.searchText(
             query,
             { maxResults: options.maxResults }
         );
-
-        if (results === undefined) {
-            return { limitHit: true };
-        }
 
         for (const match of results.matches) {
             progress.report({
@@ -359,7 +356,12 @@ export class PortalsFS implements vscode.FileSystemProvider {
             });
         }
 
-        return { limitHit: false };
+        // VS Code's legacy text search adapter drops completion messages.
+        if (results.skippedFiles > 0 && !this.hasWarnedAboutIncompleteSearch) {
+            void vscode.window.showWarningMessage(vscode.l10n.t("Search results may be incomplete. Some files couldn't be read from Dataverse."));
+        }
+        this.hasWarnedAboutIncompleteSearch = results.skippedFiles > 0;
+        return { limitHit: results.limitHit };
     }
 
     async searchText(query: vscode.TextSearchQuery, options: { maxResults?: number }): Promise<ISearchQueryResults> {
@@ -368,13 +370,23 @@ export class PortalsFS implements vscode.FileSystemProvider {
 
         const matches: ISearchQueryMatch[] = [];
         const files = await this.iterateDirectory(WebExtensionContext.rootDirectory);
+        let skippedFiles = 0;
 
         // Promises array to store promises for file reads
         const fileReadPromises = files.map(async (file) => {
             // Record start time for file processing
             const startFileTime = Date.now();
 
-            const content = await this.readFile(file);
+            let content: Uint8Array;
+            try {
+                content = await this.readFile(file);
+            } catch (error) {
+                if (error instanceof vscode.FileSystemError && (error.code === 'FileNotFound' || error.code === 'Unavailable')) {
+                    skippedFiles++;
+                    return;
+                }
+                throw error;
+            }
 
             // Convert buffer to string and replace windows line endings with unix line endings
             const text = new TextDecoder().decode(content).replace(/\r\n/g, '\n');
@@ -453,10 +465,11 @@ export class PortalsFS implements vscode.FileSystemProvider {
             webExtensionTelemetryEventNames.WEB_EXTENSION_SEARCH_TEXT,
             {
                 duration: (endTime - startTime).toString(),
+                skippedFiles: skippedFiles.toString(),
             }
         );
 
-        return { matches: matches, limitHit: false };
+        return { matches, limitHit: false, skippedFiles };
     }
 
     // --- lookup
