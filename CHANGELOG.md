@@ -1,5 +1,10 @@
 # Change Log - Power Platform Extension
 
+## 2.0.164
+- Updated Power Platform CLI (pac CLI) to 2.16.1. See the [CLI release notes on NuGet](https://www.nuget.org/packages/Microsoft.PowerApps.CLI/2.16.1).
+- Updated dependencies to address security vulnerabilities.
+- Updated Simplified Chinese translations for Power Pages Copilot deprecation labels.
+
 ## 2.0.163
 - Updated Power Platform CLI (pac CLI) to 2.15.1. See the [CLI release notes on NuGet](https://www.nuget.org/packages/Microsoft.PowerApps.CLI/2.15.1).
 - Power Pages site previews now open in the VS Code integrated browser when available. Older VS Code versions continue to use Microsoft Edge Tools.
