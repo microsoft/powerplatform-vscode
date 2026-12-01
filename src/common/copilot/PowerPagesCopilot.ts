@@ -48,6 +48,7 @@ export class PowerPagesCopilot implements vscode.WebviewViewProvider {
     private loginButtonRendered = false;
     private aibEndpoint: string | null = null;
     private geoName: string | null = null;
+    private isDeprecatedInRegion = false;
     private crossGeoDataMovementEnabledPPACFlag = false;
     private websiteId: string | null;
 
@@ -180,6 +181,13 @@ export class PowerPagesCopilot implements vscode.WebviewViewProvider {
                         LARGE_SELECTION: vscode.l10n.t('Selection is too large. Try making a shorter selection.'),
                         FEATURE_NOT_ENABLED_MESSAGE: vscode.l10n.t("Feature is not enabled for this geo."),
                         COPILOT_SUPPORT_MESSAGE: vscode.l10n.t("Hi! Your Microsoft account doesn’t currently support Copilot. Contact your admin for details."),
+                        EU_DEPRECATION_MESSAGE: vscode.l10n.t({
+                            message: "This preview feature is deprecated, no longer supported in your region, and will be removed in a future release. To get AI coding assistance for your site code, switch to the Power Pages plugin for GitHub Copilot CLI. {0}.",
+                            comment: ["{0} is the Learn more link."],
+                            args: ["{0}"]
+                        }),
+                        EU_DEPRECATION_LINK_TEXT: vscode.l10n.t("Learn more"),
+                        EU_DEPRECATION_LINK_LABEL: vscode.l10n.t("Learn more about Copilot in Power Pages"),
                         COPY_TO_CLIPBOARD_MESSAGE: vscode.l10n.t("Copy to clipboard"),
                         INSERT_CODE_MESSAGE: vscode.l10n.t("Insert code into editor"),
                         AI_CONTENT_MISTAKES_MESSAGE: vscode.l10n.t("AI-generated content can contain mistakes"),
@@ -210,7 +218,7 @@ export class PowerPagesCopilot implements vscode.WebviewViewProvider {
                     });
 
                     if (this.aibEndpoint === COPILOT_UNAVAILABLE) {
-                        this.sendMessageToWebview({ type: 'Unavailable' });
+                        this.showUnavailable();
                         return;
                     } else if (getDisabledOrgList()?.includes(orgID) || getDisabledTenantList()?.includes(tenantId ?? "")) {
                         sendTelemetryEvent({ eventName: CopilotNotAvailableECSConfig, copilotSessionId: sessionID, orgId: orgID, userId: userID });
@@ -451,19 +459,18 @@ export class PowerPagesCopilot implements vscode.WebviewViewProvider {
         sendTelemetryEvent({ eventName: CopilotOrgChangedEvent, copilotSessionId: sessionID, orgId: orgID });
 
         const intelligenceAPIEndpointInfo = await ArtemisService.getIntelligenceEndpoint(orgID, sessionID, environmentId, this.websiteId);
-        if (!intelligenceAPIEndpointInfo.intelligenceEndpoint) {
-            this.sendMessageToWebview({ type: 'Unavailable' });
+        if (orgID !== activeOrg.OrgId) {
             return;
         }
         this.aibEndpoint = intelligenceAPIEndpointInfo.intelligenceEndpoint;
         this.geoName = intelligenceAPIEndpointInfo.geoName;
+        this.isDeprecatedInRegion = intelligenceAPIEndpointInfo.isDeprecatedInRegion === true;
         this.crossGeoDataMovementEnabledPPACFlag = intelligenceAPIEndpointInfo.crossGeoDataMovementEnabledPPACFlag;
-
 
         const copilotAvailabilityStatus = checkCopilotAvailability(this.aibEndpoint, orgID, sessionID, tenantId);
 
         if (!copilotAvailabilityStatus) {
-            this.sendMessageToWebview({ type: 'Unavailable' });
+            this.showUnavailable();
             return;
         } else {
             this.sendMessageToWebview({ type: 'Available' });
@@ -472,6 +479,10 @@ export class PowerPagesCopilot implements vscode.WebviewViewProvider {
         if (IS_DESKTOP && this._view?.visible) {
             showConnectedOrgMessage(environmentName, activeOrgUrl);
         }
+    }
+
+    private showUnavailable(): void {
+        this.sendMessageToWebview({ type: this.isDeprecatedInRegion ? 'DeprecatedInRegion' : 'Unavailable' });
     }
 
     private async intelligenceAPIAuthenticationHandler(accessToken: string, user: string, userId: string) {

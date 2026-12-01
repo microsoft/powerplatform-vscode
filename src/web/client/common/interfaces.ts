@@ -37,4 +37,5 @@ export interface ISearchQueryMatch {
 export interface ISearchQueryResults {
     matches: ISearchQueryMatch[];
     limitHit: boolean;
+    skippedFiles: number;
 }
