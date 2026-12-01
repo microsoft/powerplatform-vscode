@@ -9,7 +9,7 @@ import { sendApiRequest } from "./IntelligenceApiService";
 import { authenticateUserInVSCode, dataverseAuthentication, getOIDFromToken, intelligenceAPIAuthentication } from "../services/AuthenticationProvider";
 import { v4 as uuidv4 } from 'uuid'
 import { PacWrapper } from "../../client/pac/PacWrapper";
-import { ADX_ENTITYFORM, ADX_ENTITYLIST, AUTH_CREATE_FAILED, AUTH_CREATE_MESSAGE, AuthProfileNotFound, COPILOT_UNAVAILABLE, CopilotStylePathSegments, EXPLAIN_CODE, GITHUB_COPILOT_CHAT_EXT, PowerPagesParticipantDocLink, PowerPagesParticipantPrompt, SELECTED_CODE_INFO, SELECTED_CODE_INFO_ENABLED, THUMBS_DOWN, THUMBS_UP, WebViewMessage, sendIconSvg } from "./constants";
+import { ADX_ENTITYFORM, ADX_ENTITYLIST, AUTH_CREATE_FAILED, AUTH_CREATE_MESSAGE, AuthProfileNotFound, COPILOT_UNAVAILABLE, CopilotStylePathSegments, EUROPE_GEO, EXPLAIN_CODE, GITHUB_COPILOT_CHAT_EXT, PowerPagesParticipantDocLink, PowerPagesParticipantPrompt, SELECTED_CODE_INFO, SELECTED_CODE_INFO_ENABLED, THUMBS_DOWN, THUMBS_UP, WebViewMessage, sendIconSvg } from "./constants";
 import { IOrgInfo } from './model';
 import { checkCopilotAvailability, escapeDollarSign, getActiveEditorContent, getNonce, getSelectedCode, getSelectedCodeLineRange, getUserName, openWalkthrough, showConnectedOrgMessage, showInputBoxAndGetOrgUrl, showProgressWithNotification } from "../utilities/Utils";
 import { validateAndSanitizeUserInput } from "../utilities/InputValidator";
@@ -48,6 +48,7 @@ export class PowerPagesCopilot implements vscode.WebviewViewProvider {
     private loginButtonRendered = false;
     private aibEndpoint: string | null = null;
     private geoName: string | null = null;
+    private isDeprecatedInRegion = false;
     private crossGeoDataMovementEnabledPPACFlag = false;
     private websiteId: string | null;
 
@@ -180,6 +181,10 @@ export class PowerPagesCopilot implements vscode.WebviewViewProvider {
                         LARGE_SELECTION: vscode.l10n.t('Selection is too large. Try making a shorter selection.'),
                         FEATURE_NOT_ENABLED_MESSAGE: vscode.l10n.t("Feature is not enabled for this geo."),
                         COPILOT_SUPPORT_MESSAGE: vscode.l10n.t("Hi! Your Microsoft account doesn’t currently support Copilot. Contact your admin for details."),
+                        EU_DEPRECATION_MESSAGE: vscode.l10n.t({
+                            message: 'This preview feature is deprecated, no longer supported in your region, and will be removed in a future release. To get AI coding assistance for your site code, switch to the Power Pages plugin for GitHub Copilot CLI. <a href="https://learn.microsoft.com/en-us/power-pages/configure/add-code-copilot" aria-label="Learn more about Copilot in Power Pages">Learn more</a>.',
+                            comment: ["Translate the link text and accessible label, but keep the HTML and URL unchanged."]
+                        }),
                         COPY_TO_CLIPBOARD_MESSAGE: vscode.l10n.t("Copy to clipboard"),
                         INSERT_CODE_MESSAGE: vscode.l10n.t("Insert code into editor"),
                         AI_CONTENT_MISTAKES_MESSAGE: vscode.l10n.t("AI-generated content can contain mistakes"),
@@ -210,7 +215,7 @@ export class PowerPagesCopilot implements vscode.WebviewViewProvider {
                     });
 
                     if (this.aibEndpoint === COPILOT_UNAVAILABLE) {
-                        this.sendMessageToWebview({ type: 'Unavailable' });
+                        this.showUnavailable();
                         return;
                     } else if (getDisabledOrgList()?.includes(orgID) || getDisabledTenantList()?.includes(tenantId ?? "")) {
                         sendTelemetryEvent({ eventName: CopilotNotAvailableECSConfig, copilotSessionId: sessionID, orgId: orgID, userId: userID });
@@ -451,19 +456,18 @@ export class PowerPagesCopilot implements vscode.WebviewViewProvider {
         sendTelemetryEvent({ eventName: CopilotOrgChangedEvent, copilotSessionId: sessionID, orgId: orgID });
 
         const intelligenceAPIEndpointInfo = await ArtemisService.getIntelligenceEndpoint(orgID, sessionID, environmentId, this.websiteId);
-        if (!intelligenceAPIEndpointInfo.intelligenceEndpoint) {
-            this.sendMessageToWebview({ type: 'Unavailable' });
+        if (orgID !== activeOrg.OrgId) {
             return;
         }
         this.aibEndpoint = intelligenceAPIEndpointInfo.intelligenceEndpoint;
         this.geoName = intelligenceAPIEndpointInfo.geoName;
+        this.isDeprecatedInRegion = intelligenceAPIEndpointInfo.isGeoDisabled === true && this.geoName === EUROPE_GEO;
         this.crossGeoDataMovementEnabledPPACFlag = intelligenceAPIEndpointInfo.crossGeoDataMovementEnabledPPACFlag;
-
 
         const copilotAvailabilityStatus = checkCopilotAvailability(this.aibEndpoint, orgID, sessionID, tenantId);
 
         if (!copilotAvailabilityStatus) {
-            this.sendMessageToWebview({ type: 'Unavailable' });
+            this.showUnavailable();
             return;
         } else {
             this.sendMessageToWebview({ type: 'Available' });
@@ -472,6 +476,10 @@ export class PowerPagesCopilot implements vscode.WebviewViewProvider {
         if (IS_DESKTOP && this._view?.visible) {
             showConnectedOrgMessage(environmentName, activeOrgUrl);
         }
+    }
+
+    private showUnavailable(): void {
+        this.sendMessageToWebview({ type: this.isDeprecatedInRegion ? 'DeprecatedInRegion' : 'Unavailable' });
     }
 
     private async intelligenceAPIAuthenticationHandler(accessToken: string, user: string, userId: string) {

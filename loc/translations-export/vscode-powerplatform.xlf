@@ -1552,6 +1552,10 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++bcfc420c0358eb6f248fa6328797cfa38fa121baea6320a623280a0d34eeee75">
       <source xml:lang="en">This file was exported with a newer version of the extension. Please update your extension to import this file.</source>
     </trans-unit>
+    <trans-unit id="++CODE++8cab8705a4a50aa30c1b8faef780f032ebb4ace98ecf3b9411a362d76110716c">
+      <source xml:lang="en">This preview feature is deprecated, no longer supported in your region, and will be removed in a future release. To get AI coding assistance for your site code, switch to the Power Pages plugin for GitHub Copilot CLI. &lt;a href=&quot;https://learn.microsoft.com/en-us/power-pages/configure/add-code-copilot&quot; aria-label=&quot;Learn more about Copilot in Power Pages&quot;&gt;Learn more&lt;/a&gt;.</source>
+      <note>Translate the link text and accessible label, but keep the HTML and URL unchanged.</note>
+    </trans-unit>
     <trans-unit id="++CODE++e7de2855a45712e1d967171e4d86f37d4014c2f80a515bc552ed4c4a2984c3e4">
       <source xml:lang="en">This will close all active comparison views. Your local files will not be affected.</source>
     </trans-unit>

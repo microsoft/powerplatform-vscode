@@ -424,7 +424,7 @@
         };
     }
 
-    function setDiabledScreen() {
+    function setDisabledScreen(isDeprecatedInRegion) {
         const messageWrapper = document.createElement("div");
         messageWrapper.classList.add("message-wrapper");
 
@@ -438,11 +438,13 @@
 
         chatMessages.appendChild(messageWrapper);
 
-        const notAvailabel = document.createElement("div");
-        notAvailabel.classList.add("not-available");
-        notAvailabel.innerHTML = `<p id="notAvailableGreeting"></p><p>${copilotStrings.COPILOT_SUPPORT_MESSAGE}</p><p>${copilotStrings.DOCUMENTATION_LINK}<a></p>`; // CodeQL [SM04949] no user input is used, therefore these need not be sanitized.
+        const notAvailable = document.createElement("div");
+        notAvailable.classList.add("not-available");
+        notAvailable.innerHTML = isDeprecatedInRegion
+            ? `<p>${copilotStrings.EU_DEPRECATION_MESSAGE}</p>`
+            : `<p id="notAvailableGreeting"></p><p>${copilotStrings.COPILOT_SUPPORT_MESSAGE}</p><p>${copilotStrings.DOCUMENTATION_LINK}<a></p>`; // CodeQL [SM04949] no user input is used, therefore these need not be sanitized.
 
-        messageElement.appendChild(notAvailabel);
+        messageElement.appendChild(notAvailable);
     }
 
     // Handle messages sent from the extension to the webview
@@ -472,6 +474,9 @@
                 break;
             }
             case "welcomeScreen": {
+                if (!isCopilotEnabled) {
+                    break;
+                }
                 if (isLoggedIn) {
                     welcomeScreen.userLoggedIn();
                 } else {
@@ -493,10 +498,11 @@
                 chatInput.disabled = false;
                 break;
             }
+            case "DeprecatedInRegion":
             case "Unavailable": {
                 isCopilotEnabled = false;
                 chatMessages.innerHTML = "";
-                setDiabledScreen();
+                setDisabledScreen(message.type === "DeprecatedInRegion");
                 chatInputComponent.classList.add("hide");
                 break;
             }
@@ -506,7 +512,11 @@
                     chatInputComponent.classList.remove("hide");
                     chatMessages.innerHTML = "";
                     welcomeScreen = setWelcomeScreen();
-                    welcomeScreen.userLoggedIn();
+                    if (isLoggedIn) {
+                        welcomeScreen.userLoggedIn();
+                    } else {
+                        welcomeScreen.userNotLoggedIn();
+                    }
                 }
                 break;
             }
@@ -562,7 +572,7 @@
     }
 
     function processUserInput(input, isSuggestedPrompt = false) {
-        if (apiResponseInProgress) {
+        if (!isCopilotEnabled || apiResponseInProgress) {
             return;
         }
         if (input) {

@@ -26,6 +26,10 @@ export class ArtemisService {
         const { geoName, environment, clusterNumber } = artemisResponse.response as IArtemisAPIOrgResponse;
         sendTelemetryEvent({ eventName: CopilotArtemisSuccessEvent, copilotSessionId: sessionID, geoName: String(geoName), orgId: orgId });
 
+        if (isCopilotDisabledInGeo().includes(geoName)) {
+            return { intelligenceEndpoint: COPILOT_UNAVAILABLE, geoName, crossGeoDataMovementEnabledPPACFlag: false, isGeoDisabled: true };
+        }
+
         // Check if governance FCB is enabled
         const isGovernanceCheckEnabled = isCopilotGovernanceCheckEnabled();
 
@@ -52,13 +56,7 @@ export class ArtemisService {
 
         const crossGeoDataMovementEnabledPPACFlag = await BAPService.getCrossGeoCopilotDataMovementEnabledFlag(artemisResponse.stamp, environmentId);
 
-        if (isCopilotDisabledInGeo().includes(geoName)) {
-            return { intelligenceEndpoint: COPILOT_UNAVAILABLE, geoName: geoName, crossGeoDataMovementEnabledPPACFlag: crossGeoDataMovementEnabledPPACFlag };
-        }
-        else if (crossGeoDataMovementEnabledPPACFlag === true) {
-            // Do nothing - we can make this call cross geo
-        }
-        else if (!isCopilotSupportedInGeo().includes(geoName)) {
+        if (crossGeoDataMovementEnabledPPACFlag !== true && !isCopilotSupportedInGeo().includes(geoName)) {
             return { intelligenceEndpoint: COPILOT_UNAVAILABLE, geoName: geoName, crossGeoDataMovementEnabledPPACFlag: crossGeoDataMovementEnabledPPACFlag };
         }
 
