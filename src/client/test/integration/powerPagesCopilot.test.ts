@@ -18,9 +18,12 @@ import { PPAPIService } from "../../../common/services/PPAPIService";
 describe("Power Pages Copilot regional notice", () => {
     const sandbox = sinon.createSandbox();
     let panel: PowerPagesCopilot | undefined;
+    let getConfig: sinon.SinonStub;
+    let getCrossGeoFlag: sinon.SinonStub;
 
     beforeEach(() => {
         Object.defineProperty(globalThis, "IS_DESKTOP", { value: false, configurable: true });
+        getConfig = sandbox.stub(ECSFeaturesClient, "getConfig");
         sandbox.stub(vscode.commands, "registerCommand").returns(new vscode.Disposable(() => undefined));
         sandbox.stub(vscode.commands, "executeCommand").resolves();
         sandbox.stub(vscode.authentication, "getSession").resolves(undefined);
@@ -30,7 +33,7 @@ describe("Power Pages Copilot regional notice", () => {
             traceError: sandbox.stub(),
             featureUsage: sandbox.stub(),
         });
-        sandbox.stub(BAPService, "getCrossGeoCopilotDataMovementEnabledFlag").resolves(true);
+        getCrossGeoFlag = sandbox.stub(BAPService, "getCrossGeoCopilotDataMovementEnabledFlag").resolves(true);
     });
 
     afterEach(() => {
@@ -52,7 +55,6 @@ describe("Power Pages Copilot regional notice", () => {
                 clusterType: "",
             },
         });
-        const getConfig = sandbox.stub(ECSFeaturesClient, "getConfig");
         getConfig.withArgs(EnableProDevCopilot).returns({ ...EnableProDevCopilot.fallback, unsupportedProDevCopilotGeoList: disabledGeos });
         getConfig.withArgs(EnableProdevCopilotGovernanceCheck).returns({ ...EnableProdevCopilotGovernanceCheck.fallback, enableProdevCopilotGovernanceCheck: governanceEnabled });
         getConfig.withArgs(CopilotDisableList).returns(CopilotDisableList.fallback);
@@ -81,19 +83,21 @@ describe("Power Pages Copilot regional notice", () => {
         }
     };
 
-    it("shows the deprecation notice for a regionally blocked EU environment", async () => {
-        expect(await loadPanel("eu", "eu,ca", true)).to.deep.equal(["copilotStrings", "DeprecatedInRegion"]);
+    it("shows the EU deprecation notice without consulting ECS or cross-geo settings", async () => {
+        expect(await loadPanel("eu", "")).to.deep.equal(["copilotStrings", "DeprecatedInRegion"]);
+        sinon.assert.notCalled(getConfig);
+        sinon.assert.notCalled(getCrossGeoFlag);
     });
 
     it("keeps the existing unavailable message for a regionally blocked non-EU environment", async () => {
-        expect(await loadPanel("ca", "eu,ca")).to.deep.equal(["copilotStrings", "Unavailable"]);
+        expect(await loadPanel("ca", "ca")).to.deep.equal(["copilotStrings", "Unavailable"]);
     });
 
-    it("does not show the deprecation notice when governance alone blocks an EU environment", async () => {
-        expect(await loadPanel("eu", "", true)).to.deep.equal(["copilotStrings", "Unavailable"]);
+    it("keeps the existing unavailable message when governance blocks a non-EU environment", async () => {
+        expect(await loadPanel("us", "", true)).to.deep.equal(["copilotStrings", "Unavailable"]);
     });
 
-    it("opens the normal chat panel when the EU region is not blocked", async () => {
-        expect(await loadPanel("eu", "ca")).to.include("welcomeScreen").and.not.include("DeprecatedInRegion");
+    it("keeps cross-geo chat available for a separate geography within the EU Data Boundary", async () => {
+        expect(await loadPanel("de", "")).to.include("welcomeScreen").and.not.include("DeprecatedInRegion");
     });
 });

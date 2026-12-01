@@ -30,7 +30,7 @@ export interface IIntelligenceAPIEndpointInformation {
     intelligenceEndpoint: string | null,
     geoName: string | null,
     crossGeoDataMovementEnabledPPACFlag: boolean,
-    isGeoDisabled?: boolean,
+    isDeprecatedInRegion?: boolean,
     endpointStamp?: ServiceEndpointCategory,
 }
 

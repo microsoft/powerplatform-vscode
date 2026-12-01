@@ -4,7 +4,7 @@
  */
 
 import fetch, { RequestInit } from "node-fetch";
-import { COPILOT_UNAVAILABLE } from "../copilot/constants";
+import { COPILOT_UNAVAILABLE, EUROPE_GEO } from "../copilot/constants";
 import { sendTelemetryEvent } from "../copilot/telemetry/copilotTelemetry";
 import { CopilotArtemisFailureEvent, CopilotArtemisSuccessEvent, CopilotGovernanceCheckEnabled } from "../copilot/telemetry/telemetryConstants";
 import { ServiceEndpointCategory } from "./Constants";
@@ -26,8 +26,8 @@ export class ArtemisService {
         const { geoName, environment, clusterNumber } = artemisResponse.response as IArtemisAPIOrgResponse;
         sendTelemetryEvent({ eventName: CopilotArtemisSuccessEvent, copilotSessionId: sessionID, geoName: String(geoName), orgId: orgId });
 
-        if (isCopilotDisabledInGeo().includes(geoName)) {
-            return { intelligenceEndpoint: COPILOT_UNAVAILABLE, geoName, crossGeoDataMovementEnabledPPACFlag: false, isGeoDisabled: true };
+        if (geoName === EUROPE_GEO) {
+            return { intelligenceEndpoint: COPILOT_UNAVAILABLE, geoName, crossGeoDataMovementEnabledPPACFlag: false, isDeprecatedInRegion: true };
         }
 
         // Check if governance FCB is enabled
@@ -56,7 +56,8 @@ export class ArtemisService {
 
         const crossGeoDataMovementEnabledPPACFlag = await BAPService.getCrossGeoCopilotDataMovementEnabledFlag(artemisResponse.stamp, environmentId);
 
-        if (crossGeoDataMovementEnabledPPACFlag !== true && !isCopilotSupportedInGeo().includes(geoName)) {
+        if (isCopilotDisabledInGeo().includes(geoName) ||
+            (crossGeoDataMovementEnabledPPACFlag !== true && !isCopilotSupportedInGeo().includes(geoName))) {
             return { intelligenceEndpoint: COPILOT_UNAVAILABLE, geoName: geoName, crossGeoDataMovementEnabledPPACFlag: crossGeoDataMovementEnabledPPACFlag };
         }
 
