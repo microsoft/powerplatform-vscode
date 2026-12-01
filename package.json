@@ -1906,7 +1906,9 @@
     "tar": "^7.5.16",
     "@tootallnate/once": "^3.0.1",
     "lodash": "^4.18.0",
-    "minimatch": "^11.0.1",
+    "minimatch@3": "^3.1.5",
+    "minimatch@5": "^5.1.9",
+    "minimatch@>=6": "^11.0.1",
     "morgan": "1.12.1",
     "brace-expansion": "5.0.12",
     "browserslist": "4.28.8",
@@ -1927,12 +1929,6 @@
     },
     "@types/minimatch": {
       "minimatch": "^11.0.1"
-    },
-    "glob@^7.1.7": {
-      "minimatch": "^3.1.5"
-    },
-    "glob@8": {
-      "minimatch": "^5.1.9"
     },
     "@npmcli/package-json": {
       "glob": "^14.0.2"
