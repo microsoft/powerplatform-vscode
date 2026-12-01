@@ -36,6 +36,7 @@
   "Failed to fetch some files.": "Failed to fetch some files.",
   "Failed to get file ready for edit: {0}": "Failed to get file ready for edit: {0}",
   "Saving your file ...": "Saving your file ...",
+  "Search results may be incomplete. Some files couldn't be read from Dataverse.": "Search results may be incomplete. Some files couldn't be read from Dataverse.",
   "Some file content could not be loaded from Dataverse. Open the affected files to retry.": "Some file content could not be loaded from Dataverse. Open the affected files to retry.",
   "Check the URL and verify the parameters are correct": "Check the URL and verify the parameters are correct",
   "Debug Power Pages Server Logic": "Debug Power Pages Server Logic",

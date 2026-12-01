@@ -1309,6 +1309,9 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++0134bc37f2fdeb11daa9e760ecee0ef9706989b33f77a38daadb8b7aae685749">
       <source xml:lang="en">Saving your file ...</source>
     </trans-unit>
+    <trans-unit id="++CODE++41baa39f0f4de48f7ada7403079fdf9137b52ce35e4c268a0503cfcc97e63059">
+      <source xml:lang="en">Search results may be incomplete. Some files couldn't be read from Dataverse.</source>
+    </trans-unit>
     <trans-unit id="++CODE++e597da9c984517f802536a83c825cd4f017898c5f28030fe1f62fb94f5228828">
       <source xml:lang="en">Select Folder</source>
     </trans-unit>
