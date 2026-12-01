@@ -182,9 +182,12 @@ export class PowerPagesCopilot implements vscode.WebviewViewProvider {
                         FEATURE_NOT_ENABLED_MESSAGE: vscode.l10n.t("Feature is not enabled for this geo."),
                         COPILOT_SUPPORT_MESSAGE: vscode.l10n.t("Hi! Your Microsoft account doesn’t currently support Copilot. Contact your admin for details."),
                         EU_DEPRECATION_MESSAGE: vscode.l10n.t({
-                            message: 'This preview feature is deprecated, no longer supported in your region, and will be removed in a future release. To get AI coding assistance for your site code, switch to the Power Pages plugin for GitHub Copilot CLI. <a href="https://learn.microsoft.com/en-us/power-pages/configure/add-code-copilot" aria-label="Learn more about Copilot in Power Pages">Learn more</a>.',
-                            comment: ["Translate the link text and accessible label, but keep the HTML and URL unchanged."]
+                            message: "This preview feature is deprecated, no longer supported in your region, and will be removed in a future release. To get AI coding assistance for your site code, switch to the Power Pages plugin for GitHub Copilot CLI. {0}.",
+                            comment: ["{0} is the Learn more link."],
+                            args: ["{0}"]
                         }),
+                        EU_DEPRECATION_LINK_TEXT: vscode.l10n.t("Learn more"),
+                        EU_DEPRECATION_LINK_LABEL: vscode.l10n.t("Learn more about Copilot in Power Pages"),
                         COPY_TO_CLIPBOARD_MESSAGE: vscode.l10n.t("Copy to clipboard"),
                         INSERT_CODE_MESSAGE: vscode.l10n.t("Insert code into editor"),
                         AI_CONTENT_MISTAKES_MESSAGE: vscode.l10n.t("AI-generated content can contain mistakes"),
