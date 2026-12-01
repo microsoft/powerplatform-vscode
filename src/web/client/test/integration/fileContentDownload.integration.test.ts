@@ -32,6 +32,7 @@ describe("enhanced file-column download integration", () => {
     let downloadTelemetry: sinon.SinonStub;
     let flags: sinon.SinonStub;
     let folderSubUris: sinon.SinonStub;
+    let authenticate: sinon.SinonStub;
     let entityName: schemaEntityName;
     let fileName: string;
     let model: portalSchemaVersion;
@@ -72,7 +73,7 @@ describe("enhanced file-column download integration", () => {
         sinon.stub(WebExtensionContext, 'schemaDataSourcePropertiesMap').get(() => getDataSourcePropertiesMap(model));
         sinon.stub(WebExtensionContext, 'fileDataMap').get(() => newFileMap);
         sinon.stub(WebExtensionContext, 'entityDataMap').get(() => newEntityMap);
-        sinon.stub(WebExtensionContext, 'dataverseAuthentication').resolves();
+        authenticate = sinon.stub(WebExtensionContext, 'dataverseAuthentication').resolves();
         sinon.stub(WebExtensionContext, 'authenticateAndUpdateDataverseProperties').resolves();
         sinon.stub(WebExtensionContext, 'dataverseAccessToken').get(() => 'test-access-token');
         info = sinon.stub(WebExtensionContext.telemetry, 'sendInfoTelemetry');
@@ -237,6 +238,57 @@ describe("enhanced file-column download integration", () => {
         expect(info.getCalls().some(call => call.args[0] === Events.WEB_EXTENSION_FILES_LOAD_PARTIAL)).to.equal(true);
         expect(info.getCalls().some(call => call.args[0] === Events.WEB_EXTENSION_FILES_LOAD_SUCCESS)).to.equal(false);
         expect(terminals().map(data => data.outcome)).to.deep.equal(['failed', 'succeeded']);
+    });
+
+    for (const status of [404, 403]) {
+        it(`keeps workspace search matches when a web file returns HTTP ${status} and includes it after recovery`, async () => {
+            fileName = 'unreadable.js';
+            const query = { pattern: 'isAuthenticate', isCaseSensitive: true, isWordMatch: true };
+            const options: vscode.TextSearchOptions = {
+                folder: root, includes: [], excludes: [], maxResults: 100,
+                useIgnoreFiles: false, useGlobalIgnoreFiles: false, useParentIgnoreFiles: false, followSymlinks: false,
+            };
+            const paths: string[] = [];
+            const progress: vscode.Progress<vscode.TextSearchResult> = { report: match => paths.push(match.uri.path) };
+            const warning = sinon.stub(vscode.window, 'showWarningMessage').resolves(undefined);
+            const provider = vscode.workspace.registerFileSystemProvider(root.scheme, fs);
+            try {
+                const content = requests.withArgs(sinon.match(/\/filecontent$/));
+                content.callsFake(async () => jsonResponse(status));
+                await fetchDataFromDataverseAndUpdateVFS(fs);
+                const readable = vscode.Uri.joinPath(root, 'readable.js');
+                await fs.writeFile(readable, new TextEncoder().encode(query.pattern), { create: true, overwrite: false }, true);
+
+                await fs.searchTextResults(query, options, progress);
+                expect(paths).to.deep.equal([readable.path]);
+                expect(warning.callCount).to.equal(1);
+                expect(WebExtensionContext.fileDataMap.getFileMap.get(fileUri().fsPath)?.isContentLoaded).to.equal(false);
+                await expectFsFailure(() => fs.readFile(fileUri()), status === 404 ? 'FileNotFound' : 'Unavailable');
+
+                await fs.searchTextResults({ pattern: 'another query' }, options, progress);
+                expect(warning.callCount).to.equal(1);
+
+                content.callsFake(async () => jsonResponse(200, { value: Buffer.from(query.pattern).toString('base64') }));
+                paths.length = 0;
+                await fs.searchTextResults(query, options, progress);
+                expect(paths).to.have.members([readable.path, fileUri().path]);
+                expect(warning.callCount).to.equal(1);
+            } finally {
+                provider.dispose();
+            }
+        });
+    }
+
+    it("does not turn a workspace authentication error into partial search results", async () => {
+        fileName = 'lazy.bin';
+        await fetchDataFromDataverseAndUpdateVFS(fs);
+        authenticate.rejects(vscode.FileSystemError.NoPermissions());
+        const provider = vscode.workspace.registerFileSystemProvider(root.scheme, fs);
+        try {
+            await expectFsFailure(() => fs.searchText({ pattern: 'sample' }, {}), 'NoPermissions');
+        } finally {
+            provider.dispose();
+        }
     });
 
     it("activation reports partial workspace preparation after a content failure", async () => {
