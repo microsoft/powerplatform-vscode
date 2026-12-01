@@ -1,8 +1,10 @@
 # Change Log - Power Platform Extension
 
-## 2.0.164
+## 2.0.168
 - Updated Power Platform CLI (pac CLI) to 2.16.1. See the [CLI release notes on NuGet](https://www.nuget.org/packages/Microsoft.PowerApps.CLI/2.16.1).
 - Updated dependencies to address security vulnerabilities.
+- Power Pages searches in VS Code web now return results from available files when another file can't be loaded, with a warning for skipped files.
+- Power Pages Copilot now shows a deprecation notice for environments in Europe, with a link to the Power Pages plugin for GitHub Copilot CLI.
 
 ## 2.0.163
 - Updated Power Platform CLI (pac CLI) to 2.15.1. See the [CLI release notes on NuGet](https://www.nuget.org/packages/Microsoft.PowerApps.CLI/2.15.1).
