@@ -71,6 +71,14 @@
   "Selection is too large. Try making a shorter selection.": "Selection is too large. Try making a shorter selection.",
   "Feature is not enabled for this geo.": "Feature is not enabled for this geo.",
   "Hi! Your Microsoft account doesn’t currently support Copilot. Contact your admin for details.": "Hi! Your Microsoft account doesn’t currently support Copilot. Contact your admin for details.",
+  "This preview feature is deprecated, no longer supported in your region, and will be removed in a future release. To get AI coding assistance for your site code, switch to the Power Pages plugin for GitHub Copilot CLI. {0}./{0} is the Learn more link.": {
+    "message": "This preview feature is deprecated, no longer supported in your region, and will be removed in a future release. To get AI coding assistance for your site code, switch to the Power Pages plugin for GitHub Copilot CLI. {0}.",
+    "comment": [
+      "{0} is the Learn more link."
+    ]
+  },
+  "Learn more": "Learn more",
+  "Learn more about Copilot in Power Pages": "Learn more about Copilot in Power Pages",
   "Copy to clipboard": "Copy to clipboard",
   "Insert code into editor": "Insert code into editor",
   "AI-generated content can contain mistakes": "AI-generated content can contain mistakes",

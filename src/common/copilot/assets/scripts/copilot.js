@@ -424,7 +424,12 @@
         };
     }
 
-    function setDiabledScreen() {
+    function setDisabledScreen(isDeprecatedInRegion) {
+        // The extension sends the current status again after sending the localized strings.
+        if (!copilotStrings.COPILOT_SUPPORT_MESSAGE) {
+            return;
+        }
+
         const messageWrapper = document.createElement("div");
         messageWrapper.classList.add("message-wrapper");
 
@@ -438,11 +443,34 @@
 
         chatMessages.appendChild(messageWrapper);
 
-        const notAvailabel = document.createElement("div");
-        notAvailabel.classList.add("not-available");
-        notAvailabel.innerHTML = `<p id="notAvailableGreeting"></p><p>${copilotStrings.COPILOT_SUPPORT_MESSAGE}</p><p>${copilotStrings.DOCUMENTATION_LINK}<a></p>`; // CodeQL [SM04949] no user input is used, therefore these need not be sanitized.
+        const notAvailable = document.createElement("div");
+        notAvailable.classList.add("not-available");
+        const status = document.createElement("p");
+        const link = document.createElement("a");
 
-        messageElement.appendChild(notAvailabel);
+        if (isDeprecatedInRegion) {
+            const [textBeforeLink, textAfterLink = ""] = copilotStrings.EU_DEPRECATION_MESSAGE.split("{0}", 2);
+            link.href = "https://learn.microsoft.com/en-us/power-pages/configure/add-code-copilot";
+            link.textContent = copilotStrings.EU_DEPRECATION_LINK_TEXT;
+            link.setAttribute("aria-label", copilotStrings.EU_DEPRECATION_LINK_LABEL);
+            status.append(textBeforeLink, link, textAfterLink);
+            notAvailable.append(status);
+        } else {
+            const help = document.createElement("p");
+            const documentationUrl = "https://go.microsoft.com/fwlink/?linkid=2206366";
+            // Keep the existing translations, but treat the legacy anchor as a separator, not HTML.
+            const [textBeforeLink, linkText] = copilotStrings.DOCUMENTATION_LINK.split(`<a href="${documentationUrl}">`, 2);
+            status.textContent = copilotStrings.COPILOT_SUPPORT_MESSAGE;
+            help.textContent = textBeforeLink;
+            if (linkText) {
+                link.href = documentationUrl;
+                link.textContent = linkText;
+                help.append(link);
+            }
+            notAvailable.append(status, help);
+        }
+
+        messageElement.appendChild(notAvailable);
     }
 
     // Handle messages sent from the extension to the webview
@@ -472,6 +500,9 @@
                 break;
             }
             case "welcomeScreen": {
+                if (!isCopilotEnabled) {
+                    break;
+                }
                 if (isLoggedIn) {
                     welcomeScreen.userLoggedIn();
                 } else {
@@ -493,10 +524,11 @@
                 chatInput.disabled = false;
                 break;
             }
+            case "DeprecatedInRegion":
             case "Unavailable": {
                 isCopilotEnabled = false;
                 chatMessages.innerHTML = "";
-                setDiabledScreen();
+                setDisabledScreen(message.type === "DeprecatedInRegion");
                 chatInputComponent.classList.add("hide");
                 break;
             }
@@ -506,7 +538,11 @@
                     chatInputComponent.classList.remove("hide");
                     chatMessages.innerHTML = "";
                     welcomeScreen = setWelcomeScreen();
-                    welcomeScreen.userLoggedIn();
+                    if (isLoggedIn) {
+                        welcomeScreen.userLoggedIn();
+                    } else {
+                        welcomeScreen.userNotLoggedIn();
+                    }
                 }
                 break;
             }
@@ -562,7 +598,7 @@
     }
 
     function processUserInput(input, isSuggestedPrompt = false) {
-        if (apiResponseInProgress) {
+        if (!isCopilotEnabled || apiResponseInProgress) {
             return;
         }
         if (input) {

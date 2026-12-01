@@ -4,7 +4,7 @@
  */
 
 import fetch, { RequestInit } from "node-fetch";
-import { COPILOT_UNAVAILABLE } from "../copilot/constants";
+import { COPILOT_UNAVAILABLE, EUROPE_GEO } from "../copilot/constants";
 import { sendTelemetryEvent } from "../copilot/telemetry/copilotTelemetry";
 import { CopilotArtemisFailureEvent, CopilotArtemisSuccessEvent, CopilotGovernanceCheckEnabled } from "../copilot/telemetry/telemetryConstants";
 import { ServiceEndpointCategory } from "./Constants";
@@ -25,6 +25,10 @@ export class ArtemisService {
         const endpointStamp = artemisResponse.stamp;
         const { geoName, environment, clusterNumber } = artemisResponse.response as IArtemisAPIOrgResponse;
         sendTelemetryEvent({ eventName: CopilotArtemisSuccessEvent, copilotSessionId: sessionID, geoName: String(geoName), orgId: orgId });
+
+        if (geoName === EUROPE_GEO) {
+            return { intelligenceEndpoint: COPILOT_UNAVAILABLE, geoName, crossGeoDataMovementEnabledPPACFlag: false, isDeprecatedInRegion: true };
+        }
 
         // Check if governance FCB is enabled
         const isGovernanceCheckEnabled = isCopilotGovernanceCheckEnabled();
@@ -52,13 +56,8 @@ export class ArtemisService {
 
         const crossGeoDataMovementEnabledPPACFlag = await BAPService.getCrossGeoCopilotDataMovementEnabledFlag(artemisResponse.stamp, environmentId);
 
-        if (isCopilotDisabledInGeo().includes(geoName)) {
-            return { intelligenceEndpoint: COPILOT_UNAVAILABLE, geoName: geoName, crossGeoDataMovementEnabledPPACFlag: crossGeoDataMovementEnabledPPACFlag };
-        }
-        else if (crossGeoDataMovementEnabledPPACFlag === true) {
-            // Do nothing - we can make this call cross geo
-        }
-        else if (!isCopilotSupportedInGeo().includes(geoName)) {
+        if (isCopilotDisabledInGeo().includes(geoName) ||
+            (crossGeoDataMovementEnabledPPACFlag !== true && !isCopilotSupportedInGeo().includes(geoName))) {
             return { intelligenceEndpoint: COPILOT_UNAVAILABLE, geoName: geoName, crossGeoDataMovementEnabledPPACFlag: crossGeoDataMovementEnabledPPACFlag };
         }
 
