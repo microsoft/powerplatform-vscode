@@ -1855,7 +1855,7 @@
     "command-exists": "^1.2.9",
     "find-process": "^1.4.7",
     "fluid-framework": "^2.101.1",
-    "glob": "^7.1.7",
+    "glob": "^14.0.6",
     "gpt-tokenizer": "^2.1.1",
     "gulp": "^5.0.0",
     "https-browserify": "^1.0.0",
