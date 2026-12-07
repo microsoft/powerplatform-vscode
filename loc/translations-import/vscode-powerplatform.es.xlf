@@ -1203,9 +1203,17 @@ Vuelve a este chat y @powerpages puede ayudarle a escribir y editar el código d
         <source xml:lang="en">Learn More</source>
         <target state="translated">Más información</target>
       </trans-unit>
+      <trans-unit id="++CODE++1445799c033a2d17e2bad5d8610879e71ff0d73a8a3c2b932b43ad0449dac3a1">
+        <source xml:lang="en">Learn more</source>
+        <target state="new">Learn more</target>
+      </trans-unit>
       <trans-unit id="++CODE++c59fe0045151cddc10b8384a437337e86eab905877883c18b53e068a3d36121d">
         <source xml:lang="en">Learn more about Copilot</source>
         <target state="translated">Más información sobre Copilot</target>
+      </trans-unit>
+      <trans-unit id="++CODE++ab032c234771371a8336613f62344b3c7979b6212b8f88ffb9dd4181d086c0fb">
+        <source xml:lang="en">Learn more about Copilot in Power Pages</source>
+        <target state="new">Learn more about Copilot in Power Pages</target>
       </trans-unit>
       <trans-unit id="++CODE++8d5ff42292d46b5c6b66b7285a701ef3b8cb3a48186944d73ed6a8d5f7ca1394">
         <source xml:lang="en">Let Copilot help you code</source>
@@ -1740,6 +1748,10 @@ Id. de organización: {3}</target>
         <source xml:lang="en">Saving your file ...</source>
         <target state="translated">Guardando su archivo...</target>
       </trans-unit>
+      <trans-unit id="++CODE++41baa39f0f4de48f7ada7403079fdf9137b52ce35e4c268a0503cfcc97e63059">
+        <source xml:lang="en">Search results may be incomplete. Some files couldn't be read from Dataverse.</source>
+        <target state="new">Search results may be incomplete. Some files couldn't be read from Dataverse.</target>
+      </trans-unit>
       <trans-unit id="++CODE++e597da9c984517f802536a83c825cd4f017898c5f28030fe1f62fb94f5228828">
         <source xml:lang="en">Select Folder</source>
         <target state="translated">Seleccionar carpeta</target>
@@ -2060,6 +2072,11 @@ Id. de organización: {3}</target>
       <trans-unit id="++CODE++bcfc420c0358eb6f248fa6328797cfa38fa121baea6320a623280a0d34eeee75">
         <source xml:lang="en">This file was exported with a newer version of the extension. Please update your extension to import this file.</source>
         <target state="translated">Este archivo se exportó con una versión más reciente de la extensión. Actualice la extensión para importar este archivo.</target>
+      </trans-unit>
+      <trans-unit id="++CODE++a9055fb0a24c86c81861ad5894181c69bf984d0abd4e627db2236f300159843f">
+        <source xml:lang="en">This preview feature is deprecated, no longer supported in your region, and will be removed in a future release. To get AI coding assistance for your site code, switch to the Power Pages plugin for GitHub Copilot CLI. {0}.</source>
+        <note>{0} is the Learn more link.</note>
+        <target state="new">This preview feature is deprecated, no longer supported in your region, and will be removed in a future release. To get AI coding assistance for your site code, switch to the Power Pages plugin for GitHub Copilot CLI. {0}.</target>
       </trans-unit>
       <trans-unit id="++CODE++e7de2855a45712e1d967171e4d86f37d4014c2f80a515bc552ed4c4a2984c3e4">
         <source xml:lang="en">This will close all active comparison views. Your local files will not be affected.</source>
