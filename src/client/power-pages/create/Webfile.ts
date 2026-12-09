@@ -13,11 +13,11 @@ import {
 } from "./utils/CommonUtils";
 import { QuickPickItem } from "vscode";
 import { MultiStepInput } from "../../../common/utilities/MultiStepInput";
-import { exec } from "child_process";
 import { Tables, WEBFILE, YoSubGenerator } from "./CreateOperationConstants";
 import { FileCreateEvent, sendTelemetryEvent, UserFileCreateEvent } from "../../../common/OneDSLoggerTelemetry/telemetry/telemetry";
 import path from "path";
 import { statSync } from "fs";
+import { executeYoCommand } from "./utils/YoCommandExecutor";
 
 interface IWebfileInputState {
   title: string;
@@ -69,7 +69,7 @@ export const createWebfile = async (
       return;
     }
 
-    addWebfiles(yoGenPath, parentPageId, filteredFiles, selectedWorkspaceFolder);
+    await addWebfiles(yoGenPath, parentPageId, filteredFiles, selectedWorkspaceFolder);
 
   } catch (error: any) {
     sendTelemetryEvent({
@@ -147,7 +147,7 @@ const addWebfiles = async (
   try {
     const webfileCount = selectedFiles.length;
     const startTime = performance.now();
-    vscode.window.withProgress(
+    await vscode.window.withProgress(
       {
         location: vscode.ProgressLocation.Notification,
         title: vscode.l10n.t({
@@ -160,21 +160,22 @@ const addWebfiles = async (
       async () => {
         const promises = selectedFiles.map((file) => {
           const webfilePath = file.fsPath;
-          const command = `"${yoGenPath}" ${YoSubGenerator.WEBFILE} "${webfilePath}" "${parentPageId}"`;
-          return new Promise((resolve, reject) => {
-            exec(
-              command,
-              { cwd: selectedWorkspaceFolder },
-              (error, stdout, stderr) => {
-                if (error || stdout.toString().includes("Error")) {
-                  const errorMsg = error?.message || stdout;
-                  reject(new Error(`Failed to add webfile: ${errorMsg}`));
-                } else {
-                  resolve(stderr);
-                }
+          return executeYoCommand(
+            yoGenPath,
+            [YoSubGenerator.WEBFILE, webfilePath, parentPageId],
+            selectedWorkspaceFolder
+          ).then(
+            ({ stdout, stderr }) => {
+              if (stdout.includes("Error")) {
+                throw new Error(`Failed to add webfile: ${stdout}`);
               }
-            );
-          });
+              return stderr;
+            },
+            (error) => {
+              const errorMsg = error instanceof Error ? error.message : String(error);
+              throw new Error(`Failed to add webfile: ${errorMsg}`);
+            }
+          );
         });
         await Promise.all(promises);
         sendTelemetryEvent({ methodName: addWebfiles.name, eventName: FileCreateEvent, fileEntityType: WEBFILE, numberOfFiles: webfileCount.toString(), durationInMills: (performance.now() - startTime) })

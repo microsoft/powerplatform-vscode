@@ -38,8 +38,8 @@ export const createPageTemplate = async (
     yoGenPath: string | null
 ): Promise<void> => {
     try {
-        if (!selectedWorkspaceFolder) {
-            return
+        if (!selectedWorkspaceFolder || !yoGenPath) {
+            return;
         }
         const portalDir = selectedWorkspaceFolder;
         const portalContext = getPortalContext(portalDir);
@@ -61,6 +61,10 @@ export const createPageTemplate = async (
             );
         }
 
+        if (!webtemplateId) {
+            return;
+        }
+
         const file = formatFileName(pageTemplateName);
         const watcherPattern = path.join(
             TableFolder.PAGETEMPLATE_FOLDER,
@@ -72,10 +76,10 @@ export const createPageTemplate = async (
             watcherPattern
         );
 
-        const command = `${yoGenPath} ${YoSubGenerator.PAGETEMPLATE} "${pageTemplateName}" "${webtemplateId}"`;
         await createRecord(
             Tables.PAGETEMPLATE,
-            command,
+            yoGenPath,
+            [YoSubGenerator.PAGETEMPLATE, pageTemplateName, webtemplateId],
             portalDir,
             watcher
         );

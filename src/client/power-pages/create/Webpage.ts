@@ -37,8 +37,8 @@ export const createWebpage = async (
     yoGenPath: string | null
 ) => {
     try {
-        if (!selectedWorkspaceFolder) {
-            return
+        if (!selectedWorkspaceFolder || !yoGenPath) {
+            return;
         }
         const portalContext = getPortalContext(selectedWorkspaceFolder);
         // Get the page templates & webpages from the portal directory
@@ -74,7 +74,7 @@ export const createWebpage = async (
         const parentPageId = pathsMap.get(webpageInputs.parentPage);
 
         // Create the webpage using the yo command
-        if (!isNullOrEmpty(webpageName) && selectedWorkspaceFolder) {
+        if (!isNullOrEmpty(webpageName) && selectedWorkspaceFolder && parentPageId && pageTemplateId) {
             const file = formatFileName(webpageName);
             const folder = formatFolderName(webpageName);
 
@@ -90,10 +90,10 @@ export const createWebpage = async (
                 watcherPattern
             );
 
-            const command = `"${yoGenPath}" ${YoSubGenerator.WEBPAGE} "${webpageName}" "${parentPageId}" "${pageTemplateId}"`;
             await createRecord(
                 Tables.WEBPAGE,
-                command,
+                yoGenPath,
+                [YoSubGenerator.WEBPAGE, webpageName, parentPageId, pageTemplateId],
                 selectedWorkspaceFolder,
                 watcher
             );

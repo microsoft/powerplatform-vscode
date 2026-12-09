@@ -22,7 +22,7 @@ export const createWebTemplate = (
     yoPath: string | null
 ) => {
     try {
-        if (!selectedWorkspaceFolder) {
+        if (!selectedWorkspaceFolder || !yoPath) {
             return;
         }
         vscode.window
@@ -49,11 +49,10 @@ export const createWebTemplate = (
                         watcherPattern
                     );
 
-                    const command = `"${yoPath}" ${YoSubGenerator.WEBTEMPLATE} "${webTemplateName}"`;
-
                     await createRecord(
                         Tables.WEBTEMPLATE,
-                        command,
+                        yoPath,
+                        [YoSubGenerator.WEBTEMPLATE, webTemplateName],
                         selectedWorkspaceFolder,
                         watcher
                     );
