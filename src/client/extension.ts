@@ -67,6 +67,7 @@ let copilotPanelsRegistered = false;
 let copilotPanelsDisposable: vscode.Disposable[] = [];
 let serverApiAutocompleteInitialized = false;
 let lastSessionChangeAuthTime = 0;
+let workspaceFolderChangeVersion = 0;
 const SESSION_CHANGE_AUTH_COOLDOWN_MS = 5000;
 
 export async function activate(
@@ -229,6 +230,12 @@ export async function activate(
     let portalUsageLogged = false;
 
     const workspaceFolders = getWorkspaceFolders();
+    // Activation and the initial org notification inspect the same workspace snapshot.
+    // Share the scan so slow network folders are not traversed twice at startup.
+    const portalConfigFolderExists = workspaceContainsPortalConfigFolder(workspaceFolders);
+    const initialWorkspaceFolderChangeVersion = workspaceFolderChangeVersion;
+    const workspaceFolderWatcher = vscode.workspace.onDidChangeWorkspaceFolders(handleWorkspaceFolderChange);
+    _context.subscriptions.push(workspaceFolderWatcher);
 
     // Init OrgChangeNotifier instance
     OrgChangeNotifier.createOrgChangeNotifierInstance(pacTerminal.getWrapper());
@@ -305,19 +312,19 @@ export async function activate(
                 oneDSLoggerWrapper.getLogger().traceInfo(desktopTelemetryEventNames.DESKTOP_EXTENSION_INIT_CONTEXT, initContext);
             }
 
-            if (!portalUsageLogged && workspaceContainsPortalConfigFolder(workspaceFolders)) {
+            if (await portalConfigFolderExists && !portalUsageLogged) {
+                // Reserve the one-time event before manifest discovery yields to another org change.
+                portalUsageLogged = true;
                 let telemetryData = '';
                 let listOfActivePortals = [];
                 try {
-                    listOfActivePortals = getPortalsOrgURLs(workspaceFolders);
+                    listOfActivePortals = await getPortalsOrgURLs(workspaceFolders);
                     telemetryData = JSON.stringify(listOfActivePortals);
                     oneDSLoggerWrapper.getLogger().traceInfo("VscodeDesktopUsage", { listOfActivePortals: telemetryData, countOfActivePortals: listOfActivePortals.length.toString() });
                 } catch (exception) {
                     const exceptionError = exception as Error;
                     oneDSLoggerWrapper.getLogger().traceError(exceptionError.name, exceptionError.message, exceptionError, { eventName: 'VscodeDesktopUsage' });
                 }
-
-                portalUsageLogged = true;
             }
 
             await Promise.allSettled([
@@ -339,21 +346,20 @@ export async function activate(
         })
     );
 
-    if (workspaceContainsPortalConfigFolder(workspaceFolders)) {
+    if (await portalConfigFolderExists) {
 
         vscode.workspace.onDidOpenTextDocument(didOpenTextDocument);
         vscode.workspace.textDocuments.forEach(didOpenTextDocument);
 
         oneDSLoggerWrapper.getLogger().traceInfo("PowerPagesWebsiteYmlExists");
-        vscode.commands.executeCommand('setContext', 'powerpages.websiteYmlExists', true);
+        if (initialWorkspaceFolderChangeVersion === workspaceFolderChangeVersion) {
+            vscode.commands.executeCommand('setContext', 'powerpages.websiteYmlExists', true);
+        }
         initializeGenerator(_context, cliContext); // Showing the create command only if website.yml exists
     }
-    else {
+    else if (initialWorkspaceFolderChangeVersion === workspaceFolderChangeVersion) {
         vscode.commands.executeCommand('setContext', 'powerpages.websiteYmlExists', false);
     }
-
-    const workspaceFolderWatcher = vscode.workspace.onDidChangeWorkspaceFolders(handleWorkspaceFolderChange);
-    _context.subscriptions.push(workspaceFolderWatcher);
 
     if (shouldEnableDebugger()) {
         activateDebugger(context);
@@ -501,16 +507,21 @@ function isCurrentDocumentEdited(): boolean {
     );
 }
 
-function handleWorkspaceFolderChange() {
+async function handleWorkspaceFolderChange(): Promise<void> {
+    const version = ++workspaceFolderChangeVersion;
     const workspaceFolders =
         vscode.workspace.workspaceFolders?.map(
             (fl) => ({ ...fl, uri: fl.uri.fsPath } as WorkspaceFolder)
         ) || [];
-    if (workspaceContainsPortalConfigFolder(workspaceFolders)) {
-        vscode.commands.executeCommand('setContext', 'powerpages.websiteYmlExists', true);
-    }
-    else {
-        vscode.commands.executeCommand('setContext', 'powerpages.websiteYmlExists', false);
+    try {
+        const websiteYmlExists = await workspaceContainsPortalConfigFolder(workspaceFolders);
+        // A slower scan must not overwrite the context from a newer workspace change.
+        if (version === workspaceFolderChangeVersion) {
+            vscode.commands.executeCommand('setContext', 'powerpages.websiteYmlExists', websiteYmlExists);
+        }
+    } catch (exception) {
+        const error = exception instanceof Error ? exception : new Error(String(exception));
+        oneDSLoggerWrapper.getLogger().traceError(error.name, error.message, error, { eventName: 'PowerPagesWorkspaceScan' });
     }
 }
 

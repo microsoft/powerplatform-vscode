@@ -7,19 +7,29 @@ import {
     WorkspaceFolder
 } from 'vscode-languageserver/node';
 import { glob } from 'glob';
+import { promisify } from 'util';
 import * as path from 'path';
 import * as fs from 'fs';
 import { parse } from 'yaml';
 import { GetWebsiteRecordID, sendTelemetryEvent } from '../OneDSLoggerTelemetry/telemetry/telemetry';
 import { POWERPAGES_SITE_FOLDER, WEBSITE_YML } from '../constants';
 
-export function getPortalsOrgURLs(workspaceRootFolders: WorkspaceFolder[] | null) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let output: any[] = [];
+const globAsync = promisify(glob);
+
+/**
+ * Finds portal manifests without blocking the extension host on filesystem I/O.
+ * @param workspaceRootFolders Workspace folders to search.
+ * @returns Organization URLs and whether their manifests exist.
+ */
+export async function getPortalsOrgURLs(workspaceRootFolders: WorkspaceFolder[] | null) {
+    let output: { orgURL: string; isManifestExists: boolean }[] = [];
     try {
-        workspaceRootFolders?.forEach(workspaceRootFolder => {
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-            const manifestFiles = glob.sync('**/*-manifest.yml', { dot: true, cwd: workspaceRootFolder!.uri });
+        for (const workspaceRootFolder of workspaceRootFolders || []) {
+            const manifestFiles = await globAsync('**/*-manifest.yml', {
+                dot: true,
+                cwd: workspaceRootFolder.uri,
+                ignore: ['**/node_modules/**', '**/.git/**']
+            });
             if (manifestFiles.length == 0) {
                 output = [{
                     orgURL: '',
@@ -33,7 +43,7 @@ export function getPortalsOrgURLs(workspaceRootFolders: WorkspaceFolder[] | null
                     });
                 })
             }
-        });
+        }
     } catch (exception) {
         sendTelemetryEvent({ methodName: getPortalsOrgURLs.name, eventName: 'getPortalsOrgURLs', exception: exception as Error });
     }
