@@ -44,8 +44,7 @@ import { ActionsHub } from "./power-pages/actions-hub/ActionsHub";
 import { extractAuthInfo, extractOrgInfo } from "./power-pages/commonUtility";
 import PacContext from "./pac/PacContext";
 import ArtemisContext from "./ArtemisContext";
-import { RegisterBasicPanels, RegisterCopilotPanels } from "./lib/PacActivityBarUI";
-import { PacWrapper } from "./pac/PacWrapper";
+import { RegisterBasicPanels } from "./lib/PacActivityBarUI";
 import { authenticateUserInVSCode } from "../common/services/AuthenticationProvider";
 import { PROVIDER_ID } from "../common/services/Constants";
 import { activateServerApiAutocomplete } from "../common/intellisense";
@@ -63,8 +62,6 @@ let client: LanguageClient;
 let _context: vscode.ExtensionContext;
 let htmlServerRunning = false;
 let yamlServerRunning = false;
-let copilotPanelsRegistered = false;
-let copilotPanelsDisposable: vscode.Disposable[] = [];
 let serverApiAutocompleteInitialized = false;
 let lastSessionChangeAuthTime = 0;
 const SESSION_CHANGE_AUTH_COOLDOWN_MS = 5000;
@@ -238,7 +235,7 @@ export async function activate(
             const orgID = orgDetails.OrgId;
 
             const [artemisResult, pacActiveAuthResult] = await Promise.allSettled([
-                ArtemisService.getArtemisResponse(orgID, ""),
+                ArtemisService.getArtemisResponse(orgID),
                 pacTerminal.getWrapper()?.activeAuth()
             ]);
 
@@ -272,9 +269,6 @@ export async function activate(
                             Location: getECSOrgLocationValue(clusterName, clusterNumber)
                         },
                         PowerPagesClientName, true);
-
-                    // Register copilot panels only after ECS initialization is complete
-                    registerCopilotPanels(pacWrapper);
 
                     const { enableServerLogicChanges } = ECSFeaturesClient.getConfig(EnableServerLogicChanges);
                     if (!serverApiAutocompleteInitialized && enableServerLogicChanges) {
@@ -329,9 +323,6 @@ export async function activate(
         }),
 
         orgChangeErrorEvent(async () => {
-            // Register copilot panels even if org change was unsuccessful
-            registerCopilotPanels(pacWrapper);
-
             // Even if auth change was unsuccessful, we should still initialize the actions hub
             await ActionsHub.initialize(_context, pacTerminal);
 
@@ -511,24 +502,5 @@ function handleWorkspaceFolderChange() {
     }
     else {
         vscode.commands.executeCommand('setContext', 'powerpages.websiteYmlExists', false);
-    }
-}
-
-/**
- * Registers copilot panels if they haven't been registered yet
- * @param pacWrapper The PAC wrapper instance
- */
-function registerCopilotPanels(pacWrapper: PacWrapper): void {
-    if (!copilotPanelsRegistered) {
-        // Dispose previous copilot panel registrations if they exist
-        for (const disposable of copilotPanelsDisposable) {
-            disposable.dispose();
-        }
-        copilotPanelsDisposable = [];
-
-        // Use RegisterCopilotPanels to register all copilot-related panels
-        copilotPanelsDisposable = RegisterCopilotPanels(pacWrapper, _context);
-        _context.subscriptions.push(...copilotPanelsDisposable);
-        copilotPanelsRegistered = true;
     }
 }

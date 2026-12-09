@@ -5,7 +5,6 @@
 
 import { CustomEventModifier, CustomEventSubType, CustomType, EventType, SeverityLevel } from './EventContants';
 import { IWebExtensionTelemetryData } from './web/client/webExtensionTelemetryInterface';
-import { IProDevCopilotTelemetryData } from '../copilot/telemetry/ITelemetry';
 
 export interface IUserInfo {
     oid: string;
@@ -17,7 +16,7 @@ export interface IEvent {
     eventName: string;
     eventType: EventType | string;
     eventMessage?: object;
-    customDimension?: IWebExtensionTelemetryData | IProDevCopilotTelemetryData | object; // TODO: Use IPortalTelemetryData
+    customDimension?: IWebExtensionTelemetryData | object; // TODO: Use IPortalTelemetryData
     customMeasurements?: IWebExtensionTelemetryData | object; // TODO: Use IPortalTelemetryData
     eventSeverity?: SeverityLevel;
     correlationId?: string;

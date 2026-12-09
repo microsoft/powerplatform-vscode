@@ -145,3 +145,11 @@ export const WEB_EXTENSION_COLLABORATION_OPTIONS_CONTACT = "Contact";
 //Business logic constants
 export const SERVERLOGICS = "server-logic";
 export const SERVERLOGIC_FILE_EXTENSION = ".serverlogic.customjs.js";
+
+// NPS survey constants
+export enum SurveyConstants {
+    TEAM_NAME = "PowerPages",
+    SURVEY_NAME = "PowerPages-NPS",
+    EVENT_NAME = "VscodeWeb",
+    AUTHORIZATION_ENDPOINT = "https://microsoft.onmicrosoft.com/cessurvey/user",
+}

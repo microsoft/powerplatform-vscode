@@ -6,26 +6,28 @@
 import * as vscode from "vscode";
 import { PacWrapper } from "../../client/pac/PacWrapper";
 import { SUCCESS } from "../constants";
-import { AUTH_CREATE_FAILED, AUTH_CREATE_MESSAGE } from "../copilot/constants";
 import { showInputBoxAndGetOrgUrl, showProgressWithNotification } from "./Utils";
 
+export async function createAuthProfileExp(pacWrapper: PacWrapper | undefined) {
+    const userOrgUrl = await showInputBoxAndGetOrgUrl();
+    if (!userOrgUrl) {
+        return;
+    }
 
- export async function createAuthProfileExp(pacWrapper: PacWrapper | undefined) {
-     const userOrgUrl = await showInputBoxAndGetOrgUrl();
-     if (!userOrgUrl) {
-         return;
-     }
+    if (!pacWrapper) {
+        vscode.window.showErrorMessage(vscode.l10n.t("Error creating auth profile for org"));
+        return;
+    }
 
-     if (!pacWrapper) {
-         vscode.window.showErrorMessage(AUTH_CREATE_FAILED);
-         return;
-     }
+    const pacAuthCreateOutput = await showProgressWithNotification(
+        vscode.l10n.t('Creating new authentication profile'),
+        false,
+        async () => { return await pacWrapper?.authCreateNewAuthProfileForOrg(userOrgUrl); }
+    );
+    if (pacAuthCreateOutput && pacAuthCreateOutput.Status !== SUCCESS) {
+        vscode.window.showErrorMessage(vscode.l10n.t("Error creating auth profile for org"));
+        return;
+    }
 
-     const pacAuthCreateOutput = await showProgressWithNotification(vscode.l10n.t(AUTH_CREATE_MESSAGE), false, async () => { return await pacWrapper?.authCreateNewAuthProfileForOrg(userOrgUrl) });
-     if (pacAuthCreateOutput && pacAuthCreateOutput.Status !== SUCCESS) {
-         vscode.window.showErrorMessage(AUTH_CREATE_FAILED);
-         return;
-     }
-
-     return pacAuthCreateOutput;
- }
+    return pacAuthCreateOutput;
+}

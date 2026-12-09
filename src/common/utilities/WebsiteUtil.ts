@@ -275,3 +275,32 @@ async function callApi(url: string, token: string) {
 
     return await fetch(url, requestInit);
 }
+
+/**
+ * Checks whether the Dataverse environment supports the Enhanced Data Model (EDM).
+ * @param orgUrl Dataverse organization URL
+ * @param apiToken Dataverse bearer access token
+ * @returns True if the `powerpagesite` entity metadata exists, otherwise false
+ */
+export async function isEdmEnvironment(orgUrl: string, apiToken: string): Promise<boolean> {
+    try {
+        const dataverseURL = `${orgUrl.endsWith('/') ? orgUrl : orgUrl.concat('/')}api/data/v9.2/EntityDefinitions(LogicalName='powerpagesite')`;
+        const startTime = performance.now();
+        const response = await callApi(dataverseURL, apiToken);
+
+        if (!response.ok) {
+            throw new Error(`Network request failed with status ${response.status}`);
+        }
+
+        const jsonResponse = await safeResponseJson<{ MetadataId?: string }>(response);
+        const endTime = performance.now();
+        const responseTime = endTime - startTime || 0;
+
+        oneDSLoggerWrapper.getLogger().traceInfo(isEdmEnvironment.name, { orgUrl }, { durationInMills: responseTime });
+        return jsonResponse.MetadataId !== undefined;
+    } catch (error) {
+        const safeError = error instanceof Error ? error : new Error(String(error));
+        oneDSLoggerWrapper.getLogger().traceError(isEdmEnvironment.name, safeError.message, safeError, { orgUrl });
+        return false;
+    }
+}

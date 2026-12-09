@@ -1,17 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
   <file original="bundle" source-language="en" datatype="plaintext"><body>
-    <trans-unit id="++CODE++08833dda22312dacb09f1d185caedf751289ee89a4c75682a09f4a262bf67ac4">
-      <source xml:lang="en"> End of Code Block </source>
-    </trans-unit>
     <trans-unit id="++CODE++d9b0470a805c5df4050b3070600c0d2b1d055d406d806105f17ba005ef775b6a">
       <source xml:lang="en">(click to expand diff)</source>
     </trans-unit>
     <trans-unit id="++CODE++32dfcdbc5d61fc73e1012a0b09b6d9121d37e4a5e95726456066acfc313468a1">
       <source xml:lang="en">1 file changed</source>
-    </trans-unit>
-    <trans-unit id="++CODE++29bb69945e50cb632fabf16f3f89a25d813910c19059d8a792f66262a952039d">
-      <source xml:lang="en">@PowerPages is not yet available in your region.</source>
     </trans-unit>
     <trans-unit id="++CODE++32e135c21be9286cda2fda96fbe713f9af60f5f933e4e58468f256dd54b95575">
       <source xml:lang="en">A content snippet with the same name already exists. Please enter a different name.</source>
@@ -28,12 +22,6 @@
     <trans-unit id="++CODE++ab6eb4ac63b58418bc7cdc4e78c3250a824ffc56d3ccad452a97bb95ebe4da16">
       <source xml:lang="en">AI assistant</source>
     </trans-unit>
-    <trans-unit id="++CODE++bcfb3427790816de073090a76469fec945a3c7f5f82bbac338378ea22784c70a">
-      <source xml:lang="en">AI features have been disabled by your organization. Contact your admin for details. [Learn more](https://go.microsoft.com/fwlink/?linkid=2285848)</source>
-    </trans-unit>
-    <trans-unit id="++CODE++8d35e64354d3db3df1df4ef8e6068b6b9dd58514fcf980f7071e10ed160db95a">
-      <source xml:lang="en">AI-generated content can contain mistakes</source>
-    </trans-unit>
     <trans-unit id="++CODE++20e183e54ca33b94a25f921f68c75c4ec47212f2d94ee04e6fe4b564b96d2826">
       <source xml:lang="en">Accounts don't match, data may not load.</source>
     </trans-unit>
@@ -45,9 +33,6 @@
     </trans-unit>
     <trans-unit id="++CODE++b82f83283cc4275cf0d58b4f55d1242fe46227ee1da9db4b81b6b08804dcbf01">
       <source xml:lang="en">Active Sites</source>
-    </trans-unit>
-    <trans-unit id="++CODE++5f9c7a14b3c0c2971e4a8f4471af5071dbd3cf37f96fa09fe1257124c0b7e921">
-      <source xml:lang="en">Active auth profile is not found or has expired. Please try again.</source>
     </trans-unit>
     <trans-unit id="++CODE++5d8300ceca093c3e9b111bbcadfac87c89ca4274fc9a7fe3267f037a5ab4ceac">
       <source xml:lang="en">Active auth profile is not found or has expired. To create a new auth profile, enter the environment URL.</source>
@@ -109,17 +94,11 @@ This action cannot be undone.</source>
       <source xml:lang="en">Are you sure you want to discard local changes to all {0} files in '{1}'? This action cannot be undone.</source>
       <note>Confirmation message before discarding all local changes in a folder.</note>
     </trans-unit>
-    <trans-unit id="++CODE++e149c8c84127919560017a77982c24d21203ea0835f21dc45f34682f5e65840d">
-      <source xml:lang="en">Arrow icon</source>
-    </trans-unit>
     <trans-unit id="++CODE++1f6087c22e8b59c12a5a95c61f5811ecd795e553b7a0d7f2e337e36dc26fe509">
       <source xml:lang="en">Authenticating...</source>
     </trans-unit>
     <trans-unit id="++CODE++360ec488e2837c8b2a005dc8637d770d584aec7ec84a1447ec98f765fc564662">
       <source xml:lang="en">Authentication failed after user initiated auth</source>
-    </trans-unit>
-    <trans-unit id="++CODE++93c83aa255a01cb4ee50d86e561c78b6c28e3e0f7fd9143dd7817b93b3c5a198">
-      <source xml:lang="en">Authentication failed. Please login and try again.</source>
     </trans-unit>
     <trans-unit id="++CODE++4190475b52357e7ad3da76828784a5b9f291519e331b0c0e71f5d14e946bbc4b">
       <source xml:lang="en">Authentication failed. Please try again.</source>
@@ -199,9 +178,6 @@ This action cannot be undone.</source>
     <trans-unit id="++CODE++6632cd07f161cbf30f0b3c569bb72daa960ac2c0c49a90daa7cee3185f636e27">
       <source xml:lang="en">Checking environment...</source>
     </trans-unit>
-    <trans-unit id="++CODE++c724a9256b7af89455e04cc3611e5df1030c25f92652356f205c15f02c2da28e">
-      <source xml:lang="en">Checking for active auth profile...</source>
-    </trans-unit>
     <trans-unit id="++CODE++5b3d5d102dba2ea53c320fba3ab0b86bcca0d6e85cbe5fa7edf5133840224fb9">
       <source xml:lang="en">Checking your existing AI assistant setup...</source>
     </trans-unit>
@@ -278,9 +254,6 @@ The second line should be '[TRANSLATION HERE](https://aka.ms/pages-clear-cache).
     <trans-unit id="++CODE++396ccbc26f4551ea0d94633d40a1a5b105360b9b30cf8897e1fde4c9d064a163">
       <source xml:lang="en">Cluster geo name: {0}</source>
       <note>{0} is the cluster geo name</note>
-    </trans-unit>
-    <trans-unit id="++CODE++51e495f295ba55f724b77298746e3284ff9fc8e1e582828a9a3f4051fc577cb0">
-      <source xml:lang="en">Code Block </source>
     </trans-unit>
     <trans-unit id="++CODE++67fe2c02a3f3e19ede0f449f4e42c477c8b6a55baee7edb23a1928df18403c07">
       <source xml:lang="en">CodeQL CLI is not installed or not in PATH. Please install the CodeQL extension or add CodeQL CLI to your PATH.</source>
@@ -389,21 +362,6 @@ Check the CodeQL extension panel for available queries.</source>
     <trans-unit id="++CODE++d3fb6bb1e97d1aae47ff1cfad7132628b6581982e7ddbc6d3fe38be058d66754">
       <source xml:lang="en">Continue in the terminal</source>
     </trans-unit>
-    <trans-unit id="++CODE++02c3c88b02a43e1818bf427f60d8e58b84d40c0990e09d01c75fff4a934221d0">
-      <source xml:lang="en">Continue with Copilot for Power Pages</source>
-    </trans-unit>
-    <trans-unit id="++CODE++916fa4a51e4d90e09a42289aa7961a6aff3401424f633240c630ac47f58a6d30">
-      <source xml:lang="en">Copied to clipboard!</source>
-    </trans-unit>
-    <trans-unit id="++CODE++9b44302f1c5e52f926415b952b83efce47fce76164fa64f1a42d1a1606efa11d">
-      <source xml:lang="en">Copilot Response</source>
-    </trans-unit>
-    <trans-unit id="++CODE++b04e6767bf84555605710be1a94e48ddcbcb820353b859da427d189cf25395b4">
-      <source xml:lang="en">Copilot illustration</source>
-    </trans-unit>
-    <trans-unit id="++CODE++7af8e1d878debd40533d443b93b106dcac26f4a9ac42515c29e0bd904b6296fa">
-      <source xml:lang="en">Copilot in Power Pages (deprecated)</source>
-    </trans-unit>
     <trans-unit id="++CODE++e21f935f11d7e966dbbae78da9daa378fe8142a14e7c0cd7434183005faa6c5c">
       <source xml:lang="en">Copy</source>
     </trans-unit>
@@ -443,6 +401,9 @@ Check the CodeQL extension panel for available queries.</source>
     </trans-unit>
     <trans-unit id="++CODE++203c445e9f2f638fcddf5e843dbaa43d55bd63740b6db268c2765e3cfa2e1608">
       <source xml:lang="en">Creating CodeQL database...</source>
+    </trans-unit>
+    <trans-unit id="++CODE++ce12bfb45ce798b77a9a13e9a99fb73fda7c7d98e26febafb862284a12a22cf8">
+      <source xml:lang="en">Creating new authentication profile</source>
     </trans-unit>
     <trans-unit id="++CODE++446092146c92f1aa2441a29971d3844b0add13a951c45c491423f506bbe4edab">
       <source xml:lang="en">Creating {0}...</source>
@@ -511,9 +472,6 @@ Check the CodeQL extension panel for available queries.</source>
     <trans-unit id="++CODE++e07e053c2e10b3f1b6aef657d937cd91d45df4e40242788d7d621faea3380c27">
       <source xml:lang="en">Discard Changes</source>
     </trans-unit>
-    <trans-unit id="++CODE++21c02244893ddc07c4494a2ac7eb69a143e75d7b49d04f10234a1865c2111310">
-      <source xml:lang="en">Dislike something? Tell us more.</source>
-    </trans-unit>
     <trans-unit id="++CODE++48845bff334a50a59aaecf499f28a7a24c3b4b891b8b18a9f1169ad8e8a6b261">
       <source xml:lang="en">Dismiss</source>
     </trans-unit>
@@ -527,9 +485,6 @@ The {0} represents Solution's Friendly / Display name
 The {1} represents Solution's unique name
 The {2} represents Solution's Version number
 The {3} represents Solution's Type (Managed or Unmanaged), but that test is localized separately.</note>
-    </trans-unit>
-    <trans-unit id="++CODE++183c7081100618aebb39219dd011d8d9961649aad278be8fe49c0d1a8874684f">
-      <source xml:lang="en">Do not show again</source>
     </trans-unit>
     <trans-unit id="++CODE++1d60d0cdcb5408b8e39ed364f675c9cad8a2f6174a413324d1e34437bd41269b">
       <source xml:lang="en">Don't Show Again</source>
@@ -566,9 +521,6 @@ The {3} represents Solution's Type (Managed or Unmanaged), but that test is loca
     <trans-unit id="++CODE++a846f8996aed4edcb9ae96f5e66d48e0e5d1abd7208e245c3a456a35d14d2da1">
       <source xml:lang="en">Enter 1,000 characters or fewer.</source>
     </trans-unit>
-    <trans-unit id="++CODE++0feefedc5916a0c9a464f4ef9f28fab835a23e1d035878f397e38053381aa3fa">
-      <source xml:lang="en">Enter Organization ID</source>
-    </trans-unit>
     <trans-unit id="++CODE++d836838411c4fbaf037387dcc5cd69d7561889fa19ff57ab5beed63fd3b4dd95">
       <source xml:lang="en">Enter a name for the cloned site</source>
     </trans-unit>
@@ -599,6 +551,9 @@ The {3} represents Solution's Type (Managed or Unmanaged), but that test is loca
     </trans-unit>
     <trans-unit id="++CODE++239d14b889f5a193581388efd042b82c5cb36e89f15b4141f740ec40d00ea868">
       <source xml:lang="en">Error accessing CodeQL extension: {0}</source>
+    </trans-unit>
+    <trans-unit id="++CODE++2ad82783eb21660182ebdcbf6743d8de7cae6ffc1aa2b9c155d3d8a5de6a0010">
+      <source xml:lang="en">Error creating auth profile for org</source>
     </trans-unit>
     <trans-unit id="++CODE++56e43ff4d49e0fea0222cc642310156febd5be11505e801cfccc65c2b7ebd3b6">
       <source xml:lang="en">Error creating config file: {0}</source>
@@ -636,12 +591,6 @@ The {3} represents Solution's Type (Managed or Unmanaged), but that test is loca
     <trans-unit id="++CODE++9f5b023a413a7d0771cc3fb51b103dc0aaaafe8f7b7c88c7258d43e3bc5b243d">
       <source xml:lang="en">Expand All</source>
     </trans-unit>
-    <trans-unit id="++CODE++5a2391041cb1f6f5ab0cce07946dbf4222358fbd947768d94ac12ef5329485d3">
-      <source xml:lang="en">Explain the following code snippet:</source>
-    </trans-unit>
-    <trans-unit id="++CODE++f9e17ed11037dab93f8820c30db63b2ff2a045b5761f71818b7291afae60f199">
-      <source xml:lang="en">Explain the following code {% include 'Page Copy'%}</source>
-    </trans-unit>
     <trans-unit id="++CODE++8186dceb4ea80ad0cf6cef1abf996c3564cb3cfaa093e03a31f6ac0cf037696d">
       <source xml:lang="en">Export Site Comparison</source>
     </trans-unit>
@@ -656,9 +605,6 @@ The {3} represents Solution's Type (Managed or Unmanaged), but that test is loca
     </trans-unit>
     <trans-unit id="++CODE++dd232d4c74c0af69397e14b1ec1ca9b8991ea5fddf84628b30fb3d14903ca0af">
       <source xml:lang="en">Failed to clone the site. Please try again.</source>
-    </trans-unit>
-    <trans-unit id="++CODE++b985f1515c42b4b5b0c11a3d7b3286fc9d66997d476668ab1f93a4a11499fef5">
-      <source xml:lang="en">Failed to create a new Power Pages site. Please try again.</source>
     </trans-unit>
     <trans-unit id="++CODE++2310c6b7e5953cab877859ba1fcfa98e58e1508677df9412010e9b578ea237f4">
       <source xml:lang="en">Failed to create: {0}.</source>
@@ -725,12 +671,6 @@ The {3} represents Solution's Type (Managed or Unmanaged), but that test is loca
     <trans-unit id="++CODE++75528796fc394144a63eaa990d8dbf68c8ddbfd71ba7ddbe9b8f73852ad83165">
       <source xml:lang="en">Failed to upload the cloned site. Please try again.</source>
     </trans-unit>
-    <trans-unit id="++CODE++a9e36b880dd45b64ae5601865540605296febf9bd855fc46d9c35c2c2ed9a7f2">
-      <source xml:lang="en">Feature is not enabled for this geo.</source>
-    </trans-unit>
-    <trans-unit id="++CODE++aac77df347205252b074d45aff7891debdba0ff1466cc0c351416d1662bb71ab">
-      <source xml:lang="en">Feedback</source>
-    </trans-unit>
     <trans-unit id="++CODE++6625a35e6dacf5200897a3c37d9d601d529b759031fa6c2684a9e7491afaf82c">
       <source xml:lang="en">Fetching environment information ...</source>
     </trans-unit>
@@ -785,23 +725,11 @@ The {3} represents Solution's Type (Managed or Unmanaged), but that test is loca
       <source xml:lang="en">Friendly name: {0}</source>
       <note>{0} is the website name</note>
     </trans-unit>
-    <trans-unit id="++CODE++7184a5edf42e6fc9ef8f53fc1dd73f10b3f6196a23f6d340c4f434e60c366e45">
-      <source xml:lang="en">GETTING STARTED</source>
-    </trans-unit>
     <trans-unit id="++CODE++9a0fee38744b1ebd6dee64a438507d597635a5773f9ecea2f587a1b560808d4b">
       <source xml:lang="en">Generated by</source>
     </trans-unit>
     <trans-unit id="++CODE++c7107175191436eb55e7271e43e636b598d8c80cbf2a9a32ac42bc03222f053c">
       <source xml:lang="en">Generated:</source>
-    </trans-unit>
-    <trans-unit id="++CODE++c4c059b39483b39ccf3cb056feaa5e400e252a9c558deecdf8d301c1dac9485b">
-      <source xml:lang="en">Generating a new Power Pages site...</source>
-    </trans-unit>
-    <trans-unit id="++CODE++46be031ab391443c1736cb8c7032c5b07b159164f48f5b86fe135465e3255571">
-      <source xml:lang="en">Generating webpages...</source>
-    </trans-unit>
-    <trans-unit id="++CODE++ee1d3100df4b00eabd74481b92106e42cce956213372a914082f82702f56470d">
-      <source xml:lang="en">Get GitHub Copilot to try @powerpages</source>
     </trans-unit>
     <trans-unit id="++CODE++1a1075387e5e1674a11f58f6aadd4e0abc63e1e3d201ae980b12a37e6d5a584b">
       <source xml:lang="en">Getting organization details...</source>
@@ -822,35 +750,11 @@ The {3} represents Solution's Type (Managed or Unmanaged), but that test is loca
       <source xml:lang="en">HTML report saved successfully to '{0}'.</source>
       <note>Success message when HTML report is saved. {0} is the file path.</note>
     </trans-unit>
-    <trans-unit id="++CODE++b9f4adbdfa2deef1eaa415a914f63329ee06c604b5a1bf34645175b9e28a9712">
-      <source xml:lang="en">Here are a few suggestions to get you started</source>
-    </trans-unit>
-    <trans-unit id="++CODE++3639efcd08abb273b1619e82e78c29a7df02c1051b1820e99fc395dcaa3326b8">
-      <source xml:lang="en">Hi</source>
-    </trans-unit>
-    <trans-unit id="++CODE++f307e9947391e3b9ba6e7a7da781c995fcfc8647e780127a4c475b67fccd4d0c">
-      <source xml:lang="en">Hi! @powerpages can help you write, edit, and even summarize your website code.</source>
-    </trans-unit>
-    <trans-unit id="++CODE++57fa6bc42ff8a73f5c9271ebe8a92febd9ec652aea94798eb9023c5512b9dab1">
-      <source xml:lang="en">Hi! Instantly generate code for Power Pages sites by typing in what you need. To start using Copilot, log in to your Microsoft account.</source>
-    </trans-unit>
-    <trans-unit id="++CODE++61dd014ff85ae4c042dbfd3b581668ee350e515d4abbf0d682df335b22bf703a">
-      <source xml:lang="en">Hi! Power Pages lets you build secure, professional websites that you can quickly configure and publish across web browsers and devices.
-
-To create your website, visit the [Power Pages](https://powerpages.microsoft.com/).
-Return to this chat and @powerpages can help you write and edit your website code.</source>
-    </trans-unit>
-    <trans-unit id="++CODE++1d9bc50f05b58d430726840f771cd25056be57873eb33a5d6aeedfff2ca7e2db">
-      <source xml:lang="en">Hi! Your Microsoft account doesn’t currently support Copilot. Contact your admin for details.</source>
-    </trans-unit>
     <trans-unit id="++CODE++533560c3dae9ee0e91fced5b66da418c6b49d7998b03c9cf6ccfa8463a99ddf0">
       <source xml:lang="en">Import Site Comparison</source>
     </trans-unit>
     <trans-unit id="++CODE++721266427f4f6ab7a5409839b7675a73aed355db0e876c0464f100c99c4158f6">
       <source xml:lang="en">Importing comparison...</source>
-    </trans-unit>
-    <trans-unit id="++CODE++08295f3385931e35c850b945e2ae04882452c4bf0dd575f70e95aaa6ed00daa9">
-      <source xml:lang="en">In your own words, describe what you need. You can get help with writing code for Power Pages sites in HTML, CSS, and JS languages.</source>
     </trans-unit>
     <trans-unit id="++CODE++3dbd55d3a97fd4cb21b3c56d8413a25157e099b74e2315575af1cce16bde65d5">
       <source xml:lang="en">Inactive Sites</source>
@@ -860,9 +764,6 @@ Return to this chat and @powerpages can help you write and edit your website cod
     </trans-unit>
     <trans-unit id="++CODE++15b09c32b0337229ff64c72f2ea9a3f8422fa20975ae494da863fd738554b1de">
       <source xml:lang="en">Initializing site preview. Please try again after few seconds.</source>
-    </trans-unit>
-    <trans-unit id="++CODE++e992151b1efc99f93484c7d7f3076b66ab072a8af2383e96104cc597c971339c">
-      <source xml:lang="en">Insert code into editor</source>
     </trans-unit>
     <trans-unit id="++CODE++569ca49f4aaf7846e952c1d4aeca72febd0b79fa1c4f9db08fd3127551218572">
       <source xml:lang="en">Install</source>
@@ -905,21 +806,6 @@ Return to this chat and @powerpages can help you write and edit your website cod
     <trans-unit id="++CODE++8d8cd546b58d91c300d3149ef40b8d98d3061dc38f15ea937d2ed785a3f25771">
       <source xml:lang="en">Learn More</source>
     </trans-unit>
-    <trans-unit id="++CODE++1445799c033a2d17e2bad5d8610879e71ff0d73a8a3c2b932b43ad0449dac3a1">
-      <source xml:lang="en">Learn more</source>
-    </trans-unit>
-    <trans-unit id="++CODE++c59fe0045151cddc10b8384a437337e86eab905877883c18b53e068a3d36121d">
-      <source xml:lang="en">Learn more about Copilot</source>
-    </trans-unit>
-    <trans-unit id="++CODE++ab032c234771371a8336613f62344b3c7979b6212b8f88ffb9dd4181d086c0fb">
-      <source xml:lang="en">Learn more about Copilot in Power Pages</source>
-    </trans-unit>
-    <trans-unit id="++CODE++8d5ff42292d46b5c6b66b7285a701ef3b8cb3a48186944d73ed6a8d5f7ca1394">
-      <source xml:lang="en">Let Copilot help you code</source>
-    </trans-unit>
-    <trans-unit id="++CODE++39a6dab1c2d4a37e541c3b2672a019f937698e02ea34d22d502f60fc6dadc0ca">
-      <source xml:lang="en">Like something? Tell us more.</source>
-    </trans-unit>
     <trans-unit id="++CODE++47dc2e01d9ad434bd03a870bdfd91281bc31d38da2cdc36c0d46a593b1d6d60c">
       <source xml:lang="en">Line: {0}</source>
     </trans-unit>
@@ -935,18 +821,8 @@ Return to this chat and @powerpages can help you write and edit your website cod
     <trans-unit id="++CODE++9d6322c1f4d9d3f38aed8bfbe0b2bcadf66ad82c008476fa62541fa069138e94">
       <source xml:lang="en">Login</source>
     </trans-unit>
-    <trans-unit id="++CODE++9ecf75483ab77698700a9c2bc98a0b615500ce13cb9e487795f6c4dd782989cc">
-      <source xml:lang="en">Login to PowerPages</source>
-    </trans-unit>
     <trans-unit id="++CODE++5f7a296554fdb03b163d47a479e9f37458d880e6ddcdd7fd26112464dafaff8d">
       <source xml:lang="en">Looking for CodeQL CLI in: {0}</source>
-    </trans-unit>
-    <trans-unit id="++CODE++1be32f89a3d1d98bb7011850e83b5753124d58f684bae063674bfdb106026e6d">
-      <source xml:lang="en">Make sure AI-generated content is accurate and appropriate before using. &lt;a href=&quot;https://go.microsoft.com/fwlink/?linkid=2240145&quot;&gt;Learn more&lt;/a&gt; | &lt;a href=&quot;https://go.microsoft.com/fwlink/?linkid=2189520&quot;&gt;View
-              terms&lt;/a&gt;</source>
-    </trans-unit>
-    <trans-unit id="++CODE++74f89e02b8d346f38df55113eee5dcbb0c0f31471876c67a9c13a3ff7caeebf9">
-      <source xml:lang="en">Make sure AI-generated content is accurate and appropriate before using. [Learn more](https://go.microsoft.com/fwlink/?linkid=2240145) | [View terms](https://go.microsoft.com/fwlink/?linkid=2189520)</source>
     </trans-unit>
     <trans-unit id="++CODE++8f2de600bf940a26c63a7ac23984a12ca8970fcf1a85947aa5566c34e23eea07">
       <source xml:lang="en">Managed</source>
@@ -972,9 +848,6 @@ Return to this chat and @powerpages can help you write and edit your website cod
     </trans-unit>
     <trans-unit id="++CODE++0516c7a52473008fcb8090b8654caa0f680697bf92bb7b41dc4eb2eb1516fe29">
       <source xml:lang="en">Multiple websites found. Please select one.</source>
-    </trans-unit>
-    <trans-unit id="++CODE++a253ff09c5a8678e1fd1962b2c329245e139e45f9cc6ced4e5d7ad42c4108fc0">
-      <source xml:lang="en">NEW</source>
     </trans-unit>
     <trans-unit id="++CODE++9ecf722faa0944de54826f72fe9d734c59300a093bcce9cc47b507460ac80710">
       <source xml:lang="en">Name/Rename Auth Profile</source>
@@ -1170,10 +1043,6 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++4fbcdd14dcc0d2c5a822c2bd039ce2f69a516e77ffc690eced0c386044c0467f">
       <source xml:lang="en">Power Pages Agent: {0}</source>
     </trans-unit>
-    <trans-unit id="++CODE++1bac158cc07a75506df3774db0ad7c188c19ccad4943c4cf03da8b6700ef9ce4">
-      <source xml:lang="en">Power Pages Copilot is now connected to the environment: {0} : {1}</source>
-      <note>{0} represents the environment name</note>
-    </trans-unit>
     <trans-unit id="++CODE++f519c6aeba20c1a712f6043bf6eb52bf3bb8834f5f1a6c9ea60244dbbb30453c">
       <source xml:lang="en">Power Pages Server Logic detected! You can now debug your server logic files with breakpoints and IntelliSense.</source>
     </trans-unit>
@@ -1364,12 +1233,6 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++0cf59bef45cfea95855e61502b14de9addb31e2544246e64bc5bf56e59151676">
       <source xml:lang="en">Selected folder</source>
     </trans-unit>
-    <trans-unit id="++CODE++4d6f03fa73020c945e651c34d40c5529f3477ac02df254c1764a68d576575e14">
-      <source xml:lang="en">Selection is empty.</source>
-    </trans-unit>
-    <trans-unit id="++CODE++d4e969ee5e3ea8fe5e7f9195be448fd5fd5d2cb6f487929c3e495cbbe7e8f1e8">
-      <source xml:lang="en">Selection is too large. Try making a shorter selection.</source>
-    </trans-unit>
     <trans-unit id="++CODE++f460c321b3d56be39d9fae8946e759608e6b8f34c0378aaa91e2996b2bd8f2b5">
       <source xml:lang="en">Server Logic debugging requires an open workspace.</source>
     </trans-unit>
@@ -1457,9 +1320,6 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++27dd8c8e67d15783f51c6b71ed60d5350731daa85b418f1e84c2e5828ae2d54e">
       <source xml:lang="en">Some references might be broken. Please check diagnostics for details.</source>
     </trans-unit>
-    <trans-unit id="++CODE++189f24adc299ea91ceab21d8100a58d89294ed17395c4e4dbc4733c9b92543df">
-      <source xml:lang="en">Something went wrong. Don’t worry, you can try again.</source>
-    </trans-unit>
     <trans-unit id="++CODE++9363df99329b30b2e856758ea1e1f08e117936f1a8116e29f8d64b4bc62f9ab6">
       <source xml:lang="en">Standard Data Model</source>
     </trans-unit>
@@ -1487,9 +1347,6 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++c4e01b9dde420ccd86454dddb70e83041f4808e047a5d91cb72650f243da1b8c">
       <source xml:lang="en">Step {0} of {1}: {2}. Skipping a setup step that isn't needed.</source>
     </trans-unit>
-    <trans-unit id="++CODE++155f816c0407310c0dab222493370773e045ee7fe04e6c9a951b07f495531264">
-      <source xml:lang="en">Submit</source>
-    </trans-unit>
     <trans-unit id="++CODE++4bcd6903494ba202e376e60698d4f937a3515af0fb4bdcad4875e4f76736b0dd">
       <source xml:lang="en">Successfully discarded all {0} local changes in '{1}'.</source>
       <note>Success message after discarding all local changes in a site.</note>
@@ -1510,9 +1367,6 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     </trans-unit>
     <trans-unit id="++CODE++890ab358a55d7fcefe7527f675efb96865cf84d1d54e8d52d9692e3b599031e3">
       <source xml:lang="en">Technical details</source>
-    </trans-unit>
-    <trans-unit id="++CODE++550b4ee4e0ae69ddf9c18f9d46f59e59da633a2644633d140197d62ded3f2657">
-      <source xml:lang="en">Tell us more.</source>
     </trans-unit>
     <trans-unit id="++CODE++d676394d137346db95d191c756b08c5be6fbaef4a6ca2159b8e53736e54f98e1">
       <source xml:lang="en">Tenant ID: {0}</source>
@@ -1561,21 +1415,11 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++bcfc420c0358eb6f248fa6328797cfa38fa121baea6320a623280a0d34eeee75">
       <source xml:lang="en">This file was exported with a newer version of the extension. Please update your extension to import this file.</source>
     </trans-unit>
-    <trans-unit id="++CODE++a9055fb0a24c86c81861ad5894181c69bf984d0abd4e627db2236f300159843f">
-      <source xml:lang="en">This preview feature is deprecated, no longer supported in your region, and will be removed in a future release. To get AI coding assistance for your site code, switch to the Power Pages plugin for GitHub Copilot CLI. {0}.</source>
-      <note>{0} is the Learn more link.</note>
-    </trans-unit>
     <trans-unit id="++CODE++e7de2855a45712e1d967171e4d86f37d4014c2f80a515bc552ed4c4a2984c3e4">
       <source xml:lang="en">This will close all active comparison views. Your local files will not be affected.</source>
     </trans-unit>
     <trans-unit id="++CODE++f9463baef8e56e06230fca093d61bb43810240340033d21ecf4df81e02579913">
       <source xml:lang="en">This will close the active comparison view. Your local files will not be affected.</source>
-    </trans-unit>
-    <trans-unit id="++CODE++75670337a398f9840d2951dbc6746497caec6da9dd506ecff57ef79d59c6280f">
-      <source xml:lang="en">Thumbs Down</source>
-    </trans-unit>
-    <trans-unit id="++CODE++8b1d85ebb8ecdb644b32f92089716c40b0f7dd2df4b43b3bdbaeba904deecfad">
-      <source xml:lang="en">Thumbs Up</source>
     </trans-unit>
     <trans-unit id="++CODE++75d0f748a196d70fe132e890ca21172baae3169ee3f9aa48c27aed5fbe5965bf">
       <source xml:lang="en">Timestamp: {0}</source>
@@ -1585,9 +1429,6 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
       <source xml:lang="en">To continue manually, open {0} and select {1} for each command you still need.</source>
       <note>{0} is the localized label of the Technical details section.
 {1} is the localized label of the Copy button.</note>
-    </trans-unit>
-    <trans-unit id="++CODE++4f8c4d58a87feaaff06fd5f9cb84370ab4a42220bf1e8cbedbca716f8f21c9ee">
-      <source xml:lang="en">To know more, see &lt;a href=&quot;https://go.microsoft.com/fwlink/?linkid=2206366&quot;&gt;Copilot in Power Pages documentation.</source>
     </trans-unit>
     <trans-unit id="++CODE++aa35aa52e18c7f497f8d5e1e80386f17a5275e0ee251eecfa0c75fcb0af11508">
       <source xml:lang="en">To set up manually, open {0} in your site folder ({1}). Copy and run only the commands you still need, in order and one at a time. Run a command marked {2} only if the related read-only check shows that it's needed. Stop if a command fails.</source>
@@ -1610,14 +1451,8 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++61c95cf36f1a9bc1e6ea37d8358fe22a0abdcbe0c6751b5d409aadc4e8624c71">
       <source xml:lang="en">Trust this workspace before you upload a site.</source>
     </trans-unit>
-    <trans-unit id="++CODE++4a7c431a6572c68bba17c3a5d858adbf5112462574953baf4d7d2fd0619807fe">
-      <source xml:lang="en">Try @powerpages with GitHub Copilot</source>
-    </trans-unit>
     <trans-unit id="++CODE++d8b8392e2c542950ca64867168e4ef87d4ad606882d5898f826b51c6d553988f">
       <source xml:lang="en">Try again</source>
-    </trans-unit>
-    <trans-unit id="++CODE++dabe9e12f081a01200dc7e96c5ae45a75ca20e6805dcf047778012f41ee33f31">
-      <source xml:lang="en">Try and be as specific as possible. Your feedback will be used to improve Copilot. &lt;a href=&quot;https://privacy.microsoft.com/en-US/data-privacy-notice&quot;&gt; View privacy details &lt;/a&gt;</source>
     </trans-unit>
     <trans-unit id="++CODE++2e0c2844f4cc45aae9b3a245a58fc426214f112dec1c78523725b659695e9955">
       <source xml:lang="en">Try the setup again.</source>
@@ -1828,26 +1663,8 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++aa64cfbb63d3382bc0530c6e599467b1cc5c1ef8ff3b573d37ad628f9058b2aa">
       <source xml:lang="en">Website not found in the environment. Please check the credentials and login with correct account.</source>
     </trans-unit>
-    <trans-unit id="++CODE++e4bb03b399c07eeda658d87305435a58818cb5e0c3b76ae054d99564cf14ef6b">
-      <source xml:lang="en">What do you need help with?</source>
-    </trans-unit>
     <trans-unit id="++CODE++8f9b77e6e0b4eebac0a0786b761ecfaf5782fd7223b1fb34ae6c6bbe2fd63a9b">
       <source xml:lang="en">What happens next</source>
-    </trans-unit>
-    <trans-unit id="++CODE++ab06f2880f954cfbc6788988300346315e8372cc05d92ce26ff6635c607e1406">
-      <source xml:lang="en">Whether it’s HTML, CSS, JS, or Liquid code, just describe what you need and let AI build it for you.</source>
-    </trans-unit>
-    <trans-unit id="++CODE++47a853b9f140a6f231de8498ec559d7d882536070b83c1e45c16671fd48a0b65">
-      <source xml:lang="en">Working on it...</source>
-    </trans-unit>
-    <trans-unit id="++CODE++30632b88fa6fb995b221521d80b196cef9e854aca2ddba36b5c34259618e890f">
-      <source xml:lang="en">Write JavaScript code for form field validation to check phone field value is in the valid format.</source>
-    </trans-unit>
-    <trans-unit id="++CODE++216c39e49ae56ff6888d852e8818ed5282b19176cb7f9b4958a3fca2e1769b6c">
-      <source xml:lang="en">Write JavaScript code to highlight the row where email field is empty in table list.</source>
-    </trans-unit>
-    <trans-unit id="++CODE++9265d4c9f6b10b1a95877bcccee77e9d164e8a51ab17104b14ba19e7935aef0e">
-      <source xml:lang="en">Write web API code to query active contact records.</source>
     </trans-unit>
     <trans-unit id="++CODE++85a39ab345d672ff8ca9b9c6876f3adcacf45ee7c1e2dbd2408fd338bd55e07e">
       <source xml:lang="en">Yes</source>
@@ -1860,9 +1677,6 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     </trans-unit>
     <trans-unit id="++CODE++3c65297a1fc0860c6993f5c8beb4341dd13b71d7f3957daba611adf04a6c971b">
       <source xml:lang="en">You are editing a live, public site </source>
-    </trans-unit>
-    <trans-unit id="++CODE++beb45bfdd4c3f6da9bb3687e4d9275790d086c1dffaec84839fa9ec9ce4e9ee2">
-      <source xml:lang="en">You can use this in &lt;a href=&quot;#&quot; id=&quot;github-copilot-link&quot;&gt;GitHub Copilot with @powerpages&lt;/a&gt; and leverage best of both world.</source>
     </trans-unit>
     <trans-unit id="++CODE++d4ef36d5ce1874060126d0f6c9819dfb24b1bc850858165f1cf8282de24f2072">
       <source xml:lang="en">You can't copy this command now. Check its status and the manual setup instructions.</source>
@@ -1957,9 +1771,6 @@ The fifth line should be '[TRANSLATION HERE](command:powerplatform-walkthrough.s
     <trans-unit id="microsoft.powerplatform.pages.actionsHub.metadataDiff.clear.title">
       <source xml:lang="en">Clear Comparison</source>
     </trans-unit>
-    <trans-unit id="powerpages.copilotPanel.clearConversation.title">
-      <source xml:lang="en">Clear Conversation</source>
-    </trans-unit>
     <trans-unit id="microsoft.powerplatform.pages.actionsHub.site.cloneSite.title">
       <source xml:lang="en">Clone Site</source>
     </trans-unit>
@@ -1968,12 +1779,6 @@ The fifth line should be '[TRANSLATION HERE](command:powerplatform-walkthrough.s
     </trans-unit>
     <trans-unit id="microsoft.powerplatform.pages.actionsHub.activeSite.compareWithLocal.title">
       <source xml:lang="en">Compare with Local</source>
-    </trans-unit>
-    <trans-unit id="powerpages.chatParticipant.title">
-      <source xml:lang="en">Copilot for Power Pages (deprecated)</source>
-    </trans-unit>
-    <trans-unit id="powerpages.copilotPanel.title">
-      <source xml:lang="en">Copilot in Power Pages (deprecated)</source>
     </trans-unit>
     <trans-unit id="pacCLI.envAndSolutionsPanel.copyDisplayName.title">
       <source xml:lang="en">Copy Display Name</source>
