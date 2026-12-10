@@ -7,6 +7,7 @@
 
 import * as vscode from "vscode";
 import {
+  ensureWorkspaceTrusted,
   getParentPagePaths,
   getPortalContext,
   logErrorAndNotifyUser,
@@ -17,7 +18,7 @@ import { Tables, WEBFILE, YoSubGenerator } from "./CreateOperationConstants";
 import { FileCreateEvent, sendTelemetryEvent, UserFileCreateEvent } from "../../../common/OneDSLoggerTelemetry/telemetry/telemetry";
 import path from "path";
 import { statSync } from "fs";
-import { executeYoCommand } from "./utils/YoCommandExecutor";
+import { executeYoCommand, isValidGuid } from "./utils/YoCommandExecutor";
 
 interface IWebfileInputState {
   title: string;
@@ -31,6 +32,10 @@ export const createWebfile = async (
   yoGenPath: string | null
 ) => {
   try {
+    if (!ensureWorkspaceTrusted()) {
+      return;
+    }
+
     if (!selectedWorkspaceFolder || !yoGenPath) {
       return;
     }
@@ -50,9 +55,16 @@ export const createWebfile = async (
     // Show a quick pick to enter name select the web template
     const webfileInputs = await getWebfileInputs(paths);
 
+    if (!webfileInputs.id) {
+      return;
+    }
+
     const parentPageId = pathsMap.get(webfileInputs.id);
 
-    if (!parentPageId) {
+    if (!isValidGuid(parentPageId)) {
+      vscode.window.showErrorMessage(
+        vscode.l10n.t("The selected parent page has an invalid ID. Check the webpage YAML file and try again.")
+      );
       return;
     }
 

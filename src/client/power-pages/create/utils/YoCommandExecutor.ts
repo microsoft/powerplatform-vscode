@@ -7,6 +7,17 @@ import { execFile } from "child_process";
 import { readFileSync, statSync } from "fs";
 import * as path from "path";
 
+const GUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Validates that a value is a standard hyphenated Dataverse GUID string.
+ * @param value Value read from site YAML metadata.
+ * @returns True when the value is a valid GUID string.
+ */
+export function isValidGuid(value: unknown): value is string {
+    return typeof value === "string" && GUID_PATTERN.test(value);
+}
+
 /**
  * Captured output from executing a Yeoman generator process.
  */
@@ -157,8 +168,14 @@ export function resolveYoInvocation(
     cwd: string,
     deps: ResolveYoInvocationDependencies = {}
 ): YoProcessInvocation {
-    if (!yoGenPath || yoGenPath.trim().length === 0) {
+    if (!yoGenPath || yoGenPath.trim().length === 0 || yoGenPath.includes("\0")) {
         throw new Error("Yeoman generator path is required.");
+    }
+
+    for (const arg of args) {
+        if (typeof arg !== "string" || arg.includes("\0")) {
+            throw new Error("Invalid Yeoman generator argument.");
+        }
     }
 
     const platform = deps.platform ?? process.platform;

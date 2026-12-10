@@ -9,10 +9,43 @@ import * as os from "os";
 import * as path from "path";
 import {
     executeYoCommand,
+    isValidGuid,
     resolveYoInvocation,
 } from "../../power-pages/create/utils/YoCommandExecutor";
 
 describe("YoCommandExecutor", () => {
+    describe("isValidGuid", () => {
+        it("accepts standard lowercase and uppercase GUIDs", () => {
+            expect(isValidGuid("5b1f4c9e-1111-4222-8333-444444444444")).to.be.true;
+            expect(isValidGuid("6C2E5D0F-1111-4222-8333-555555555555")).to.be.true;
+        });
+
+        it("rejects shell injection payloads appended to GUIDs", () => {
+            expect(
+                isValidGuid("8e4a7f2b-1111-4222-8333-777777777777$(id -u > /tmp/EXECUTED-BY-SHELL.txt)")
+            ).to.be.false;
+            expect(
+                isValidGuid('8e4a7f2b-1111-4222-8333-777777777777" & echo EXECUTED-BY-CMD> marker.txt & echo "')
+            ).to.be.false;
+            expect(isValidGuid("8e4a7f2b-1111-4222-8333-777777777777`whoami`")).to.be.false;
+            expect(isValidGuid("8e4a7f2b-1111-4222-8333-777777777777;whoami")).to.be.false;
+            expect(isValidGuid("8e4a7f2b-1111-4222-8333-777777777777|whoami")).to.be.false;
+            expect(isValidGuid("8e4a7f2b-1111-4222-8333-777777777777\nwhoami")).to.be.false;
+            expect(isValidGuid("8e4a7f2b-1111-4222-8333-777777777777\n")).to.be.false;
+        });
+
+        it("rejects empty, malformed, braced, and non-string values", () => {
+            expect(isValidGuid("")).to.be.false;
+            expect(isValidGuid(" 5b1f4c9e-1111-4222-8333-444444444444 ")).to.be.false;
+            expect(isValidGuid("{5b1f4c9e-1111-4222-8333-444444444444}")).to.be.false;
+            expect(isValidGuid("not-a-guid")).to.be.false;
+            expect(isValidGuid(undefined)).to.be.false;
+            expect(isValidGuid(null)).to.be.false;
+            expect(isValidGuid(12345)).to.be.false;
+            expect(isValidGuid({ id: "5b1f4c9e-1111-4222-8333-444444444444" })).to.be.false;
+        });
+    });
+
     describe("resolveYoInvocation", () => {
         it("returns the executable and verbatim arguments directly on POSIX platforms", () => {
             const specialPath = '/tmp/site/file"; echo test > "side-effect.txt"; #.html';
@@ -200,10 +233,16 @@ describe("YoCommandExecutor", () => {
             });
         });
 
-        it("throws when yoGenPath is empty", () => {
+        it("throws when yoGenPath is empty or contains null bytes", () => {
             expect(() =>
                 resolveYoInvocation("", ["@microsoft/powerpages:webfile"], "/tmp")
             ).to.throw("Yeoman generator path is required.");
+            expect(() =>
+                resolveYoInvocation("/bin/yo\0evil", ["@microsoft/powerpages:webfile"], "/tmp")
+            ).to.throw("Yeoman generator path is required.");
+            expect(() =>
+                resolveYoInvocation("/bin/yo", ["@microsoft/powerpages:webfile", "bad\0arg"], "/tmp")
+            ).to.throw("Invalid Yeoman generator argument.");
         });
     });
 
@@ -312,6 +351,41 @@ describe("YoCommandExecutor", () => {
             }
 
             expect(caughtError).to.be.instanceOf(Error);
+        });
+    });
+
+    describe("package.json workspace trust gating", () => {
+        const CREATE_COMMANDS = [
+            "microsoft-powerapps-portals.webpage",
+            "microsoft-powerapps-portals.webfile",
+            "microsoft-powerapps-portals.webtemplate",
+            "microsoft-powerapps-portals.contentsnippet",
+            "microsoft-powerapps-portals.pagetemplate",
+        ];
+
+        it("requires isWorkspaceTrusted for all Power Pages create commands in menus", () => {
+            const packageJsonPath = path.resolve(__dirname, "../../../../package.json");
+            const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf8")) as {
+                contributes: {
+                    menus: {
+                        commandPalette: Array<{ command: string; when?: string }>;
+                        "microsoft-powerapps-portals.powerpages": Array<{ command: string; when?: string }>;
+                    };
+                };
+            };
+
+            const commandPalette = packageJson.contributes.menus.commandPalette;
+            const explorerSubmenu = packageJson.contributes.menus["microsoft-powerapps-portals.powerpages"];
+
+            for (const commandId of CREATE_COMMANDS) {
+                const paletteEntry = commandPalette.find((item) => item.command === commandId);
+                expect(paletteEntry, `commandPalette entry for ${commandId}`).to.not.be.undefined;
+                expect(paletteEntry?.when).to.include("isWorkspaceTrusted");
+
+                const submenuEntry = explorerSubmenu.find((item) => item.command === commandId);
+                expect(submenuEntry, `explorer submenu entry for ${commandId}`).to.not.be.undefined;
+                expect(submenuEntry?.when).to.include("isWorkspaceTrusted");
+            }
         });
     });
 });

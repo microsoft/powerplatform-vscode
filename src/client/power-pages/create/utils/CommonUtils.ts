@@ -20,6 +20,16 @@ import { IPageTemplates, IParentPagePaths, ITemplate, IWebTemplates } from "../C
 import DesktopFS from "./DesktopFS";
 import { executeYoCommand } from "./YoCommandExecutor";
 
+export function ensureWorkspaceTrusted(): boolean {
+    if (!vscode.workspace.isTrusted) {
+        vscode.window.showErrorMessage(
+            vscode.l10n.t("Trust this workspace to create Power Pages files.")
+        );
+        return false;
+    }
+    return true;
+}
+
 export const isNullOrEmpty = (str: string | undefined): boolean => {
     return !str || str.trim().length === 0;
 };

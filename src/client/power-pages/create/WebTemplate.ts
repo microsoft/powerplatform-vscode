@@ -7,6 +7,7 @@ import * as vscode from "vscode";
 import {
     createFileWatcher,
     createRecord,
+    ensureWorkspaceTrusted,
     formatFileName,
     formatFolderName,
     isNullOrEmpty,
@@ -16,51 +17,51 @@ import { statSync } from "fs";
 import { TableFolder, Tables, YoSubGenerator } from "./CreateOperationConstants";
 import { sendTelemetryEvent, UserFileCreateEvent } from "../../../common/OneDSLoggerTelemetry/telemetry/telemetry";
 
-export const createWebTemplate = (
+export const createWebTemplate = async (
     context: vscode.ExtensionContext,
     selectedWorkspaceFolder: string | undefined,
     yoPath: string | null
-) => {
+): Promise<void> => {
     try {
+        if (!ensureWorkspaceTrusted()) {
+            return;
+        }
         if (!selectedWorkspaceFolder || !yoPath) {
             return;
         }
-        vscode.window
-            .showInputBox({
-                placeHolder: vscode.l10n.t("Enter the name of the web template"),
-                validateInput: (name) =>
-                    validateTemplateName(name, selectedWorkspaceFolder),
-            })
-            .then(async (webTemplateName) => {
-                if (!isNullOrEmpty(webTemplateName) && webTemplateName) {
+        const webTemplateName = await vscode.window.showInputBox({
+            placeHolder: vscode.l10n.t("Enter the name of the web template"),
+            validateInput: (name) =>
+                validateTemplateName(name, selectedWorkspaceFolder),
+        });
 
-                    const webTemplateFile = formatFileName(webTemplateName);
-                    const webTemplateFolder = formatFolderName(webTemplateName);
+        if (!isNullOrEmpty(webTemplateName) && webTemplateName) {
+            const webTemplateFile = formatFileName(webTemplateName);
+            const webTemplateFolder = formatFolderName(webTemplateName);
 
-                    const watcherPattern = path.join(
-                        TableFolder.WEBTEMPLATE_FOLDER,
-                        webTemplateFolder,
-                        `${webTemplateFile}.webtemplate.source.html`
-                    )
+            const watcherPattern = path.join(
+                TableFolder.WEBTEMPLATE_FOLDER,
+                webTemplateFolder,
+                `${webTemplateFile}.webtemplate.source.html`
+            );
 
-                    const watcher = createFileWatcher(
-                        context,
-                        selectedWorkspaceFolder,
-                        watcherPattern
-                    );
+            const watcher = createFileWatcher(
+                context,
+                selectedWorkspaceFolder,
+                watcherPattern
+            );
 
-                    await createRecord(
-                        Tables.WEBTEMPLATE,
-                        yoPath,
-                        [YoSubGenerator.WEBTEMPLATE, webTemplateName],
-                        selectedWorkspaceFolder,
-                        watcher
-                    );
-                }
-            });
+            await createRecord(
+                Tables.WEBTEMPLATE,
+                yoPath,
+                [YoSubGenerator.WEBTEMPLATE, webTemplateName],
+                selectedWorkspaceFolder,
+                watcher
+            );
+        }
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
-        sendTelemetryEvent({ methodName: createWebTemplate.name, eventName: UserFileCreateEvent, fileEntityType: Tables.WEBTEMPLATE, exception: error as Error })
+        sendTelemetryEvent({ methodName: createWebTemplate.name, eventName: UserFileCreateEvent, fileEntityType: Tables.WEBTEMPLATE, exception: error as Error });
         throw new Error(error);
     }
 };

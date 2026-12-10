@@ -8,6 +8,7 @@ import * as vscode from "vscode";
 import {
     createFileWatcher,
     createRecord,
+    ensureWorkspaceTrusted,
     formatFileName,
     formatFolderName,
     isNullOrEmpty,
@@ -37,6 +38,9 @@ export const createContentSnippet = async (
     yoGenPath: string | null
 ): Promise<void> => {
     try {
+        if (!ensureWorkspaceTrusted()) {
+            return;
+        }
         if (!selectedWorkspaceFolder || !yoGenPath) {
             return;
         }

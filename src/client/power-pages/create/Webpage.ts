@@ -8,6 +8,7 @@ import * as vscode from "vscode";
 import {
     createFileWatcher,
     createRecord,
+    ensureWorkspaceTrusted,
     formatFileName,
     formatFolderName,
     getPageTemplate,
@@ -15,6 +16,7 @@ import {
     getPortalContext,
     isNullOrEmpty,
 } from "./utils/CommonUtils";
+import { isValidGuid } from "./utils/YoCommandExecutor";
 import { QuickPickItem } from "vscode";
 
 import { MultiStepInput } from "../../../common/utilities/MultiStepInput";
@@ -37,6 +39,9 @@ export const createWebpage = async (
     yoGenPath: string | null
 ) => {
     try {
+        if (!ensureWorkspaceTrusted()) {
+            return;
+        }
         if (!selectedWorkspaceFolder || !yoGenPath) {
             return;
         }
@@ -67,37 +72,52 @@ export const createWebpage = async (
             webpageNames
         );
 
-        const pageTemplateId = pageTemplateMap.get(webpageInputs.pageTemplate);
-
         const webpageName = webpageInputs.name;
 
+        if (isNullOrEmpty(webpageName) || !webpageInputs.pageTemplate || !webpageInputs.parentPage) {
+            return;
+        }
+
+        const pageTemplateId = pageTemplateMap.get(webpageInputs.pageTemplate);
         const parentPageId = pathsMap.get(webpageInputs.parentPage);
 
-        // Create the webpage using the yo command
-        if (!isNullOrEmpty(webpageName) && selectedWorkspaceFolder && parentPageId && pageTemplateId) {
-            const file = formatFileName(webpageName);
-            const folder = formatFolderName(webpageName);
-
-            const watcherPattern = path.join(
-                TableFolder.WEBPAGE_FOLDER,
-                folder,
-                "content-pages",
-                `${file}.*.webpage.copy.html`
+        if (!isValidGuid(parentPageId)) {
+            vscode.window.showErrorMessage(
+                vscode.l10n.t("The selected parent page has an invalid ID. Check the webpage YAML file and try again.")
             );
-            const watcher = createFileWatcher(
-                context,
-                selectedWorkspaceFolder,
-                watcherPattern
-            );
-
-            await createRecord(
-                Tables.WEBPAGE,
-                yoGenPath,
-                [YoSubGenerator.WEBPAGE, webpageName, parentPageId, pageTemplateId],
-                selectedWorkspaceFolder,
-                watcher
-            );
+            return;
         }
+
+        if (!isValidGuid(pageTemplateId)) {
+            vscode.window.showErrorMessage(
+                vscode.l10n.t("The selected page template has an invalid ID. Check the page template YAML file and try again.")
+            );
+            return;
+        }
+
+        // Create the webpage using the yo command
+        const file = formatFileName(webpageName);
+        const folder = formatFolderName(webpageName);
+
+        const watcherPattern = path.join(
+            TableFolder.WEBPAGE_FOLDER,
+            folder,
+            "content-pages",
+            `${file}.*.webpage.copy.html`
+        );
+        const watcher = createFileWatcher(
+            context,
+            selectedWorkspaceFolder,
+            watcherPattern
+        );
+
+        await createRecord(
+            Tables.WEBPAGE,
+            yoGenPath,
+            [YoSubGenerator.WEBPAGE, webpageName, parentPageId, pageTemplateId],
+            selectedWorkspaceFolder,
+            watcher
+        );
     } catch (error: any) {
         sendTelemetryEvent({ methodName: createWebpage.name, eventName: UserFileCreateEvent, fileEntityType: Tables.WEBPAGE, exception: error as Error })
         throw new Error(error);
