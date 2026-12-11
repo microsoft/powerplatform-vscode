@@ -26,14 +26,6 @@ export interface IArtemisAPIOrgResponse {
     clusterType: string,
 }
 
-export interface IIntelligenceAPIEndpointInformation {
-    intelligenceEndpoint: string | null,
-    geoName: string | null,
-    crossGeoDataMovementEnabledPPACFlag: boolean,
-    isDeprecatedInRegion?: boolean,
-    endpointStamp?: ServiceEndpointCategory,
-}
-
 export interface IWebsiteDetails {
     name: string;
     websiteUrl: string;

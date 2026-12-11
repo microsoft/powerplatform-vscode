@@ -4,72 +4,16 @@
  */
 
 import fetch, { RequestInit } from "node-fetch";
-import { COPILOT_UNAVAILABLE, EUROPE_GEO } from "../copilot/constants";
-import { sendTelemetryEvent } from "../copilot/telemetry/copilotTelemetry";
-import { CopilotArtemisFailureEvent, CopilotArtemisSuccessEvent, CopilotGovernanceCheckEnabled } from "../copilot/telemetry/telemetryConstants";
+import { oneDSLoggerWrapper } from "../OneDSLoggerTelemetry/oneDSLoggerWrapper";
 import { ServiceEndpointCategory } from "./Constants";
-import { IArtemisAPIOrgResponse, IArtemisServiceEndpointInformation, IArtemisServiceResponse, IIntelligenceAPIEndpointInformation } from "./Interfaces";
-import { getCopilotGovernanceSetting, isCopilotDisabledInGeo, isCopilotGovernanceCheckEnabled, isCopilotSupportedInGeo } from "../copilot/utils/copilotUtil";
-import { BAPService } from "./BAPService";
-import { PPAPIService } from "./PPAPIService";
+import { IArtemisAPIOrgResponse, IArtemisServiceEndpointInformation, IArtemisServiceResponse } from "./Interfaces";
+import { VSCODE_EXTENSION_ARTEMIS_FETCH_FAILED } from "./TelemetryConstants";
 
 export class ArtemisService {
-    public static async getIntelligenceEndpoint(orgId: string, sessionID: string, environmentId: string, websiteId?: string | null): Promise<IIntelligenceAPIEndpointInformation> {
-
-        const artemisResponse = await ArtemisService.getArtemisResponse(orgId, sessionID);
-
-        if (artemisResponse === null) {
-            return { intelligenceEndpoint: null, geoName: null, crossGeoDataMovementEnabledPPACFlag: false };
-        }
-
-        const endpointStamp = artemisResponse.stamp;
-        const { geoName, environment, clusterNumber } = artemisResponse.response as IArtemisAPIOrgResponse;
-        sendTelemetryEvent({ eventName: CopilotArtemisSuccessEvent, copilotSessionId: sessionID, geoName: String(geoName), orgId: orgId });
-
-        if (geoName === EUROPE_GEO) {
-            return { intelligenceEndpoint: COPILOT_UNAVAILABLE, geoName, crossGeoDataMovementEnabledPPACFlag: false, isDeprecatedInRegion: true };
-        }
-
-        // Check if governance FCB is enabled
-        const isGovernanceCheckEnabled = isCopilotGovernanceCheckEnabled();
-
-        if (isGovernanceCheckEnabled) {
-
-            const copilotGovernanceSetting = getCopilotGovernanceSetting();
-
-            sendTelemetryEvent({ eventName: CopilotGovernanceCheckEnabled, copilotSessionId: sessionID, orgId: orgId, isGovernanceCheckEnabled: isGovernanceCheckEnabled, copilotGovernanceSetting: copilotGovernanceSetting});
-
-            // Use PPAPIService for governance flag check
-            const governanceResult = await PPAPIService.getGovernanceFlag(
-                artemisResponse.stamp,
-                environmentId,
-                sessionID,
-                copilotGovernanceSetting,
-                websiteId ?? null
-            );
-
-            if (!governanceResult) {
-                // Governance flag is disabled
-                return { intelligenceEndpoint: COPILOT_UNAVAILABLE, geoName: null, crossGeoDataMovementEnabledPPACFlag: false };
-            }
-        }
-
-        const crossGeoDataMovementEnabledPPACFlag = await BAPService.getCrossGeoCopilotDataMovementEnabledFlag(artemisResponse.stamp, environmentId);
-
-        if (isCopilotDisabledInGeo().includes(geoName) ||
-            (crossGeoDataMovementEnabledPPACFlag !== true && !isCopilotSupportedInGeo().includes(geoName))) {
-            return { intelligenceEndpoint: COPILOT_UNAVAILABLE, geoName: geoName, crossGeoDataMovementEnabledPPACFlag: crossGeoDataMovementEnabledPPACFlag };
-        }
-
-        const intelligenceEndpoint = `https://aibuildertextapiservice.${geoName}-${'il' + clusterNumber}.gateway.${environment}.island.powerapps.com/v1.0/${orgId}/appintelligence/chat`
-
-        return { intelligenceEndpoint: intelligenceEndpoint, geoName: geoName, crossGeoDataMovementEnabledPPACFlag: crossGeoDataMovementEnabledPPACFlag, endpointStamp: endpointStamp };
-    }
-
     // Function to fetch Artemis response
-    public static async getArtemisResponse(orgId: string, sessionID: string): Promise<IArtemisServiceResponse | null> {
+    public static async getArtemisResponse(orgId: string): Promise<IArtemisServiceResponse | null> {
         const endpointDetails = ArtemisService.convertGuidToUrls(orgId);
-        const artemisResponses = await ArtemisService.fetchIslandInfo(endpointDetails, sessionID);
+        const artemisResponses = await ArtemisService.fetchIslandInfo(endpointDetails);
 
         if (artemisResponses === null || artemisResponses.length === 0) {
             return null;
@@ -78,7 +22,7 @@ export class ArtemisService {
         return artemisResponses[0];
     }
 
-    static async fetchIslandInfo(endpointDetails: IArtemisServiceEndpointInformation[], sessionID: string): Promise<IArtemisServiceResponse[] | null> {
+    static async fetchIslandInfo(endpointDetails: IArtemisServiceEndpointInformation[]): Promise<IArtemisServiceResponse[] | null> {
 
         const requestInit: RequestInit = {
             method: 'GET',
@@ -102,7 +46,8 @@ export class ArtemisService {
             const successfulResponses = results.filter(result => result !== null && result.response !== null);
             return successfulResponses as IArtemisServiceResponse[];
         } catch (error) {
-            sendTelemetryEvent({ eventName: CopilotArtemisFailureEvent, copilotSessionId: sessionID, error: error as Error })
+            const safeError = error instanceof Error ? error : new Error(String(error));
+            oneDSLoggerWrapper.getLogger()?.traceError(VSCODE_EXTENSION_ARTEMIS_FETCH_FAILED, safeError.message, safeError);
             return null;
         }
     }

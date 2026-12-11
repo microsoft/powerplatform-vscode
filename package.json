@@ -76,15 +76,12 @@
   "categories": [
     "Snippets",
     "Other",
-    "Chat",
     "AI"
   ],
   "keywords": [
     "Power Platform",
     "Power Pages",
-    "Power Apps",
-    "copilot",
-    "chat"
+    "Power Apps"
   ],
   "icon": "src/client/assets/icon.png",
   "badges": [
@@ -128,26 +125,6 @@
       {
         "fileMatch": "powerpages.config.json",
         "url": "https://json.schemastore.org/powerpages.config.json"
-      }
-    ],
-    "chatParticipants": [
-      {
-        "id": "powerpages",
-        "name": "powerpages",
-        "fullName": "%powerpages.chatParticipant.title%",
-        "description": "%powerpages.chatParticipant.title%",
-        "isSticky": true,
-        "disambiguation": [
-          {
-            "category": "powerpages_questions",
-            "description": "This Copilot chat experience assists Power Pages developers to write code by describing their expected code behavior using natural language. They can then refine the generated code and use it when customizing their site.",
-            "examples": [
-              "Write JavaScript code for form field validation to check phone field value is in the valid format.",
-              "Write web API code to query active contact records.",
-              "Write JavaScript code to highlight the row where email field is empty in table list."
-            ]
-          }
-        ]
       }
     ],
     "problemMatchers": [
@@ -405,17 +382,6 @@
         "title": "Bootstrap Diff"
       },
       {
-        "command": "powerpages.copilot.clearConversation",
-        "category": "Copilot In Power Pages",
-        "title": "%powerpages.copilotPanel.clearConversation.title%",
-        "icon": "$(clear-all)"
-      },
-      {
-        "command": "powerpages.copilot.explain",
-        "category": "Copilot In Power Pages",
-        "title": "Explain"
-      },
-      {
         "command": "microsoft.powerplatform.pages.debugServerLogic",
         "category": "Power Pages",
         "title": "%microsoft.powerplatform.pages.debugServerLogic.title%",
@@ -647,11 +613,6 @@
           "default": false,
           "markdownDescription": "Whether the generator installation is complete."
         },
-        "powerPlatform.experimental.copilotEnabled": {
-          "type": "boolean",
-          "default": true,
-          "markdownDescription": "Whether the Power Platform Copilot is enabled."
-        },
         "powerPlatform.auth.cloud": {
           "type": "string",
           "default": "Public",
@@ -743,11 +704,6 @@
         "powerPlatform.experimental.enableMultiFileFeature": {
           "type": "boolean",
           "markdownDescription": "Enable multiple file view in Visual Studio Code (Web extension only)",
-          "default": true
-        },
-        "powerPlatform.experimental.enableWebCopilot": {
-          "type": "boolean",
-          "markdownDescription": "Enable copilot in Visual Studio Code (Web extension)",
           "default": true
         },
         "powerPlatform.experimental.enableCoPresenceFeature": {
@@ -928,19 +884,6 @@
       }
     ],
     "menus": {
-      "editor/context": [
-        {
-          "submenu": "microsoft-powerapps-portals.powerpages-copilot",
-          "group": "0_powerpages-copilot",
-          "when": "(powerpages.copilot.isVisible) && ((!virtualWorkspace && powerpages.websiteYmlExists && config.powerPlatform.experimental.copilotEnabled) || (isWeb && config.powerPlatform.experimental.enableWebCopilot))"
-        }
-      ],
-      "microsoft-powerapps-portals.powerpages-copilot": [
-        {
-          "command": "powerpages.copilot.explain",
-          "group": "0_powerpages-copilot@1"
-        }
-      ],
       "editor/title/run": [
         {
           "command": "microsoft.powerplatform.pages.runServerLogic",
@@ -1115,14 +1058,6 @@
         {
           "command": "pacCLI.authPanel.clearAuthProfile",
           "when": "!virtualWorkspace"
-        },
-        {
-          "command": "powerpages.copilot.clearConversation",
-          "when": "never"
-        },
-        {
-          "command": "powerpages.copilot.explain",
-          "when": "never"
         },
         {
           "command": "microsoft-powerapps-portals.webpage",
@@ -1304,11 +1239,6 @@
         {
           "command": "pacCLI.envAndSolutionsPanel.refresh",
           "when": "!virtualWorkspace && view == pacCLI.envAndSolutionsPanel && pacCLI.panelsRegistered",
-          "group": "navigation"
-        },
-        {
-          "command": "powerpages.copilot.clearConversation",
-          "when": "view == powerpages.copilot",
           "group": "navigation"
         }
       ],
@@ -1657,10 +1587,6 @@
       {
         "id": "microsoft-powerapps-portals.powerpages",
         "label": "Power Pages"
-      },
-      {
-        "id": "microsoft-powerapps-portals.powerpages-copilot",
-        "label": "%powerpages.copilotPanel.title%"
       }
     ],
     "viewsContainers": {
@@ -1683,14 +1609,6 @@
           "id": "pacCLI.envAndSolutionsPanel",
           "name": "%pacCLI.envAndSolutionsPanel.title%",
           "when": "!virtualWorkspace && !config.powerPlatform.experimental.disableActivityBarPanels"
-        },
-        {
-          "type": "webview",
-          "id": "powerpages.copilot",
-          "name": "%powerpages.copilotPanel.title%",
-          "initialSize": 6,
-          "visibility": "visible",
-          "when": "(!virtualWorkspace && powerpages.websiteYmlExists && config.powerPlatform.experimental.copilotEnabled) || (isWeb && config.powerPlatform.experimental.enableWebCopilot)"
         }
       ],
       "explorer": [
@@ -1850,13 +1768,11 @@
     "@types/jwt-decode": "2.2.0",
     "@types/node-fetch": "^2.6.2",
     "@vscode/extension-telemetry": "^0.6.2",
-    "@xmldom/xmldom": "^0.8.15",
     "cockatiel": "^3.1.1",
     "command-exists": "^1.2.9",
     "find-process": "^1.4.7",
     "fluid-framework": "^2.101.1",
     "glob": "^7.1.7",
-    "gpt-tokenizer": "^2.1.1",
     "gulp": "^5.0.0",
     "https-browserify": "^1.0.0",
     "liquidjs": "10.27.2",
