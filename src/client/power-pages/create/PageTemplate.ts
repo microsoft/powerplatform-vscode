@@ -9,10 +9,12 @@ import * as vscode from "vscode";
 import {
     createFileWatcher,
     createRecord,
+    ensureWorkspaceTrusted,
     formatFileName,
     getPortalContext,
     getWebTemplates,
 } from "./utils/CommonUtils";
+import { isValidGuid } from "./utils/YoCommandExecutor";
 import { QuickPickItem } from "vscode";
 import { MultiStepInput } from "../../../common/utilities/MultiStepInput";
 import path from "path";
@@ -38,8 +40,11 @@ export const createPageTemplate = async (
     yoGenPath: string | null
 ): Promise<void> => {
     try {
-        if (!selectedWorkspaceFolder) {
-            return
+        if (!ensureWorkspaceTrusted()) {
+            return;
+        }
+        if (!selectedWorkspaceFolder || !yoGenPath) {
+            return;
         }
         const portalDir = selectedWorkspaceFolder;
         const portalContext = getPortalContext(portalDir);
@@ -52,13 +57,25 @@ export const createPageTemplate = async (
             webTemplateNames,
             selectedWorkspaceFolder
         );
-        const webtemplateId = webTemplateMap.get(pageTemplateInputs.type);
         const pageTemplateName = pageTemplateInputs.name;
 
         if (!pageTemplateName) {
             throw new Error(
                 vscode.l10n.t("Page Template name cannot be empty.")
             );
+        }
+
+        if (!pageTemplateInputs.type) {
+            return;
+        }
+
+        const webtemplateId = webTemplateMap.get(pageTemplateInputs.type);
+
+        if (!isValidGuid(webtemplateId)) {
+            vscode.window.showErrorMessage(
+                vscode.l10n.t("The selected web template has an invalid ID. Check the web template YAML file and try again.")
+            );
+            return;
         }
 
         const file = formatFileName(pageTemplateName);
@@ -72,10 +89,10 @@ export const createPageTemplate = async (
             watcherPattern
         );
 
-        const command = `${yoGenPath} ${YoSubGenerator.PAGETEMPLATE} "${pageTemplateName}" "${webtemplateId}"`;
         await createRecord(
             Tables.PAGETEMPLATE,
-            command,
+            yoGenPath,
+            [YoSubGenerator.PAGETEMPLATE, pageTemplateName, webtemplateId],
             portalDir,
             watcher
         );

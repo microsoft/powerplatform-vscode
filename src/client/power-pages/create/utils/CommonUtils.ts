@@ -3,7 +3,6 @@
  * Licensed under the MIT License. See License.txt in the project root for license information.
  */
 
-import { exec } from "child_process";
 import { existsSync, stat } from "fs";
 import path from "path";
 import * as vscode from "vscode";
@@ -19,6 +18,17 @@ import {
 import { Context } from "@microsoft/generator-powerpages/context";
 import { IPageTemplates, IParentPagePaths, ITemplate, IWebTemplates } from "../CreateTypes";
 import DesktopFS from "./DesktopFS";
+import { executeYoCommand } from "./YoCommandExecutor";
+
+export function ensureWorkspaceTrusted(): boolean {
+    if (!vscode.workspace.isTrusted) {
+        vscode.window.showErrorMessage(
+            vscode.l10n.t("Trust this workspace to create Power Pages files.")
+        );
+        return false;
+    }
+    return true;
+}
 
 export const isNullOrEmpty = (str: string | undefined): boolean => {
     return !str || str.trim().length === 0;
@@ -160,7 +170,8 @@ export function createFileWatcher(
 
 export async function createRecord(
     entityType: string,
-    execCommand: string,
+    yoGenPath: string,
+    args: string[],
     portalDirectory: string,
     watcher: vscode.FileSystemWatcher
 ) {
@@ -194,20 +205,21 @@ export async function createRecord(
                         reject(error);
                     }
                 });
-                exec(execCommand, { cwd: portalDirectory }, (error) => {
-                    if (error) {
+                executeYoCommand(yoGenPath, args, portalDirectory)
+                    .then(() => {
+                        sendTelemetryEvent({ methodName: createRecord.name, eventName: FileCreateEvent, fileEntityType: entityType, durationInMills: (performance.now() - startTime) });
+                        progress.report({ increment: 100 });
+                    })
+                    .catch((error: Error) => {
+                        watcher.dispose();
                         vscode.window.showErrorMessage(vscode.l10n.t({
                             message: "Failed to create: {0}.",
                             args: [error.message],
                             comment: ["{0} will be replaced by the error message."]
                         }));
-                        sendTelemetryEvent({ methodName: createRecord.name, eventName: FileCreateEvent, fileEntityType: entityType, durationInMills: (performance.now() - startTime), exception: error as Error })
+                        sendTelemetryEvent({ methodName: createRecord.name, eventName: FileCreateEvent, fileEntityType: entityType, durationInMills: (performance.now() - startTime), exception: error });
                         reject(error);
-                    } else {
-                        sendTelemetryEvent({ methodName: createRecord.name, eventName: FileCreateEvent, fileEntityType: entityType, durationInMills: (performance.now() - startTime) })
-                        progress.report({ increment: 100 });
-                    }
-                });
+                    });
             });
         }
     );

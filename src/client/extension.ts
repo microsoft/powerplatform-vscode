@@ -355,7 +355,15 @@ export async function activate(
         if (initialWorkspaceFolderChangeVersion === workspaceFolderChangeVersion) {
             vscode.commands.executeCommand('setContext', 'powerpages.websiteYmlExists', true);
         }
-        initializeGenerator(_context, cliContext); // Showing the create command only if website.yml exists
+        if (vscode.workspace.isTrusted) {
+            initializeGenerator(_context, cliContext); // Showing the create command only if website.yml exists and workspace is trusted
+        } else {
+            _context.subscriptions.push(
+                vscode.workspace.onDidGrantWorkspaceTrust(() => {
+                    initializeGenerator(_context, cliContext);
+                })
+            );
+        }
     }
     else if (initialWorkspaceFolderChangeVersion === workspaceFolderChangeVersion) {
         vscode.commands.executeCommand('setContext', 'powerpages.websiteYmlExists', false);
