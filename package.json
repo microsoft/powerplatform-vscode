@@ -1889,6 +1889,9 @@
       "uuid": "^11.0.0"
     },
     "@azure/identity": "4.14.1",
+    "@vscode/vsce-sign": {
+      "@vscode/vsce-sign-win32-x64": "2.0.8"
+    },
     "axios": "1.20.0",
     "basic-ftp": "6.2.4",
     "fast-uri": "3.1.9",
