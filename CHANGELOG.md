@@ -1,5 +1,10 @@
 # Change Log - Power Platform Extension
 
+## 2.0.170
+- Updated Power Platform CLI (pac CLI) to 2.17.1. See the [CLI release notes on NuGet](https://www.nuget.org/packages/Microsoft.PowerApps.CLI/2.17.1).
+- Fixed an issue where scanning workspaces for Power Pages files could cause the Visual Studio Code extension host to stop responding during startup or when workspace folders change.
+- Updated dependencies to address security vulnerabilities.
+
 ## 2.0.168
 - Updated Power Platform CLI (pac CLI) to 2.16.1. See the [CLI release notes on NuGet](https://www.nuget.org/packages/Microsoft.PowerApps.CLI/2.16.1).
 - Updated dependencies to address security vulnerabilities.
