@@ -1827,6 +1827,7 @@
     "gulp-typescript": "^6.0.0-alpha.1",
     "http-server": "^14.1.1",
     "jwt-decode": "2.2.0",
+    "minimatch": "^11.0.10",
     "mocha": "^11.1.0",
     "moment": "^2.31.0",
     "nanoid": "^3.3.12",
@@ -1894,6 +1895,9 @@
       "uuid": "^11.0.0"
     },
     "@azure/identity": "4.14.1",
+    "@vscode/vsce-sign": {
+      "@vscode/vsce-sign-win32-x64": "2.0.8"
+    },
     "axios": "1.20.0",
     "basic-ftp": "6.2.4",
     "fast-uri": "3.1.9",
@@ -1915,7 +1919,7 @@
     "lodash": "^4.18.0",
     "minimatch@3": "^3.1.5",
     "minimatch@5": "^5.1.9",
-    "minimatch@>=6": "^11.0.9",
+    "minimatch@>=6": "^11.0.10",
     "morgan": "1.12.1",
     "brace-expansion": "5.0.12",
     "browserslist": "4.28.8",
@@ -1936,7 +1940,7 @@
       "schema-utils": "^4.3.3"
     },
     "@types/minimatch": {
-      "minimatch": "^11.0.9"
+      "minimatch": "^11.0.10"
     },
     "@npmcli/package-json": {
       "glob": "^14.0.7"
