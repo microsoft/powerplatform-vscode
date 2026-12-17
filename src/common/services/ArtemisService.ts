@@ -10,13 +10,23 @@ import { IArtemisAPIOrgResponse, IArtemisServiceEndpointInformation, IArtemisSer
 import { VSCODE_EXTENSION_ARTEMIS_FETCH_FAILED } from "./TelemetryConstants";
 
 export class ArtemisService {
-    // Function to fetch Artemis response
+    /**
+     * Fetches organization routing information, preferring PROD when TEST also resolves.
+     * @param orgId Organization ID.
+     * @returns Routing information, or null when no endpoint succeeds.
+     */
     public static async getArtemisResponse(orgId: string): Promise<IArtemisServiceResponse | null> {
         const endpointDetails = ArtemisService.convertGuidToUrls(orgId);
         const artemisResponses = await ArtemisService.fetchIslandInfo(endpointDetails);
 
         if (artemisResponses === null || artemisResponses.length === 0) {
             return null;
+        }
+
+        // TEST wildcard routing can also resolve PROD organizations, so prefer PROD when both succeed.
+        const prodResponse = artemisResponses.find(result => result.stamp === ServiceEndpointCategory.PROD);
+        if (prodResponse && artemisResponses.some(result => result.stamp === ServiceEndpointCategory.TEST)) {
+            return prodResponse;
         }
 
         return artemisResponses[0];

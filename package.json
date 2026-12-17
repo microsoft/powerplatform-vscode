@@ -906,23 +906,28 @@
       "microsoft-powerapps-portals.powerpages": [
         {
           "command": "microsoft-powerapps-portals.webpage",
-          "group": "1_powerpages@1"
+          "group": "1_powerpages@1",
+          "when": "isWorkspaceTrusted"
         },
         {
           "command": "microsoft-powerapps-portals.webfile",
-          "group": "1_powerpages@5"
+          "group": "1_powerpages@5",
+          "when": "isWorkspaceTrusted"
         },
         {
           "command": "microsoft-powerapps-portals.webtemplate",
-          "group": "1_powerpages@3"
+          "group": "1_powerpages@3",
+          "when": "isWorkspaceTrusted"
         },
         {
           "command": "microsoft-powerapps-portals.contentsnippet",
-          "group": "1_powerpages@4"
+          "group": "1_powerpages@4",
+          "when": "isWorkspaceTrusted"
         },
         {
           "command": "microsoft-powerapps-portals.pagetemplate",
-          "group": "1_powerpages@2"
+          "group": "1_powerpages@2",
+          "when": "isWorkspaceTrusted"
         },
         {
           "command": "microsoft-powerapps-portals.compareWithEnvironment",
@@ -1061,23 +1066,23 @@
         },
         {
           "command": "microsoft-powerapps-portals.webpage",
-          "when": "config.powerPlatform.generatorInstalled"
+          "when": "config.powerPlatform.generatorInstalled && isWorkspaceTrusted"
         },
         {
           "command": "microsoft-powerapps-portals.webfile",
-          "when": "config.powerPlatform.generatorInstalled"
+          "when": "config.powerPlatform.generatorInstalled && isWorkspaceTrusted"
         },
         {
           "command": "microsoft-powerapps-portals.webtemplate",
-          "when": "config.powerPlatform.generatorInstalled"
+          "when": "config.powerPlatform.generatorInstalled && isWorkspaceTrusted"
         },
         {
           "command": "microsoft-powerapps-portals.contentsnippet",
-          "when": "config.powerPlatform.generatorInstalled"
+          "when": "config.powerPlatform.generatorInstalled && isWorkspaceTrusted"
         },
         {
           "command": "microsoft-powerapps-portals.pagetemplate",
-          "when": "config.powerPlatform.generatorInstalled"
+          "when": "config.powerPlatform.generatorInstalled && isWorkspaceTrusted"
         },
         {
           "command": "powerpages.powerPagesFileExplorer.powerPagesRuntimePreview",
@@ -1740,6 +1745,7 @@
     "gulp-typescript": "^6.0.0-alpha.1",
     "http-server": "^14.1.1",
     "jwt-decode": "2.2.0",
+    "minimatch": "^11.0.10",
     "mocha": "^11.1.0",
     "moment": "^2.31.0",
     "nanoid": "^3.3.12",
@@ -1805,6 +1811,9 @@
       "uuid": "^11.0.0"
     },
     "@azure/identity": "4.14.1",
+    "@vscode/vsce-sign": {
+      "@vscode/vsce-sign-win32-x64": "2.0.8"
+    },
     "axios": "1.20.0",
     "basic-ftp": "6.2.4",
     "fast-uri": "3.1.9",
@@ -1822,11 +1831,15 @@
     "tar": "^7.5.24",
     "cross-spawn@6": "^6.0.10",
     "cross-spawn@7": "^7.1.2",
+    "semver@5": "^5.7.3",
+    "semver@6": "^6.3.2",
+    "semver@7": "^7.8.6",
+    "css-what": "^8.1.0",
     "@tootallnate/once": "^3.0.1",
     "lodash": "^4.18.0",
     "minimatch@3": "^3.1.5",
     "minimatch@5": "^5.1.9",
-    "minimatch@>=6": "^11.0.9",
+    "minimatch@>=6": "^11.0.10",
     "morgan": "1.12.1",
     "brace-expansion": "5.0.12",
     "browserslist": "4.28.8",
@@ -1847,7 +1860,7 @@
       "schema-utils": "^4.3.3"
     },
     "@types/minimatch": {
-      "minimatch": "^11.0.9"
+      "minimatch": "^11.0.10"
     },
     "@npmcli/package-json": {
       "glob": "^14.0.7"

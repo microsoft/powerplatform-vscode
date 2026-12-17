@@ -8,7 +8,7 @@ import * as path from 'path';
 import * as fs from 'fs';
 import * as os from 'os';
 import { pathToFileURL } from 'url';
-import { searchPortalConfigFolder, getPortalConfigFolderUrl } from '../../../common/utilities/PathFinderUtil';
+import { searchPortalConfigFolder, getPortalConfigFolderUrl, workspaceContainsPortalConfigFolder } from '../../../common/utilities/PathFinderUtil';
 
 describe('PathFinderUtil', () => {
     let tempDir: string;
@@ -33,6 +33,56 @@ describe('PathFinderUtil', () => {
     after(() => {
         // Clean up the temporary directory
         fs.rmSync(tempDir, { recursive: true, force: true });
+    });
+
+    describe('workspaceContainsPortalConfigFolder', () => {
+        it('keeps the extension host responsive while scanning a workspace without a website', async () => {
+            let responsive = false;
+            const heartbeat = setImmediate(() => {
+                responsive = true;
+            });
+            try {
+                const result = await workspaceContainsPortalConfigFolder([{ uri: tempDir, name: 'project' }]);
+
+                expect(result).to.equal(false);
+                expect(responsive, 'workspace scanning blocked the extension host event loop').to.equal(true);
+            } finally {
+                clearImmediate(heartbeat);
+            }
+        });
+
+        it('returns false without workspace folders', async () => {
+            expect(await workspaceContainsPortalConfigFolder(null)).to.equal(false);
+            expect(await workspaceContainsPortalConfigFolder([])).to.equal(false);
+        });
+
+        it('finds a nested website in a later workspace folder', async () => {
+            const websitePath = path.join(homeDir, 'website.yml');
+            fs.writeFileSync(websitePath, 'adx_name: Test website');
+            try {
+                expect(await workspaceContainsPortalConfigFolder([
+                    { uri: portalConfigDir, name: 'empty' },
+                    { uri: webPagesDir, name: 'site' }
+                ])).to.equal(true);
+            } finally {
+                fs.unlinkSync(websitePath);
+            }
+        });
+
+        it('ignores websites in dependency and Git metadata folders', async () => {
+            const ignoredFolders = ['node_modules', '.git'].map(folder => path.join(tempDir, folder));
+            for (const folder of ignoredFolders) {
+                fs.mkdirSync(folder);
+                fs.writeFileSync(path.join(folder, 'website.yml'), 'adx_name: Ignored website');
+            }
+            try {
+                expect(await workspaceContainsPortalConfigFolder([{ uri: tempDir, name: 'project' }])).to.equal(false);
+            } finally {
+                for (const folder of ignoredFolders) {
+                    fs.rmSync(folder, { recursive: true, force: true });
+                }
+            }
+        });
     });
 
     describe('searchPortalConfigFolder', () => {
