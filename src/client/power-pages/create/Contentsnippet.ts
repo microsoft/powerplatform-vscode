@@ -8,6 +8,7 @@ import * as vscode from "vscode";
 import {
     createFileWatcher,
     createRecord,
+    ensureWorkspaceTrusted,
     formatFileName,
     formatFolderName,
     isNullOrEmpty,
@@ -37,13 +38,20 @@ export const createContentSnippet = async (
     yoGenPath: string | null
 ): Promise<void> => {
     try {
-        if (!selectedWorkspaceFolder) {
+        if (!ensureWorkspaceTrusted()) {
+            return;
+        }
+        if (!selectedWorkspaceFolder || !yoGenPath) {
             return;
         }
         const { contentSnippetName, contentSnippetType } =
             await getContentSnippetInputs(selectedWorkspaceFolder);
 
-        if (!isNullOrEmpty(contentSnippetName)) {
+        const snippetType = typeof contentSnippetType === "string"
+            ? contentSnippetType
+            : contentSnippetType?.label;
+
+        if (!isNullOrEmpty(contentSnippetName) && snippetType) {
             const folder = formatFolderName(contentSnippetName);
             const file = formatFileName(contentSnippetName);
 
@@ -58,10 +66,10 @@ export const createContentSnippet = async (
                 watcherPattern
             );
 
-            const command = `"${yoGenPath}" ${YoSubGenerator.CONTENT_SNIPPET} "${contentSnippetName}" "${contentSnippetType}"`;
             await createRecord(
                 CONTENT_SNIPPET,
-                command,
+                yoGenPath,
+                [YoSubGenerator.CONTENT_SNIPPET, contentSnippetName, snippetType],
                 selectedWorkspaceFolder,
                 watcher
             );

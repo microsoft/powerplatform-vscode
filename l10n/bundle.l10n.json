@@ -392,6 +392,8 @@
   "A webtemplate with the same name already exists. Please enter a different name.": "A webtemplate with the same name already exists. Please enter a different name.",
   "No page templates found": "No page templates found",
   "No webpages found": "No webpages found",
+  "The selected parent page has an invalid ID. Check the webpage YAML file and try again.": "The selected parent page has an invalid ID. Check the webpage YAML file and try again.",
+  "The selected page template has an invalid ID. Check the page template YAML file and try again.": "The selected page template has an invalid ID. Check the page template YAML file and try again.",
   "New Webpage": "New Webpage",
   "Enter name": "Enter name",
   "Choose page template": "Choose page template",
@@ -410,6 +412,7 @@
   },
   "Webfile(s) added successfully": "Webfile(s) added successfully",
   "Page Template name cannot be empty.": "Page Template name cannot be empty.",
+  "The selected web template has an invalid ID. Check the web template YAML file and try again.": "The selected web template has an invalid ID. Check the web template YAML file and try again.",
   "New Page Template": "New Page Template",
   "Choose web template": "Choose web template",
   "Please enter a name for the page template.": "Please enter a name for the page template.",
@@ -423,6 +426,7 @@
   "Select Type": "Select Type",
   "Please enter a name for the content snippet.": "Please enter a name for the content snippet.",
   "A content snippet with the same name already exists. Please enter a different name.": "A content snippet with the same name already exists. Please enter a different name.",
+  "Trust this workspace to create Power Pages files.": "Trust this workspace to create Power Pages files.",
   "Creating {0}.../{0} will be replaced by the entity type.": {
     "message": "Creating {0}...",
     "comment": [
