@@ -25,9 +25,8 @@ export function initializeGenerator(
         return;
     }
     const generator = new GeneratorAcquisition(cliContext);
-    generator.ensureInstalled();
+    const yoCommandPath = generator.ensureInstalled();
     context.subscriptions.push(generator);
-    const yoCommandPath = generator.yoCommandPath;
     if (yoCommandPath) {
         registerCreateCommands(context, yoCommandPath);
         createCommandsRegistered = true;
