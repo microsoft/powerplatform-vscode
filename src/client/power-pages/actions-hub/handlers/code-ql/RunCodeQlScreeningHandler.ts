@@ -37,6 +37,20 @@ export const runCodeQLScreening = async (siteTreeItem?: SiteTreeItem) => {
     });
 
     try {
+        if (!vscode.workspace.isTrusted) {
+            await vscode.window.showErrorMessage(Constants.Strings.CODEQL_SCREENING_REQUIRES_TRUST);
+
+            traceError(Constants.EventNames.ACTIONS_HUB_CODEQL_SCREENING_FAILED, new Error('Workspace is not trusted'), {
+                methodName: runCodeQLScreening.name,
+                reason: 'workspace_not_trusted',
+                duration: Date.now() - startTime,
+                siteInfo: siteInfo,
+                ...getBaseEventInfo()
+            });
+
+            return;
+        }
+
         // Get the current site path
         let sitePath = "";
         if (siteTreeItem && siteTreeItem.contextValue === Constants.ContextValues.OTHER_SITE) {

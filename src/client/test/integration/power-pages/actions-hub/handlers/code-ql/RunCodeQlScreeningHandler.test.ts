@@ -20,9 +20,12 @@ import * as TelemetryHelper from '../../../../../../power-pages/actions-hub/Tele
 describe('RunCodeQlScreeningHandler', () => {
     let sandbox: sinon.SinonSandbox;
     let traceErrorStub: sinon.SinonStub;
+    let isTrusted = true;
 
     beforeEach(() => {
         sandbox = sinon.createSandbox();
+        isTrusted = true;
+        sandbox.stub(vscode.workspace, 'isTrusted').get(() => isTrusted);
         sandbox.stub(vscode.window, 'showInformationMessage');
         traceErrorStub = sandbox.stub(TelemetryHelper, 'traceError');
         sandbox.stub(TelemetryHelper, "getBaseEventInfo").returns({ foo: 'bar' });
@@ -112,6 +115,19 @@ describe('RunCodeQlScreeningHandler', () => {
 
             expect(mockShowProgressNotification.calledWith(Constants.Strings.CODEQL_SCREENING_STARTED)).to.be.true;
             expect(mockCodeQLAction.executeCodeQLAnalysisWithCustomPath.called).to.be.true;
+        });
+
+        it('should show error and skip screening when workspace is not trusted', async () => {
+            isTrusted = false;
+            mockGetExtension.returns({ id: 'github.vscode-codeql' });
+            sandbox.stub(CurrentSiteContext, 'currentSiteFolderPath').get(() => 'C:\\test\\site\\path');
+
+            await runCodeQLScreening(mockSiteTreeItem);
+
+            expect(mockShowErrorMessage.calledWith(Constants.Strings.CODEQL_SCREENING_REQUIRES_TRUST)).to.be.true;
+            expect(mockCodeQLAction.executeCodeQLAnalysisWithCustomPath.called).to.be.false;
+            expect(traceErrorStub.calledOnce).to.be.true;
+            expect(traceErrorStub.firstCall.args[0]).to.equal(Constants.EventNames.ACTIONS_HUB_CODEQL_SCREENING_FAILED);
         });
 
         it('should handle errors gracefully', async () => {
