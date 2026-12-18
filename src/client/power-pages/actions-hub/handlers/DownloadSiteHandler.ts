@@ -6,7 +6,7 @@
 import * as vscode from "vscode";
 import * as fs from "fs";
 import path from "path";
-import { PacTerminal } from "../../../lib/PacTerminal";
+import { PacWrapper } from "../../../pac/PacWrapper";
 import { Constants } from "../Constants";
 import CurrentSiteContext from "../CurrentSiteContext";
 import { IWebsiteInfo } from "../models/IWebsiteInfo";
@@ -65,14 +65,7 @@ const getDownloadPath = async () => {
     return downloadPath;
 }
 
-const executeCodeSiteDownloadCommand = (siteInfo: IWebsiteInfo, downloadPath: string) => {
-    const downloadCommandParts = ["pac", "pages", "download-code-site"];
-    downloadCommandParts.push("--overwrite");
-    downloadCommandParts.push(`--path "${downloadPath}"`);
-    downloadCommandParts.push(`--webSiteId ${siteInfo.websiteId}`);
-
-    const downloadCommand = downloadCommandParts.join(" ");
-
+const executeCodeSiteDownloadCommand = (siteInfo: IWebsiteInfo, downloadPath: string, pacWrapper: PacWrapper) => {
     traceInfo(
         Constants.EventNames.ACTIONS_HUB_DOWNLOAD_CODE_SITE_PAC_TRIGGERED,
         {
@@ -80,18 +73,11 @@ const executeCodeSiteDownloadCommand = (siteInfo: IWebsiteInfo, downloadPath: st
             siteId: siteInfo.websiteId
         }
     );
-    PacTerminal.getTerminal().sendText(downloadCommand);
+    return pacWrapper.downloadCodeSiteWithProgress(downloadPath, siteInfo.websiteId);
 }
 
-const executeSiteDownloadCommand = (siteInfo: IWebsiteInfo, downloadPath: string) => {
+const executeSiteDownloadCommand = (siteInfo: IWebsiteInfo, downloadPath: string, pacWrapper: PacWrapper) => {
     const modelVersion = siteInfo.dataModelVersion;
-    const downloadCommandParts = ["pac", "pages", "download"];
-    downloadCommandParts.push("--overwrite");
-    downloadCommandParts.push(`--path "${downloadPath}"`);
-    downloadCommandParts.push(`--webSiteId ${siteInfo.websiteId}`);
-    downloadCommandParts.push(`--modelVersion "${modelVersion}"`);
-
-    const downloadCommand = downloadCommandParts.join(" ");
 
     traceInfo(
         Constants.EventNames.ACTIONS_HUB_DOWNLOAD_SITE_PAC_TRIGGERED,
@@ -101,10 +87,20 @@ const executeSiteDownloadCommand = (siteInfo: IWebsiteInfo, downloadPath: string
             dataModelVersion: modelVersion
         }
     );
-    PacTerminal.getTerminal().sendText(downloadCommand);
+    return pacWrapper.downloadSiteWithProgress(downloadPath, siteInfo.websiteId, modelVersion);
 }
 
-export const downloadSite = async (siteTreeItem: SiteTreeItem) => {
+/**
+ * Downloads a Power Pages site to a local folder.
+ * @param siteTreeItem The site to download.
+ * @param pacWrapper The PAC CLI wrapper used to run the download without a shell.
+ */
+export const downloadSite = async (siteTreeItem: SiteTreeItem, pacWrapper: PacWrapper): Promise<void> => {
+    if (!vscode.workspace.isTrusted) {
+        void vscode.window.showWarningMessage(vscode.l10n.t("Trust this workspace before downloading a Power Pages site."));
+        return;
+    }
+
     traceInfo(
         Constants.EventNames.ACTIONS_HUB_DOWNLOAD_SITE_CALLED,
         {
@@ -128,10 +124,12 @@ export const downloadSite = async (siteTreeItem: SiteTreeItem) => {
             return;
         }
 
-        if (siteInfo.isCodeSite) {
-            executeCodeSiteDownloadCommand(siteInfo, downloadPath);
-        } else {
-            executeSiteDownloadCommand(siteInfo, downloadPath);
+        pacWrapper.showOutputChannel();
+        const downloaded = siteInfo.isCodeSite
+            ? await executeCodeSiteDownloadCommand(siteInfo, downloadPath, pacWrapper)
+            : await executeSiteDownloadCommand(siteInfo, downloadPath, pacWrapper);
+        if (!downloaded) {
+            throw new Error("PAC site download failed");
         }
     } catch (error) {
         traceError(
@@ -143,5 +141,6 @@ export const downloadSite = async (siteTreeItem: SiteTreeItem) => {
                 dataModelVersion: siteTreeItem.siteInfo.dataModelVersion
             }
         );
+        void vscode.window.showErrorMessage(vscode.l10n.t("Couldn't download the site. Check the Power Platform Tools: PAC CLI output for details."));
     }
 }
