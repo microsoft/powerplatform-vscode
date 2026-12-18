@@ -42,9 +42,9 @@ import { activateServerApiAutocomplete } from "../../common/intellisense";
 import { EnableServerLogicChanges } from "../../common/ecs-features/ecsFeatureGates";
 import { setServerApiTelemetryContext } from "../../common/intellisense/ServerApiTelemetryContext";
 import { PPAPIService } from "../../common/services/PPAPIService";
-import { IWebsiteDetails } from "../../common/services/Interfaces";
 import { SiteVisibility } from "../../client/power-pages/actions-hub/models/SiteVisibility";
 import { WebsiteDataModel } from "../../common/services/Constants";
+import { getDataverseWebsiteDetails, WebsiteEditingDetails } from "./services/websiteDetailsService";
 
 let serverApiAutocompleteInitialized = false;
 
@@ -686,7 +686,7 @@ async function fetchArtemisData(orgId: string): Promise<boolean> {
     return isSuccess;
 }
 
-async function initializeWebsiteDetails(queryParamsMap: Map<string, string>) {
+export async function initializeWebsiteDetails(queryParamsMap: Map<string, string>) {
     let isSuccess = true;
 
     await vscode.window.withProgress(
@@ -700,14 +700,22 @@ async function initializeWebsiteDetails(queryParamsMap: Map<string, string>) {
             const websiteId = queryParamsMap.get(queryParameters.WEBSITE_ID) as string;
             const envId = queryParamsMap.get(queryParameters.ENV_ID)?.split("/")?.pop() as string;
 
-            let websiteDetails: IWebsiteDetails | null = null;
+            let websiteDetails: WebsiteEditingDetails | null = null;
 
-            if (portalId) {
-                // If portalId is provided, fetch directly by preview id
-                websiteDetails = await PPAPIService.getWebsiteDetailsById(WebExtensionContext.serviceEndpointCategory, envId, portalId);
-            } else {
-                // Derive portalId by matching websiteRecordId from all websites
-                websiteDetails = await resolveWebsiteDetailsByRecordId(envId, websiteId);
+            try {
+                if (portalId) {
+                    // If portalId is provided, fetch directly by preview id
+                    websiteDetails = await PPAPIService.getWebsiteDetailsById(WebExtensionContext.serviceEndpointCategory, envId, portalId);
+                } else {
+                    websiteDetails = await resolveWebsiteDetailsByRecordId(envId, websiteId, queryParamsMap);
+                }
+            } catch (error) {
+                WebExtensionContext.telemetry.sendErrorTelemetry(
+                    webExtensionTelemetryEventNames.WEB_EXTENSION_FAILED_TO_PREPARE_WORKSPACE,
+                    initializeWebsiteDetails.name,
+                    (error as Error).message,
+                    error as Error
+                );
             }
 
             if (!websiteDetails) {
@@ -723,7 +731,7 @@ async function initializeWebsiteDetails(queryParamsMap: Map<string, string>) {
             WebExtensionContext.tenantId = websiteDetails?.tenantId ?? "";
             WebExtensionContext.websiteId = websiteDetails.websiteRecordId ?? "";
             WebExtensionContext.schema = websiteDetails?.dataModel === WebsiteDataModel.Standard ? Constants.portalSchemaVersion.V1 : Constants.portalSchemaVersion.V2;
-            WebExtensionContext.siteVisibility = websiteDetails?.siteVisibility ?? SiteVisibility.Private;
+            WebExtensionContext.siteVisibility = websiteDetails.siteVisibility ?? (websiteDetails.id ? SiteVisibility.Private : undefined);
             WebExtensionContext.orgUrl = websiteDetails?.dataverseInstanceUrl?.replace(/\/$/, '') ?? "";
             WebExtensionContext.websiteName = websiteDetails?.name ?? "";
             WebExtensionContext.organizationId = websiteDetails?.dataverseOrganizationId ?? "";
@@ -739,12 +747,19 @@ async function initializeWebsiteDetails(queryParamsMap: Map<string, string>) {
 
 }
 
-async function resolveWebsiteDetailsByRecordId(envId: string, websiteRecordId: string): Promise<IWebsiteDetails | null> {
-    const allWebsites = await PPAPIService.getAllWebsiteDetails(WebExtensionContext.serviceEndpointCategory, envId);
+async function resolveWebsiteDetailsByRecordId(envId: string, websiteRecordId: string, queryParamsMap: Map<string, string>): Promise<WebsiteEditingDetails | null> {
+    const allWebsites = await PPAPIService.getAllWebsiteDetails(WebExtensionContext.serviceEndpointCategory, envId, true);
     const matchingWebsites = allWebsites.filter((website) => website.websiteRecordId === websiteRecordId);
 
     if (matchingWebsites.length === 0) {
-        return null;
+        const orgId = queryParamsMap.get(queryParameters.ORG_ID) ?? '';
+        const orgUrl = allWebsites.find(website =>
+            website.dataverseOrganizationId?.toLowerCase() === orgId.toLowerCase()
+        )?.dataverseInstanceUrl ?? queryParamsMap.get('orgurl');
+        if (!orgUrl) {
+            return null;
+        }
+        return getDataverseWebsiteDetails(orgUrl, orgId, websiteRecordId);
     }
 
     if (matchingWebsites.length === 1) {
