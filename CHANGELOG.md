@@ -1,5 +1,12 @@
 # Change Log - Power Platform Extension
 
+## 2.0.171
+- Updated Power Platform CLI (pac CLI) to 2.17.1. See the [CLI release notes on NuGet](https://www.nuget.org/packages/Microsoft.PowerApps.CLI/2.17.1).
+- Removed the deprecated Copilot in Power Pages panel and the `@powerpages` chat participant from VS Code desktop and web. For AI coding assistance with your site, use the [Power Pages plugin for GitHub Copilot CLI](https://learn.microsoft.com/en-us/power-pages/configure/create-code-site-using-claude-code).
+- Fixed an issue that could cause VS Code to stop responding while looking for Power Pages sites in large workspaces or on slow network drives.
+- Power Pages file creation and CodeQL screening now require a trusted workspace. The extension reports invalid site component IDs or CodeQL query settings before running the affected command.
+- Updated dependencies to address security vulnerabilities.
+
 ## 2.0.168
 - Updated Power Platform CLI (pac CLI) to 2.16.1. See the [CLI release notes on NuGet](https://www.nuget.org/packages/Microsoft.PowerApps.CLI/2.16.1).
 - Updated dependencies to address security vulnerabilities.
