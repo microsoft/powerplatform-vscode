@@ -10,8 +10,10 @@ import { URL, fileURLToPath, pathToFileURL } from 'url';
 import * as path from 'path';
 import * as fs from 'fs';
 import { glob } from 'glob';
+import { promisify } from 'util';
 
 const portalConfigFolderName = '.portalconfig';
+const globAsync = promisify(glob);
 
 /**
  * Converts a URI string or file path to a file system path.
@@ -35,10 +37,22 @@ function toFileURL(uriOrPath: string): URL {
     return pathToFileURL(uriOrPath);
 }
 
-export function workspaceContainsPortalConfigFolder(workspaceRootFolders: WorkspaceFolder[] | null): boolean {
-    return workspaceRootFolders?.some(workspaceRootFolder => {
-        return glob.sync('**/website.yml', { cwd: workspaceRootFolder.uri }).length
-    }) || false
+/**
+ * Searches workspace folders without blocking the extension host on filesystem I/O.
+ * @param workspaceRootFolders Workspace folders to search.
+ * @returns Whether a workspace folder contains a website.yml file.
+ */
+export async function workspaceContainsPortalConfigFolder(workspaceRootFolders: WorkspaceFolder[] | null): Promise<boolean> {
+    for (const workspaceRootFolder of workspaceRootFolders || []) {
+        const websiteFiles = await globAsync('**/website.yml', {
+            cwd: workspaceRootFolder.uri,
+            ignore: ['**/node_modules/**', '**/.git/**']
+        });
+        if (websiteFiles.length > 0) {
+            return true;
+        }
+    }
+    return false;
 }
 
 export function getPortalConfigFolderUrl(workspaceRootFolders: WorkspaceFolder[] | null, pathOfFileBeingEdited: string): URL | null {

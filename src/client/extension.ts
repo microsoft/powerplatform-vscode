@@ -44,8 +44,7 @@ import { ActionsHub } from "./power-pages/actions-hub/ActionsHub";
 import { extractAuthInfo, extractOrgInfo } from "./power-pages/commonUtility";
 import PacContext from "./pac/PacContext";
 import ArtemisContext from "./ArtemisContext";
-import { RegisterBasicPanels, RegisterCopilotPanels } from "./lib/PacActivityBarUI";
-import { PacWrapper } from "./pac/PacWrapper";
+import { RegisterBasicPanels } from "./lib/PacActivityBarUI";
 import { authenticateUserInVSCode } from "../common/services/AuthenticationProvider";
 import { PROVIDER_ID } from "../common/services/Constants";
 import { activateServerApiAutocomplete } from "../common/intellisense";
@@ -63,10 +62,9 @@ let client: LanguageClient;
 let _context: vscode.ExtensionContext;
 let htmlServerRunning = false;
 let yamlServerRunning = false;
-let copilotPanelsRegistered = false;
-let copilotPanelsDisposable: vscode.Disposable[] = [];
 let serverApiAutocompleteInitialized = false;
 let lastSessionChangeAuthTime = 0;
+let workspaceFolderChangeVersion = 0;
 const SESSION_CHANGE_AUTH_COOLDOWN_MS = 5000;
 
 export async function activate(
@@ -229,6 +227,12 @@ export async function activate(
     let portalUsageLogged = false;
 
     const workspaceFolders = getWorkspaceFolders();
+    // Activation and the initial org notification inspect the same workspace snapshot.
+    // Share the scan so slow network folders are not traversed twice at startup.
+    const portalConfigFolderExists = workspaceContainsPortalConfigFolder(workspaceFolders);
+    const initialWorkspaceFolderChangeVersion = workspaceFolderChangeVersion;
+    const workspaceFolderWatcher = vscode.workspace.onDidChangeWorkspaceFolders(handleWorkspaceFolderChange);
+    _context.subscriptions.push(workspaceFolderWatcher);
 
     // Init OrgChangeNotifier instance
     OrgChangeNotifier.createOrgChangeNotifierInstance(pacTerminal.getWrapper());
@@ -238,7 +242,7 @@ export async function activate(
             const orgID = orgDetails.OrgId;
 
             const [artemisResult, pacActiveAuthResult] = await Promise.allSettled([
-                ArtemisService.getArtemisResponse(orgID, ""),
+                ArtemisService.getArtemisResponse(orgID),
                 pacTerminal.getWrapper()?.activeAuth()
             ]);
 
@@ -273,9 +277,6 @@ export async function activate(
                         },
                         PowerPagesClientName, true);
 
-                    // Register copilot panels only after ECS initialization is complete
-                    registerCopilotPanels(pacWrapper);
-
                     const { enableServerLogicChanges } = ECSFeaturesClient.getConfig(EnableServerLogicChanges);
                     if (!serverApiAutocompleteInitialized && enableServerLogicChanges) {
                         // Set telemetry context for Server API autocomplete events
@@ -305,19 +306,19 @@ export async function activate(
                 oneDSLoggerWrapper.getLogger().traceInfo(desktopTelemetryEventNames.DESKTOP_EXTENSION_INIT_CONTEXT, initContext);
             }
 
-            if (!portalUsageLogged && workspaceContainsPortalConfigFolder(workspaceFolders)) {
+            if (await portalConfigFolderExists && !portalUsageLogged) {
+                // Reserve the one-time event before manifest discovery yields to another org change.
+                portalUsageLogged = true;
                 let telemetryData = '';
                 let listOfActivePortals = [];
                 try {
-                    listOfActivePortals = getPortalsOrgURLs(workspaceFolders);
+                    listOfActivePortals = await getPortalsOrgURLs(workspaceFolders);
                     telemetryData = JSON.stringify(listOfActivePortals);
                     oneDSLoggerWrapper.getLogger().traceInfo("VscodeDesktopUsage", { listOfActivePortals: telemetryData, countOfActivePortals: listOfActivePortals.length.toString() });
                 } catch (exception) {
                     const exceptionError = exception as Error;
                     oneDSLoggerWrapper.getLogger().traceError(exceptionError.name, exceptionError.message, exceptionError, { eventName: 'VscodeDesktopUsage' });
                 }
-
-                portalUsageLogged = true;
             }
 
             await Promise.allSettled([
@@ -329,9 +330,6 @@ export async function activate(
         }),
 
         orgChangeErrorEvent(async () => {
-            // Register copilot panels even if org change was unsuccessful
-            registerCopilotPanels(pacWrapper);
-
             // Even if auth change was unsuccessful, we should still initialize the actions hub
             await ActionsHub.initialize(_context, pacTerminal);
 
@@ -339,21 +337,28 @@ export async function activate(
         })
     );
 
-    if (workspaceContainsPortalConfigFolder(workspaceFolders)) {
+    if (await portalConfigFolderExists) {
 
         vscode.workspace.onDidOpenTextDocument(didOpenTextDocument);
         vscode.workspace.textDocuments.forEach(didOpenTextDocument);
 
         oneDSLoggerWrapper.getLogger().traceInfo("PowerPagesWebsiteYmlExists");
-        vscode.commands.executeCommand('setContext', 'powerpages.websiteYmlExists', true);
-        initializeGenerator(_context, cliContext); // Showing the create command only if website.yml exists
+        if (initialWorkspaceFolderChangeVersion === workspaceFolderChangeVersion) {
+            vscode.commands.executeCommand('setContext', 'powerpages.websiteYmlExists', true);
+        }
+        if (vscode.workspace.isTrusted) {
+            initializeGenerator(_context, cliContext); // Showing the create command only if website.yml exists and workspace is trusted
+        } else {
+            _context.subscriptions.push(
+                vscode.workspace.onDidGrantWorkspaceTrust(() => {
+                    initializeGenerator(_context, cliContext);
+                })
+            );
+        }
     }
-    else {
+    else if (initialWorkspaceFolderChangeVersion === workspaceFolderChangeVersion) {
         vscode.commands.executeCommand('setContext', 'powerpages.websiteYmlExists', false);
     }
-
-    const workspaceFolderWatcher = vscode.workspace.onDidChangeWorkspaceFolders(handleWorkspaceFolderChange);
-    _context.subscriptions.push(workspaceFolderWatcher);
 
     if (shouldEnableDebugger()) {
         activateDebugger(context);
@@ -501,34 +506,20 @@ function isCurrentDocumentEdited(): boolean {
     );
 }
 
-function handleWorkspaceFolderChange() {
+async function handleWorkspaceFolderChange(): Promise<void> {
+    const version = ++workspaceFolderChangeVersion;
     const workspaceFolders =
         vscode.workspace.workspaceFolders?.map(
             (fl) => ({ ...fl, uri: fl.uri.fsPath } as WorkspaceFolder)
         ) || [];
-    if (workspaceContainsPortalConfigFolder(workspaceFolders)) {
-        vscode.commands.executeCommand('setContext', 'powerpages.websiteYmlExists', true);
-    }
-    else {
-        vscode.commands.executeCommand('setContext', 'powerpages.websiteYmlExists', false);
-    }
-}
-
-/**
- * Registers copilot panels if they haven't been registered yet
- * @param pacWrapper The PAC wrapper instance
- */
-function registerCopilotPanels(pacWrapper: PacWrapper): void {
-    if (!copilotPanelsRegistered) {
-        // Dispose previous copilot panel registrations if they exist
-        for (const disposable of copilotPanelsDisposable) {
-            disposable.dispose();
+    try {
+        const websiteYmlExists = await workspaceContainsPortalConfigFolder(workspaceFolders);
+        // A slower scan must not overwrite the context from a newer workspace change.
+        if (version === workspaceFolderChangeVersion) {
+            vscode.commands.executeCommand('setContext', 'powerpages.websiteYmlExists', websiteYmlExists);
         }
-        copilotPanelsDisposable = [];
-
-        // Use RegisterCopilotPanels to register all copilot-related panels
-        copilotPanelsDisposable = RegisterCopilotPanels(pacWrapper, _context);
-        _context.subscriptions.push(...copilotPanelsDisposable);
-        copilotPanelsRegistered = true;
+    } catch (exception) {
+        const error = exception instanceof Error ? exception : new Error(String(exception));
+        oneDSLoggerWrapper.getLogger().traceError(error.name, error.message, error, { eventName: 'PowerPagesWorkspaceScan' });
     }
 }

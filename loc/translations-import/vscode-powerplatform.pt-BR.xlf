@@ -1203,9 +1203,17 @@ Retorne a este chat e o @powerpages poderá ajudar você a escrever e editar o c
         <source xml:lang="en">Learn More</source>
         <target state="translated">Saiba mais</target>
       </trans-unit>
+      <trans-unit id="++CODE++1445799c033a2d17e2bad5d8610879e71ff0d73a8a3c2b932b43ad0449dac3a1">
+        <source xml:lang="en">Learn more</source>
+        <target state="translated">Saiba mais</target>
+      </trans-unit>
       <trans-unit id="++CODE++c59fe0045151cddc10b8384a437337e86eab905877883c18b53e068a3d36121d">
         <source xml:lang="en">Learn more about Copilot</source>
         <target state="translated">Saiba mais sobre o Copilot</target>
+      </trans-unit>
+      <trans-unit id="++CODE++ab032c234771371a8336613f62344b3c7979b6212b8f88ffb9dd4181d086c0fb">
+        <source xml:lang="en">Learn more about Copilot in Power Pages</source>
+        <target state="translated">Saiba mais sobre o Copilot no Power Pages</target>
       </trans-unit>
       <trans-unit id="++CODE++8d5ff42292d46b5c6b66b7285a701ef3b8cb3a48186944d73ed6a8d5f7ca1394">
         <source xml:lang="en">Let Copilot help you code</source>
@@ -1740,6 +1748,10 @@ ID da Organização: {3}</target>
         <source xml:lang="en">Saving your file ...</source>
         <target state="translated">Salvando seu arquivo...</target>
       </trans-unit>
+      <trans-unit id="++CODE++41baa39f0f4de48f7ada7403079fdf9137b52ce35e4c268a0503cfcc97e63059">
+        <source xml:lang="en">Search results may be incomplete. Some files couldn't be read from Dataverse.</source>
+        <target state="translated">Os resultados da pesquisa podem estar incompletos. Não foi possível ler alguns arquivos do Dataverse.</target>
+      </trans-unit>
       <trans-unit id="++CODE++e597da9c984517f802536a83c825cd4f017898c5f28030fe1f62fb94f5228828">
         <source xml:lang="en">Select Folder</source>
         <target state="translated">Selecionar Pasta</target>
@@ -2020,6 +2032,10 @@ ID da Organização: {3}</target>
         <source xml:lang="en">The account signed in to VS Code differs from the one authenticated in PAC CLI (Power Platform CLI). This mismatch can cause data not to load or actions to fail because UI commands run through the CLI. To fix it, sign in to VS Code using the same account as your PAC CLI. If needed, you can update your PAC CLI authentication separately via the command line.</source>
         <target state="translated">A conta conectada ao VS Code é diferente da autenticada na CLI do PAC (Power Platform CLI). Essa incompatibilidade pode fazer com que os dados não sejam carregados ou as ações falhem, pois os comandos da interface do usuário são executados pela CLI. Para corrigir isso, entre no VS Code com a mesma conta da sua CLI do PAC. Se necessário, você pode atualizar a autenticação da CLI do PAC separadamente por meio da linha de comando.</target>
       </trans-unit>
+      <trans-unit id="++CODE++73d06d1035fd7639d0decda89bc86c61a8084c443dd76c655f154832c9c2fedd">
+        <source xml:lang="en">The codeQlQuery value in powerpages.config.json isn't valid. Use a valid CodeQL query pack or a .ql or .qls file path.</source>
+        <target state="new">The codeQlQuery value in powerpages.config.json isn't valid. Use a valid CodeQL query pack or a .ql or .qls file path.</target>
+      </trans-unit>
       <trans-unit id="++CODE++0bc2e4918b64f82220bde3dae30dc007a45fb59c3677833fb5a0e275a3b6b54b">
         <source xml:lang="en">The extension 'Microsoft Edge Tools' is required to run this command. Do you want to install it now?</source>
         <note>Do not translate 'Microsoft Edge Tools' </note>
@@ -2036,6 +2052,18 @@ ID da Organização: {3}</target>
       <trans-unit id="++CODE++51d2fcbba3e5fc15afbd85f1d179e58b9c4328b466cd7872ec77dc0c9cb34afe">
         <source xml:lang="en">The preview shown is for published changes. Please publish any pending changes to see them in the preview.</source>
         <target state="translated">A visualização mostrada refere-se às alterações publicadas. Publique quaisquer alterações pendentes para vê-las na visualização.</target>
+      </trans-unit>
+      <trans-unit id="++CODE++86b106c225befb9dfe9562a5a1a4ba9623700f4acb5acb1a59d80805457c096a">
+        <source xml:lang="en">The selected page template has an invalid ID. Check the page template YAML file and try again.</source>
+        <target state="new">The selected page template has an invalid ID. Check the page template YAML file and try again.</target>
+      </trans-unit>
+      <trans-unit id="++CODE++c282eba3fb19c8dce5430c7a4fa33944f91136e6832bd002e92fab6db881478b">
+        <source xml:lang="en">The selected parent page has an invalid ID. Check the webpage YAML file and try again.</source>
+        <target state="new">The selected parent page has an invalid ID. Check the webpage YAML file and try again.</target>
+      </trans-unit>
+      <trans-unit id="++CODE++eecd3a1a97585e8134901374b7741092b8972a185f6b262c1c20ac7efcaf0715">
+        <source xml:lang="en">The selected web template has an invalid ID. Check the web template YAML file and try again.</source>
+        <target state="new">The selected web template has an invalid ID. Check the web template YAML file and try again.</target>
       </trans-unit>
       <trans-unit id="++CODE++1f362261e8bb9564245fa7e590732de71b5f6cbb3e9963a8d8573b51ae18cbfe">
         <source xml:lang="en">The website was not found in the selected environment. Please select a different environment.</source>
@@ -2060,6 +2088,11 @@ ID da Organização: {3}</target>
       <trans-unit id="++CODE++bcfc420c0358eb6f248fa6328797cfa38fa121baea6320a623280a0d34eeee75">
         <source xml:lang="en">This file was exported with a newer version of the extension. Please update your extension to import this file.</source>
         <target state="translated">Este arquivo foi exportado com uma versão mais recente da extensão. Atualize sua extensão para importar este arquivo.</target>
+      </trans-unit>
+      <trans-unit id="++CODE++a9055fb0a24c86c81861ad5894181c69bf984d0abd4e627db2236f300159843f">
+        <source xml:lang="en">This preview feature is deprecated, no longer supported in your region, and will be removed in a future release. To get AI coding assistance for your site code, switch to the Power Pages plugin for GitHub Copilot CLI. {0}.</source>
+        <note>{0} is the Learn more link.</note>
+        <target state="translated">Esta versão prévia do recurso foi descontinuada, não tem mais suporte na sua região e será removida em uma versão futura. Para obter assistência de codificação com IA para o código do seu site, alterne para o plug-in do Power Pages para a CLI do GitHub Copilot. {0}.</target>
       </trans-unit>
       <trans-unit id="++CODE++e7de2855a45712e1d967171e4d86f37d4014c2f80a515bc552ed4c4a2984c3e4">
         <source xml:lang="en">This will close all active comparison views. Your local files will not be affected.</source>
@@ -2115,9 +2148,17 @@ ID da Organização: {3}</target>
         <source xml:lang="en">Total Files:</source>
         <target state="translated">Total de arquivos:</target>
       </trans-unit>
+      <trans-unit id="++CODE++376e9a2efc99b37cc2d3d220e6378cc945df88bccf112773d06063be954ed7f3">
+        <source xml:lang="en">Trust this workspace before you run CodeQL screening.</source>
+        <target state="new">Trust this workspace before you run CodeQL screening.</target>
+      </trans-unit>
       <trans-unit id="++CODE++61c95cf36f1a9bc1e6ea37d8358fe22a0abdcbe0c6751b5d409aadc4e8624c71">
         <source xml:lang="en">Trust this workspace before you upload a site.</source>
         <target state="translated">Confie nesse workspace antes de carregar um site.</target>
+      </trans-unit>
+      <trans-unit id="++CODE++938405859c797e1865e90eb6dd0285a923ba3fcd0f70a723103193d80fd39271">
+        <source xml:lang="en">Trust this workspace to create Power Pages files.</source>
+        <target state="new">Trust this workspace to create Power Pages files.</target>
       </trans-unit>
       <trans-unit id="++CODE++4a7c431a6572c68bba17c3a5d858adbf5112462574953baf4d7d2fd0619807fe">
         <source xml:lang="en">Try @powerpages with GitHub Copilot</source>

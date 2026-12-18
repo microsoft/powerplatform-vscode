@@ -13,21 +13,30 @@ import {
 import vscode from "vscode";
 import * as errorHandler from "../../../../common/utilities/errorHandlerUtil";
 import { oneDSLoggerWrapper } from "../../../../common/OneDSLoggerTelemetry/oneDSLoggerWrapper";
-import * as copilotTelemetry from "../../../../common/copilot/telemetry/copilotTelemetry";
-import { VSCODE_EXTENSION_DATAVERSE_AUTHENTICATION_FAILED, VSCODE_EXTENSION_NPS_AUTHENTICATION_FAILED } from "../../../../common/services/TelemetryConstants";
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-let traceError: any
+import {
+    VSCODE_EXTENSION_DATAVERSE_AUTHENTICATION_FAILED,
+    VSCODE_EXTENSION_NPS_AUTHENTICATION_FAILED,
+    VSCODE_EXTENSION_NPS_AUTHENTICATION_STARTED
+} from "../../../../common/services/TelemetryConstants";
 
 describe("Authentication Provider", () => {
+    let traceInfoStub: sinon.SinonStub;
+    let traceErrorStub: sinon.SinonStub;
+
     before(() => {
         oneDSLoggerWrapper.instantiate();
-        traceError = sinon.stub(oneDSLoggerWrapper.getLogger(), "traceError")
-    })
+    });
 
-    after(() => {
-        traceError.restore()
-    })
+    beforeEach(() => {
+        traceInfoStub = sinon.stub();
+        traceErrorStub = sinon.stub();
+        sinon.stub(oneDSLoggerWrapper, "getLogger").returns({
+            traceInfo: traceInfoStub,
+            traceWarning: sinon.stub(),
+            traceError: traceErrorStub,
+            featureUsage: sinon.stub(),
+        });
+    });
 
     afterEach(() => {
         // Restore the default sandbox here
@@ -61,7 +70,6 @@ describe("Authentication Provider", () => {
     });
 
     it("dataverseAuthentication_return_blank_if_accessToken_is_null", async () => {
-        //Action
         const dataverseOrgURL = "f068ee9f-a010-47b9-b1e1-7e6353730e7d";
         const _mockgetSession = sinon
             .stub(await vscode.authentication, "getSession")
@@ -76,12 +84,6 @@ describe("Authentication Provider", () => {
 
         const showErrorDialog = sinon.spy(errorHandler, "showErrorDialog");
 
-        const sendTelemetryEvent = sinon.spy(
-            copilotTelemetry,
-            "sendTelemetryEvent"
-        );
-
-        //Act
         await dataverseAuthentication(dataverseOrgURL);
 
         sinon.assert.calledWith(
@@ -89,35 +91,26 @@ describe("Authentication Provider", () => {
             "Authorization Failed. Please run again to authorize it"
         );
 
-        sinon.assert.calledTwice(sendTelemetryEvent);
+        sinon.assert.calledTwice(traceErrorStub);
         sinon.assert.calledOnce(showErrorDialog);
         sinon.assert.calledOnce(_mockgetSession);
     });
 
     it("dataverseAuthentication_return_blank_if_exception_thrown", async () => {
-        //Action
         const errorMessage = "access token not found";
         const dataverseOrgURL = "f068ee9f-a010-47b9-b1e1-7e6353730e7d";
         const _mockgetSession = sinon
             .stub(await vscode.authentication, "getSession")
             .throws({ message: errorMessage });
 
-        const sendTelemetryEvent = sinon.spy(
-            copilotTelemetry,
-            "sendTelemetryEvent"
-        );
-
-        // Act
         const result = await dataverseAuthentication(dataverseOrgURL);
 
-        //Assert
-        sinon.assert.calledOnce(sendTelemetryEvent);
+        sinon.assert.calledOnce(traceErrorStub);
         sinon.assert.calledWith(
-            sendTelemetryEvent,
-            {
-            eventName: VSCODE_EXTENSION_DATAVERSE_AUTHENTICATION_FAILED,
-            errorMsg: errorMessage
-        }
+            traceErrorStub,
+            VSCODE_EXTENSION_DATAVERSE_AUTHENTICATION_FAILED,
+            errorMessage,
+            sinon.match.instanceOf(Error)
         );
         sinon.assert.calledOnce(_mockgetSession);
         expect(result.accessToken).empty;
@@ -130,13 +123,13 @@ describe("Authentication Provider", () => {
             .resolves(undefined);
 
         const showErrorDialog = sinon.spy(errorHandler, "showErrorDialog");
-        const sendTelemetryEvent = sinon.spy(copilotTelemetry, "sendTelemetryEvent");
 
         const result = await npsAuthentication("https://microsoft.onmicrosoft.com/cessurvey/user", true);
 
         sinon.assert.calledOnce(_mockgetSession);
         sinon.assert.notCalled(showErrorDialog);
-        sinon.assert.calledTwice(sendTelemetryEvent);
+        sinon.assert.calledOnceWithExactly(traceInfoStub, VSCODE_EXTENSION_NPS_AUTHENTICATION_STARTED);
+        sinon.assert.calledOnce(traceErrorStub);
         expect(result).empty;
     });
 
@@ -147,17 +140,18 @@ describe("Authentication Provider", () => {
             .throws(new Error(errorMessage));
 
         const showErrorDialog = sinon.spy(errorHandler, "showErrorDialog");
-        const sendTelemetryEvent = sinon.spy(copilotTelemetry, "sendTelemetryEvent");
 
         const result = await npsAuthentication("https://microsoft.onmicrosoft.com/cessurvey/user");
 
         sinon.assert.calledOnce(_mockgetSession);
         sinon.assert.notCalled(showErrorDialog);
-        sinon.assert.calledTwice(sendTelemetryEvent);
-        sinon.assert.calledWith(sendTelemetryEvent, {
-            eventName: VSCODE_EXTENSION_NPS_AUTHENTICATION_FAILED,
-            errorMsg: errorMessage
-        });
+        sinon.assert.calledOnceWithExactly(traceInfoStub, VSCODE_EXTENSION_NPS_AUTHENTICATION_STARTED);
+        sinon.assert.calledOnceWithExactly(
+            traceErrorStub,
+            VSCODE_EXTENSION_NPS_AUTHENTICATION_FAILED,
+            errorMessage,
+            sinon.match.instanceOf(Error)
+        );
         expect(result).empty;
     });
 });
