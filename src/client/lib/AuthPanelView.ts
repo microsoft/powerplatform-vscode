@@ -203,7 +203,14 @@ export function GetAuthProfileWatchPattern(): vscode.RelativePattern | undefined
             ? new vscode.RelativePattern(path.join(process.env.LOCALAPPDATA, "Microsoft", "PowerAppsCli"), "authprofiles*.json")
             : undefined;
     }
-    else if (os.platform() === 'linux' || os.platform() === 'darwin') {
+    else if (os.platform() === 'darwin') {
+        // PAC uses .NET 8+ LocalApplicationData on macOS, so the watcher must use Application Support.
+        // https://learn.microsoft.com/dotnet/core/compatibility/core-libraries/8.0/getfolderpath-unix#macos
+        return process.env.HOME
+            ? new vscode.RelativePattern(path.join(process.env.HOME, "Library", "Application Support", "Microsoft", "PowerAppsCli"), "authprofiles*.json")
+            : undefined;
+    }
+    else if (os.platform() === 'linux') {
         return process.env.HOME
             ? new vscode.RelativePattern(path.join(process.env.HOME, ".local", "share", "Microsoft", "PowerAppsCli"), "authprofiles*.json")
             : undefined
