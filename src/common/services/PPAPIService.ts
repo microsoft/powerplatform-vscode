@@ -59,7 +59,14 @@ export class PPAPIService {
         return null;
     }
 
-    static async getAllWebsiteDetails(serviceEndpointStamp: ServiceEndpointCategory, environmentId: string): Promise<IWebsiteDetails[]> {
+    /**
+     * Retrieves the hosted websites in an environment.
+     * @param serviceEndpointStamp Deployment to query.
+     * @param environmentId Environment containing the websites.
+     * @param throwOnError Propagate failures when callers must distinguish failure from an empty list.
+     * @returns Hosted websites, or an empty list on failure unless throwOnError is set.
+     */
+    static async getAllWebsiteDetails(serviceEndpointStamp: ServiceEndpointCategory, environmentId: string, throwOnError = false): Promise<IWebsiteDetails[]> {
         try {
             const accessToken = await powerPlatformAPIAuthentication(serviceEndpointStamp, true);
             const response = await fetch(await PPAPIService.getPPAPIServiceEndpoint(serviceEndpointStamp, environmentId), {
@@ -69,6 +76,9 @@ export class PPAPIService {
 
             if (response.ok) {
                 const parsedResponse = await response.json();
+                if (!Array.isArray(parsedResponse.value)) {
+                    throw new Error('PPAPI returned an invalid website list');
+                }
                 const websiteDetailsArray = parsedResponse.value as IWebsiteDetails[];
                 return websiteDetailsArray;
             }
@@ -77,6 +87,11 @@ export class PPAPIService {
         catch (error) {
             const safeError = error instanceof Error ? error : new Error(String(error));
             oneDSLoggerWrapper.getLogger().traceError(VSCODE_EXTENSION_PPAPI_GET_WEBSITE_DETAILS_FAILED, safeError.message, safeError);
+            // Initialization must distinguish an empty list from a failed lookup
+            // before attempting the Dataverse-only editing path.
+            if (throwOnError) {
+                throw error;
+            }
         }
         return [];
     }
