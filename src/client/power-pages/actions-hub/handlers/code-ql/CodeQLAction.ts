@@ -4,22 +4,48 @@
  */
 
 import * as vscode from 'vscode';
-import { exec, spawn } from 'child_process';
+import { ChildProcess, ExecFileException, ExecFileOptionsWithStringEncoding, SpawnOptions, execFile, spawn } from 'child_process';
 import * as path from 'path';
 import * as fs from 'fs';
 import { CODEQL_EXTENSION_ID } from '../../../../../common/constants';
 import { Constants } from '../../Constants';
 import { traceInfo, traceError, getBaseEventInfo } from '../../TelemetryHelper';
+import {
+    DEFAULT_CODEQL_QUERY_SUITE,
+    buildCodeQLDatabaseAnalyzeArgs,
+    buildCodeQLDatabaseCreateArgs,
+    formatCodeQLCommandForDisplay,
+    getCodeQLCommandType,
+    resolveCodeQLFromPath,
+    validateCodeQLQuerySuite
+} from './codeQLCommandUtils';
 
 interface PowerPagesConfig {
-    codeQlQuery?: string;
+    codeQlQuery?: unknown;
+}
+
+export interface CodeQLActionDependencies {
+    spawnProcess: (command: string, args: readonly string[], options: SpawnOptions) => ChildProcess;
+    execFileProcess: (
+        file: string,
+        args: readonly string[],
+        options: ExecFileOptionsWithStringEncoding,
+        callback: (error: ExecFileException | null, stdout: string, stderr: string) => void
+    ) => ChildProcess;
+    resolveCodeQLFromPath: () => string | undefined;
 }
 
 export class CodeQLAction {
     private outputChannel: vscode.OutputChannel;
+    private dependencies: CodeQLActionDependencies;
 
-    constructor() {
+    constructor(dependencies?: Partial<CodeQLActionDependencies>) {
         this.outputChannel = vscode.window.createOutputChannel(Constants.Strings.CODEQL_ANALYSIS_CHANNEL_NAME);
+        this.dependencies = {
+            spawnProcess: dependencies?.spawnProcess ?? spawn,
+            execFileProcess: dependencies?.execFileProcess ?? execFile,
+            resolveCodeQLFromPath: dependencies?.resolveCodeQLFromPath ?? (() => resolveCodeQLFromPath())
+        };
     }
 
     public async executeCodeQLAnalysisWithCustomPath(sitePath: string, databaseLocation: string, powerPagesSiteFolderExists: boolean): Promise<{ issueCount: number; resultsPath: string }> {
@@ -41,6 +67,10 @@ export class CodeQLAction {
 
         try {
             const codeqlCliPath = await this.checkCodeQLInstallation();
+
+            // Resolve and validate the query suite before creating the database so invalid configuration fails fast
+            const querySuite = await this.getCodeQLQuerySuite(sitePath, powerPagesSiteFolderExists);
+
             const databaseName = `codeql-db-${path.basename(sitePath)}`;
             const dbPath = path.join(databaseLocation, '.codeql', databaseName);
 
@@ -49,17 +79,13 @@ export class CodeQLAction {
             }
 
             this.outputChannel.appendLine(Constants.Strings.CODEQL_CREATING_DATABASE);
-            await this.runCodeQLCommand(`"${codeqlCliPath}" database create "${dbPath}" --language=javascript-typescript --source-root="${sitePath}" --overwrite --no-run-unnecessary-builds`);
+            await this.runCodeQLCommand(codeqlCliPath, buildCodeQLDatabaseCreateArgs(dbPath, sitePath));
 
             this.outputChannel.appendLine(Constants.Strings.CODEQL_RUNNING_ANALYSIS);
             const resultsPath = path.join(path.dirname(dbPath), 'results.sarif');
 
-            // Get the query suite from config or use default - only check config if Power Pages folder exists
-            const querySuite = await this.getCodeQLQuerySuite(sitePath, powerPagesSiteFolderExists);
-
             try {
-                // Use the correct syntax for JavaScript code scanning query suite
-                await this.runCodeQLCommand(`"${codeqlCliPath}" database analyze "${dbPath}" ${querySuite} --format=sarif-latest --output="${resultsPath}" --download`);
+                await this.runCodeQLCommand(codeqlCliPath, buildCodeQLDatabaseAnalyzeArgs(dbPath, querySuite, resultsPath));
                 this.outputChannel.appendLine(vscode.l10n.t(Constants.Strings.CODEQL_ANALYSIS_COMPLETED, querySuite));
             } catch (error) {
                 const errorMessage = error instanceof Error ? error.message : String(error);
@@ -137,31 +163,48 @@ export class CodeQLAction {
             return codeqlCliPath;
         }
 
-        // Fallback to checking if CodeQL is in PATH
-        return new Promise((resolve, reject) => {
-            exec('codeql version', (error, stdout, _) => {
-                if (error) {
-                    traceError(Constants.EventNames.ACTIONS_HUB_CODEQL_CLI_NOT_FOUND, error, {
-                        methodName: this.checkCodeQLInstallation.name,
-                        source: 'PATH',
-                        errorMessage: error.message,
-                        ...getBaseEventInfo()
-                    });
-                    reject(new Error(Constants.Strings.CODEQL_CLI_NOT_INSTALLED));
-                } else {
-                    this.outputChannel.appendLine(vscode.l10n.t(Constants.Strings.CODEQL_VERSION, stdout.trim()));
-
-                    traceInfo(Constants.EventNames.ACTIONS_HUB_CODEQL_CLI_FOUND, {
-                        methodName: this.checkCodeQLInstallation.name,
-                        cliPath: 'codeql',
-                        source: 'PATH',
-                        version: stdout.trim(),
-                        ...getBaseEventInfo()
-                    });
-
-                    resolve('codeql'); // Use the command as-is from PATH
-                }
+        // Fallback to checking if CodeQL is in PATH without invoking a shell or searching CWD
+        const resolvedCodeQLPath = this.dependencies.resolveCodeQLFromPath();
+        if (!resolvedCodeQLPath) {
+            const notFoundError = new Error(Constants.Strings.CODEQL_CLI_NOT_INSTALLED);
+            traceError(Constants.EventNames.ACTIONS_HUB_CODEQL_CLI_NOT_FOUND, notFoundError, {
+                methodName: this.checkCodeQLInstallation.name,
+                source: 'PATH',
+                errorMessage: notFoundError.message,
+                ...getBaseEventInfo()
             });
+            throw notFoundError;
+        }
+
+        return new Promise((resolve, reject) => {
+            this.dependencies.execFileProcess(
+                resolvedCodeQLPath,
+                ['version'],
+                { encoding: 'utf8', shell: false, windowsHide: true },
+                (error, stdout, _) => {
+                    if (error) {
+                        traceError(Constants.EventNames.ACTIONS_HUB_CODEQL_CLI_NOT_FOUND, error, {
+                            methodName: this.checkCodeQLInstallation.name,
+                            source: 'PATH',
+                            errorMessage: error.message,
+                            ...getBaseEventInfo()
+                        });
+                        reject(new Error(Constants.Strings.CODEQL_CLI_NOT_INSTALLED));
+                    } else {
+                        this.outputChannel.appendLine(vscode.l10n.t(Constants.Strings.CODEQL_VERSION, stdout.trim()));
+
+                        traceInfo(Constants.EventNames.ACTIONS_HUB_CODEQL_CLI_FOUND, {
+                            methodName: this.checkCodeQLInstallation.name,
+                            cliPath: resolvedCodeQLPath,
+                            source: 'PATH',
+                            version: stdout.trim(),
+                            ...getBaseEventInfo()
+                        });
+
+                        resolve(resolvedCodeQLPath);
+                    }
+                }
+            );
         });
     }
 
@@ -257,45 +300,34 @@ export class CodeQLAction {
         }
     }
 
-    private getCommandType(command: string): string {
-        if (command.includes('database create')) {
-            return 'database_create';
-        } else if (command.includes('database analyze')) {
-            return 'database_analyze';
-        } else if (command.includes('version')) {
-            return 'version';
-        }
-        return 'unknown';
-    }
-
-    private async runCodeQLCommand(command: string): Promise<string> {
+    private async runCodeQLCommand(codeqlCliPath: string, args: string[]): Promise<string> {
         const startTime = Date.now();
-        const commandType = this.getCommandType(command);
+        const commandType = getCodeQLCommandType(args);
+        const displayCommand = formatCodeQLCommandForDisplay(codeqlCliPath, args);
 
         traceInfo(commandType === 'database_create' ?
             Constants.EventNames.ACTIONS_HUB_CODEQL_DATABASE_CREATION_STARTED :
             Constants.EventNames.ACTIONS_HUB_CODEQL_ANALYSIS_STARTED, {
             methodName: this.runCodeQLCommand.name,
-            command: command,
+            command: displayCommand,
             commandType: commandType,
             ...getBaseEventInfo()
         });
 
         return new Promise((resolve, reject) => {
-            this.outputChannel.appendLine(vscode.l10n.t(Constants.Strings.CODEQL_EXECUTING_COMMAND, command));
+            this.outputChannel.appendLine(vscode.l10n.t(Constants.Strings.CODEQL_EXECUTING_COMMAND, displayCommand));
 
-            // For commands with paths containing spaces, execute the full command string via shell
-            // This avoids argument parsing issues with spawn when paths have spaces
-            const process = spawn(command, [], {
-                shell: true,
-                stdio: ['pipe', 'pipe', 'pipe']
+            const childProcess = this.dependencies.spawnProcess(codeqlCliPath, args, {
+                shell: false,
+                stdio: ['pipe', 'pipe', 'pipe'],
+                windowsHide: true
             });
 
             let stdout = '';
             let stderr = '';
 
             // Stream stdout in real-time
-            process.stdout?.on('data', (data: Buffer) => {
+            childProcess.stdout?.on('data', (data: Buffer) => {
                 const output = data.toString();
                 stdout += output;
                 // Show real-time output in the output channel
@@ -303,24 +335,25 @@ export class CodeQLAction {
             });
 
             // Stream stderr in real-time
-            process.stderr?.on('data', (data: Buffer) => {
+            childProcess.stderr?.on('data', (data: Buffer) => {
                 const output = data.toString();
                 stderr += output;
                 // Show real-time stderr in the output channel
                 this.outputChannel.appendLine(`[STDERR] ${output.trim()}`);
             });
 
-            process.on('close', (code: number) => {
+            childProcess.on('close', (code: number | null) => {
                 const duration = Date.now() - startTime;
+                const exitCodeText = code !== null ? code.toString() : 'unknown';
 
                 if (code === 0) {
-                    this.outputChannel.appendLine(vscode.l10n.t(Constants.Strings.CODEQL_COMMAND_SUCCESS, code.toString()));
+                    this.outputChannel.appendLine(vscode.l10n.t(Constants.Strings.CODEQL_COMMAND_SUCCESS, exitCodeText));
 
                     traceInfo(commandType === 'database_create' ?
                         Constants.EventNames.ACTIONS_HUB_CODEQL_DATABASE_CREATION_COMPLETED :
                         Constants.EventNames.ACTIONS_HUB_CODEQL_ANALYSIS_COMPLETED, {
                         methodName: this.runCodeQLCommand.name,
-                        command: command,
+                        command: displayCommand,
                         commandType: commandType,
                         exitCode: code,
                         duration: duration,
@@ -331,14 +364,14 @@ export class CodeQLAction {
 
                     resolve(stdout);
                 } else {
-                    this.outputChannel.appendLine(vscode.l10n.t(Constants.Strings.CODEQL_COMMAND_FAILED, code.toString()));
+                    this.outputChannel.appendLine(vscode.l10n.t(Constants.Strings.CODEQL_COMMAND_FAILED, exitCodeText));
 
                     traceError(commandType === 'database_create' ?
                         Constants.EventNames.ACTIONS_HUB_CODEQL_DATABASE_CREATION_FAILED :
                         Constants.EventNames.ACTIONS_HUB_CODEQL_ANALYSIS_FAILED,
-                        new Error(vscode.l10n.t(Constants.Strings.CODEQL_COMMAND_FAILED_ERROR, code.toString(), stderr || 'Unknown error')), {
+                        new Error(vscode.l10n.t(Constants.Strings.CODEQL_COMMAND_FAILED_ERROR, exitCodeText, stderr || 'Unknown error')), {
                         methodName: this.runCodeQLCommand.name,
-                        command: command,
+                        command: displayCommand,
                         commandType: commandType,
                         exitCode: code,
                         duration: duration,
@@ -348,11 +381,11 @@ export class CodeQLAction {
                         ...getBaseEventInfo()
                     });
 
-                    reject(new Error(vscode.l10n.t(Constants.Strings.CODEQL_COMMAND_FAILED_ERROR, code.toString(), stderr || 'Unknown error')));
+                    reject(new Error(vscode.l10n.t(Constants.Strings.CODEQL_COMMAND_FAILED_ERROR, exitCodeText, stderr || 'Unknown error')));
                 }
             });
 
-            process.on('error', (error: Error) => {
+            childProcess.on('error', (error: Error) => {
                 const duration = Date.now() - startTime;
                 this.outputChannel.appendLine(vscode.l10n.t(Constants.Strings.CODEQL_PROCESS_ERROR, error.message));
 
@@ -361,7 +394,7 @@ export class CodeQLAction {
                     Constants.EventNames.ACTIONS_HUB_CODEQL_ANALYSIS_FAILED,
                     error, {
                     methodName: this.runCodeQLCommand.name,
-                    command: command,
+                    command: displayCommand,
                     commandType: commandType,
                     duration: duration,
                     errorMessage: error.message,
@@ -685,7 +718,7 @@ export class CodeQLAction {
     }
 
     private async getCodeQLQuerySuite(sitePath: string, powerPagesSiteFolderExists: boolean): Promise<string> {
-        const defaultQuerySuite = 'codeql/javascript-queries:codeql-suites/javascript-security-and-quality.qls';
+        const defaultQuerySuite = DEFAULT_CODEQL_QUERY_SUITE;
 
         // Only check for config if Power Pages folder exists
         if (!powerPagesSiteFolderExists) {
@@ -705,17 +738,24 @@ export class CodeQLAction {
         }
 
         const configPath = path.join(sitePath, 'powerpages.config.json');
+        let rawQuerySuite: unknown;
+        let hasCustomQuerySuite = false;
 
         try {
             if (fs.existsSync(configPath)) {
                 this.outputChannel.appendLine(vscode.l10n.t(Constants.Strings.CODEQL_CONFIG_FILE_FOUND, configPath));
 
                 const configContent = fs.readFileSync(configPath, 'utf8');
-                const config: PowerPagesConfig = JSON.parse(configContent);
+                const parsed: unknown = JSON.parse(configContent);
+                if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                    throw new Error('Configuration must be a JSON object.');
+                }
 
-                if (config.codeQlQuery) {
-                    this.outputChannel.appendLine(vscode.l10n.t(Constants.Strings.CODEQL_USING_CUSTOM_QUERY, config.codeQlQuery));
-                    return config.codeQlQuery;
+                const config = parsed as PowerPagesConfig;
+
+                if (config.codeQlQuery !== undefined && config.codeQlQuery !== null && config.codeQlQuery !== '') {
+                    rawQuerySuite = config.codeQlQuery;
+                    hasCustomQuerySuite = true;
                 } else {
                     // Add the default query suite to the existing config
                     config.codeQlQuery = defaultQuerySuite;
@@ -738,6 +778,20 @@ export class CodeQLAction {
             this.outputChannel.appendLine(vscode.l10n.t(Constants.Strings.CODEQL_USING_DEFAULT_QUERY, defaultQuerySuite));
             return defaultQuerySuite;
         }
+
+        if (hasCustomQuerySuite) {
+            const validatedQuerySuite = validateCodeQLQuerySuite(rawQuerySuite);
+            if (!validatedQuerySuite) {
+                const invalidQueryMessage = Constants.Strings.CODEQL_INVALID_QUERY_SUITE;
+                this.outputChannel.appendLine(invalidQueryMessage);
+                throw new Error(invalidQueryMessage);
+            }
+
+            this.outputChannel.appendLine(vscode.l10n.t(Constants.Strings.CODEQL_USING_CUSTOM_QUERY, validatedQuerySuite));
+            return validatedQuerySuite;
+        }
+
+        return defaultQuerySuite;
     }
 
     private async createConfigFile(configPath: string, config: PowerPagesConfig): Promise<void> {
@@ -751,7 +805,7 @@ export class CodeQLAction {
                 configPath: configPath,
                 configSize: configContent.length,
                 hasCodeQlQuery: !!config.codeQlQuery,
-                querySuite: config.codeQlQuery || 'undefined',
+                querySuite: typeof config.codeQlQuery === 'string' ? config.codeQlQuery : 'undefined',
                 ...getBaseEventInfo()
             });
         } catch (error) {
@@ -781,7 +835,7 @@ export class CodeQLAction {
                 configPath: configPath,
                 configSize: configContent.length,
                 hasCodeQlQuery: !!config.codeQlQuery,
-                querySuite: config.codeQlQuery || 'undefined',
+                querySuite: typeof config.codeQlQuery === 'string' ? config.codeQlQuery : 'undefined',
                 ...getBaseEventInfo()
             });
         } catch (error) {

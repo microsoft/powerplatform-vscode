@@ -17,7 +17,7 @@ import CurrentSiteContext from '../../../../../power-pages/actions-hub/CurrentSi
 import * as TelemetryHelper from '../../../../../power-pages/actions-hub/TelemetryHelper';
 import { PacWrapper } from '../../../../../pac/PacWrapper';
 import * as AuthenticationProvider from '../../../../../../common/services/AuthenticationProvider';
-import * as DataverseMetadata from '../../../../../../common/copilot/dataverseMetadata';
+import * as WebsiteUtil from '../../../../../../common/utilities/WebsiteUtil';
 
 describe('UploadSiteHandler', () => {
     let sandbox: sinon.SinonSandbox;
@@ -391,7 +391,7 @@ describe('UploadSiteHandler', () => {
                     accessToken: 'test-token',
                     userId: 'test-user'
                 });
-                sandbox.stub(DataverseMetadata, 'isEdmEnvironment').resolves(isEdmSupported);
+                sandbox.stub(WebsiteUtil, 'isEdmEnvironment').resolves(isEdmSupported);
 
                 await upload(mockSiteTreeItem, '');
 

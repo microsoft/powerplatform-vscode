@@ -17,7 +17,7 @@ import { IPowerPagesConfig, IPowerPagesConfigData } from "../models/IPowerPagesC
 import { UTF8_ENCODING } from "../../../../common/constants";
 import PacContext from "../../../pac/PacContext";
 import { dataverseAuthentication } from "../../../../common/services/AuthenticationProvider";
-import { isEdmEnvironment } from "../../../../common/copilot/dataverseMetadata";
+import { isEdmEnvironment } from "../../../../common/utilities/WebsiteUtil";
 import { PacWrapper } from "../../../pac/PacWrapper";
 
 /**

@@ -4,8 +4,6 @@
  */
 
 import * as vscode from "vscode";
-import { sendTelemetryEvent } from "../copilot/telemetry/copilotTelemetry";
-import { CopilotLoginFailureEvent, CopilotLoginSuccessEvent } from "../copilot/telemetry/telemetryConstants";
 import { getUserAgent } from "../utilities/Utils";
 import {
     VSCODE_EXTENSION_DATAVERSE_AUTHENTICATION_COMPLETED,
@@ -15,16 +13,12 @@ import {
     VSCODE_EXTENSION_NPS_AUTHENTICATION_STARTED,
     VSCODE_EXTENSION_GRAPH_CLIENT_AUTHENTICATION_FAILED,
     VSCODE_EXTENSION_GRAPH_CLIENT_AUTHENTICATION_COMPLETED,
-    VSCODE_EXTENSION_BAP_SERVICE_AUTHENTICATION_COMPLETED,
-    VSCODE_EXTENSION_BAP_SERVICE_AUTHENTICATION_FAILED,
     VSCODE_EXTENSION_DECODE_JWT_TOKEN_FAILED,
     VSCODE_EXTENSION_PPAPI_WEBSITES_AUTHENTICATION_COMPLETED,
     VSCODE_EXTENSION_PPAPI_WEBSITES_AUTHENTICATION_FAILED
 } from "./TelemetryConstants";
 import { ERROR_CONSTANTS } from "../ErrorConstants";
 import {
-    BAP_SERVICE_SCOPE_DEFAULT,
-    INTELLIGENCE_SCOPE_DEFAULT,
     PPAPI_GCC_WEBSITES_SERVICE_SCOPE_DEFAULT,
     PPAPI_HIGH_WEBSITES_SERVICE_SCOPE_DEFAULT,
     PPAPI_DOD_WEBSITES_SERVICE_SCOPE_DEFAULT,
@@ -83,37 +77,6 @@ export function getCommonHeaders(
     };
 }
 
-//Get access token for Intelligence API service
-export async function intelligenceAPIAuthentication(sessionID: string, orgId: string, firstTimeAuth = false): Promise<{ accessToken: string, user: string, userId: string }> {
-    let accessToken = '';
-    let user = '';
-    let userId = '';
-    try {
-        let session = await vscode.authentication.getSession(PROVIDER_ID, [`${INTELLIGENCE_SCOPE_DEFAULT}`], { silent: true });
-
-        if (!session) {
-            session = await vscode.authentication.getSession(PROVIDER_ID, [`${INTELLIGENCE_SCOPE_DEFAULT}`], { createIfNone: true });
-        }
-
-        accessToken = session?.accessToken ?? '';
-        user = session?.account?.label ?? '';
-        userId = getOIDFromToken(accessToken);
-
-        if (!accessToken) {
-            throw new Error(ERROR_CONSTANTS.NO_ACCESS_TOKEN);
-        }
-
-        if (firstTimeAuth) {
-            sendTelemetryEvent({ eventName: CopilotLoginSuccessEvent, copilotSessionId: sessionID, orgId: orgId });
-        }
-    } catch (error) {
-        showErrorDialog(vscode.l10n.t("Authorization Failed. Please run again to authorize it"),
-            vscode.l10n.t("There was a permissions problem with the server"));
-        sendTelemetryEvent({ eventName: CopilotLoginFailureEvent, copilotSessionId: sessionID, orgId: orgId, errorMsg: (error as Error).message });
-    }
-    return { accessToken, user, userId };
-}
-
 export async function dataverseAuthentication(
     dataverseOrgURL: string,
     firstTimeAuth = false
@@ -148,23 +111,24 @@ export async function dataverseAuthentication(
         }
 
         if (firstTimeAuth) {
-            sendTelemetryEvent({
-                eventName: VSCODE_EXTENSION_DATAVERSE_AUTHENTICATION_COMPLETED,
-                userId: userId
-            });
+            oneDSLoggerWrapper.getLogger().traceInfo(
+                VSCODE_EXTENSION_DATAVERSE_AUTHENTICATION_COMPLETED,
+                { userId }
+            );
         }
     } catch (error) {
+        const errorMessage = (error as Error)?.message ?? String(error);
+        const safeError = error instanceof Error ? error : new Error(errorMessage);
         showErrorDialog(
             vscode.l10n.t(
                 "Authorization Failed. Please run again to authorize it"
             ),
             vscode.l10n.t("There was a permissions problem with the server")
         );
-        sendTelemetryEvent(
-            {
-                eventName: VSCODE_EXTENSION_DATAVERSE_AUTHENTICATION_FAILED,
-                errorMsg: (error as Error).message
-            }
+        oneDSLoggerWrapper.getLogger().traceError(
+            VSCODE_EXTENSION_DATAVERSE_AUTHENTICATION_FAILED,
+            errorMessage,
+            safeError
         );
     }
 
@@ -176,9 +140,7 @@ export async function npsAuthentication(
     silentOnly = false
 ): Promise<string> {
     let accessToken = "";
-    sendTelemetryEvent(
-        { eventName: VSCODE_EXTENSION_NPS_AUTHENTICATION_STARTED }
-    );
+    oneDSLoggerWrapper.getLogger().traceInfo(VSCODE_EXTENSION_NPS_AUTHENTICATION_STARTED);
     try {
         let session = await vscode.authentication.getSession(
             PROVIDER_ID,
@@ -196,11 +158,10 @@ export async function npsAuthentication(
         if (!accessToken) {
             throw new Error(ERROR_CONSTANTS.NO_ACCESS_TOKEN);
         }
-        sendTelemetryEvent(
-            { eventName: VSCODE_EXTENSION_NPS_AUTHENTICATION_COMPLETED }
-        );
+        oneDSLoggerWrapper.getLogger().traceInfo(VSCODE_EXTENSION_NPS_AUTHENTICATION_COMPLETED);
     } catch (error) {
-        const errorMessage = (error as Error).message ?? "";
+        const errorMessage = (error as Error)?.message ?? "";
+        const safeError = error instanceof Error ? error : new Error(errorMessage);
         const isCesSurveyServicePrincipalDisabledError = errorMessage.includes("AADSTS500014");
         if (!silentOnly && !isCesSurveyServicePrincipalDisabledError) {
             showErrorDialog(
@@ -210,11 +171,10 @@ export async function npsAuthentication(
                 vscode.l10n.t("There was a permissions problem with the server")
             );
         }
-        sendTelemetryEvent(
-            {
-                eventName: VSCODE_EXTENSION_NPS_AUTHENTICATION_FAILED,
-                errorMsg: errorMessage
-            }
+        oneDSLoggerWrapper.getLogger().traceError(
+            VSCODE_EXTENSION_NPS_AUTHENTICATION_FAILED,
+            errorMessage,
+            safeError
         );
     }
 
@@ -254,69 +214,25 @@ export async function graphClientAuthentication(
         }
 
         if (firstTimeAuth) {
-            sendTelemetryEvent({
-                eventName: VSCODE_EXTENSION_GRAPH_CLIENT_AUTHENTICATION_COMPLETED,
-                userId: getOIDFromToken(accessToken),
-            });
-        }
-    } catch (error) {
-        showErrorDialog(
-            vscode.l10n.t(
-                "Authorization Failed. Please run again to authorize it"
-            ),
-            vscode.l10n.t("There was a permissions problem with the server")
-        );
-        sendTelemetryEvent(
-            { eventName: VSCODE_EXTENSION_GRAPH_CLIENT_AUTHENTICATION_FAILED, errorMsg: (error as Error).message }
-        )
-    }
-
-    return accessToken;
-}
-
-export async function bapServiceAuthentication(
-    firstTimeAuth = false
-): Promise<string> {
-    let accessToken = "";
-    try {
-        let session = await vscode.authentication.getSession(
-            PROVIDER_ID,
-            [BAP_SERVICE_SCOPE_DEFAULT, SCOPE_OPTION_OFFLINE_ACCESS],
-            { silent: true }
-        );
-
-        if (!session) {
-            session = await vscode.authentication.getSession(
-                PROVIDER_ID,
-                [BAP_SERVICE_SCOPE_DEFAULT, SCOPE_OPTION_OFFLINE_ACCESS],
-                { createIfNone: true }
+            oneDSLoggerWrapper.getLogger().traceInfo(
+                VSCODE_EXTENSION_GRAPH_CLIENT_AUTHENTICATION_COMPLETED,
+                { userId: getOIDFromToken(accessToken) }
             );
         }
-
-        accessToken = session?.accessToken ?? "";
-        if (!accessToken) {
-            throw new Error(ERROR_CONSTANTS.NO_ACCESS_TOKEN);
-        }
-
-        if (firstTimeAuth) {
-            sendTelemetryEvent({
-                eventName: VSCODE_EXTENSION_BAP_SERVICE_AUTHENTICATION_COMPLETED,
-                userId: getOIDFromToken(accessToken),
-            });
-        }
     } catch (error) {
-        if (error instanceof Error && error.message.includes("User did not consent to login.")) { //Error message when user did not consent to login
-            return '';
-        }
+        const errorMessage = (error as Error)?.message ?? String(error);
+        const safeError = error instanceof Error ? error : new Error(errorMessage);
         showErrorDialog(
             vscode.l10n.t(
                 "Authorization Failed. Please run again to authorize it"
             ),
             vscode.l10n.t("There was a permissions problem with the server")
         );
-        sendTelemetryEvent(
-            { eventName: VSCODE_EXTENSION_BAP_SERVICE_AUTHENTICATION_FAILED, errorMsg: (error as Error).message }
-        )
+        oneDSLoggerWrapper.getLogger().traceError(
+            VSCODE_EXTENSION_GRAPH_CLIENT_AUTHENTICATION_FAILED,
+            errorMessage,
+            safeError
+        );
     }
 
     return accessToken;
@@ -327,9 +243,13 @@ export function getOIDFromToken(token: string) {
         const decoded = jwt_decode(token);
         return decoded?.oid ?? "";
     } catch (error) {
-        sendTelemetryEvent(
-            { eventName: VSCODE_EXTENSION_DECODE_JWT_TOKEN_FAILED, errorMsg: (error as Error).message }
-        )
+        const errorMessage = (error as Error)?.message ?? String(error);
+        const safeError = error instanceof Error ? error : new Error(errorMessage);
+        oneDSLoggerWrapper.getLogger().traceError(
+            VSCODE_EXTENSION_DECODE_JWT_TOKEN_FAILED,
+            errorMessage,
+            safeError
+        );
     }
     return "";
 }
@@ -361,24 +281,30 @@ export async function powerPlatformAPIAuthentication(
         }
 
         if (firstTimeAuth) {
-            sendTelemetryEvent({
-                eventName: VSCODE_EXTENSION_PPAPI_WEBSITES_AUTHENTICATION_COMPLETED,
-                userId:
-                    session?.account.id.split("/").pop() ??
-                    session?.account.id ??
-                    "",
-            });
+            oneDSLoggerWrapper.getLogger().traceInfo(
+                VSCODE_EXTENSION_PPAPI_WEBSITES_AUTHENTICATION_COMPLETED,
+                {
+                    userId:
+                        session?.account.id.split("/").pop() ??
+                        session?.account.id ??
+                        "",
+                }
+            );
         }
     } catch (error) {
+        const errorMessage = (error as Error)?.message ?? String(error);
+        const safeError = error instanceof Error ? error : new Error(errorMessage);
         showErrorDialog(
             vscode.l10n.t(
                 "Authorization Failed. Please run again to authorize it"
             ),
             vscode.l10n.t("There was a permissions problem with the server")
         );
-        sendTelemetryEvent(
-            { eventName: VSCODE_EXTENSION_PPAPI_WEBSITES_AUTHENTICATION_FAILED, errorMsg: (error as Error).message }
-        )
+        oneDSLoggerWrapper.getLogger().traceError(
+            VSCODE_EXTENSION_PPAPI_WEBSITES_AUTHENTICATION_FAILED,
+            errorMessage,
+            safeError
+        );
     }
 
     return accessToken;
