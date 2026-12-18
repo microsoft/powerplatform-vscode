@@ -868,6 +868,8 @@
       "{0} is the cluster geo name"
     ]
   },
+  "Trust this workspace before downloading a Power Pages site.": "Trust this workspace before downloading a Power Pages site.",
+  "Couldn't download the site. Check the Power Platform Tools: PAC CLI output for details.": "Couldn't download the site. Check the Power Platform Tools: PAC CLI output for details.",
   "Power Platform Tools: PAC CLI": "Power Platform Tools: PAC CLI",
   "Command cancelled before start.": "Command cancelled before start.",
   "Command cancelled.": "Command cancelled.",

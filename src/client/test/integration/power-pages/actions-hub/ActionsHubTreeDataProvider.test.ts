@@ -268,11 +268,12 @@ describe("ActionsHubTreeDataProvider", () => {
             mockCommandHandler.resolves();
             const actionsHubTreeDataProvider = ActionsHubTreeDataProvider.initialize(context, pacTerminal, false);
             actionsHubTreeDataProvider["registerPanel"]();
+            const siteTreeItem = new SiteTreeItem({ websiteId: "test-id", dataModelVersion: 2 } as IWebsiteInfo);
 
             expect(registerCommandStub.calledWith("microsoft.powerplatform.pages.actionsHub.activeSite.downloadSite")).to.be.true;
 
-            await registerCommandStub.getCall(13).args[1]();
-            expect(mockCommandHandler.calledOnce).to.be.true;
+            await registerCommandStub.getCall(13).args[1](siteTreeItem);
+            expect(mockCommandHandler.calledOnceWithExactly(siteTreeItem, pacTerminal.getWrapper())).to.be.true;
         });
 
         it('should register openSiteInStudio command', async () => {
