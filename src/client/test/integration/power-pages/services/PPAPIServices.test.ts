@@ -9,12 +9,13 @@ import { PPAPIService } from '../../../../../common/services/PPAPIService';
 import * as AuthenticationProvider from '../../../../../common/services/AuthenticationProvider';
 import { ServiceEndpointCategory, WebsiteDataModel } from '../../../../../common/services/Constants';
 import { IWebsiteDetails } from '../../../../../common/services/Interfaces';
-import * as copilotTelemetry from '../../../../../common/copilot/telemetry/copilotTelemetry';
+import { oneDSLoggerWrapper } from '../../../../../common/OneDSLoggerTelemetry/oneDSLoggerWrapper';
 
 describe('PPAPIService', () => {
     let powerPlatformAPIAuthenticationStub: sinon.SinonStub;
     let fetchStub: sinon.SinonStub;
-    let sendTelemetryEventStub: sinon.SinonStub;
+    let traceInfoStub: sinon.SinonStub;
+    let traceErrorStub: sinon.SinonStub;
 
     const mockAccessToken = 'mock-access-token';
     const mockEnvironmentId = 'mock-environment-id';
@@ -47,7 +48,14 @@ describe('PPAPIService', () => {
         fetchStub = sinon.stub(global, 'fetch');
 
         // Create a stub for telemetry
-        sendTelemetryEventStub = sinon.stub(copilotTelemetry, 'sendTelemetryEvent');
+        traceInfoStub = sinon.stub();
+        traceErrorStub = sinon.stub();
+        sinon.stub(oneDSLoggerWrapper, 'getLogger').returns({
+            traceInfo: traceInfoStub,
+            traceWarning: sinon.stub(),
+            traceError: traceErrorStub,
+            featureUsage: sinon.stub()
+        });
     });
 
     afterEach(() => {
@@ -75,7 +83,7 @@ describe('PPAPIService', () => {
             expect(result).to.deep.equal(mockWebsiteDetails);
             expect(powerPlatformAPIAuthenticationStub.calledOnce).to.be.true;
             expect(fetchStub.calledOnce).to.be.true;
-            expect(sendTelemetryEventStub.calledOnce).to.be.true;
+            expect(traceInfoStub.calledOnce).to.be.true;
         });
 
         it('should return null when API call fails', async () => {
@@ -93,7 +101,7 @@ describe('PPAPIService', () => {
             expect(result).to.be.null;
             expect(powerPlatformAPIAuthenticationStub.calledOnce).to.be.true;
             expect(fetchStub.calledOnce).to.be.true;
-            expect(sendTelemetryEventStub.calledOnce).to.be.true;
+            expect(traceErrorStub.calledOnce).to.be.true;
         });
     });
 
@@ -112,7 +120,7 @@ describe('PPAPIService', () => {
             // Verify results
             expect(result).to.deep.equal(mockWebsiteDetails);
             expect(getAllWebsiteDetailsStub.calledOnce).to.be.true;
-            expect(sendTelemetryEventStub.calledOnce).to.be.true;
+            expect(traceInfoStub.calledOnce).to.be.true;
         });
 
         it('should return null when no matching website record ID is found', async () => {
@@ -129,7 +137,7 @@ describe('PPAPIService', () => {
             // Verify results
             expect(result).to.be.null;
             expect(getAllWebsiteDetailsStub.calledOnce).to.be.true;
-            expect(sendTelemetryEventStub.called).to.be.false;
+            expect(traceInfoStub.called).to.be.false;
         });
 
         it('should return null when service endpoint stamp is undefined', async () => {
@@ -142,7 +150,7 @@ describe('PPAPIService', () => {
 
             // Verify results
             expect(result).to.be.null;
-            expect(sendTelemetryEventStub.calledOnce).to.be.true;
+            expect(traceInfoStub.calledOnce).to.be.true;
         });
     });
 
@@ -181,7 +189,7 @@ describe('PPAPIService', () => {
             expect(result).to.be.an('array').that.is.empty;
             expect(powerPlatformAPIAuthenticationStub.calledOnce).to.be.true;
             expect(fetchStub.calledOnce).to.be.true;
-            expect(sendTelemetryEventStub.calledOnce).to.be.true;
+            expect(traceErrorStub.calledOnce).to.be.true;
         });
 
         it('should throw error when response is not ok', async () => {
@@ -202,7 +210,7 @@ describe('PPAPIService', () => {
             expect(result).to.be.an('array').that.is.empty;
             expect(powerPlatformAPIAuthenticationStub.calledOnce).to.be.true;
             expect(fetchStub.calledOnce).to.be.true;
-            expect(sendTelemetryEventStub.calledOnce).to.be.true;
+            expect(traceErrorStub.calledOnce).to.be.true;
         });
     });
 
@@ -283,132 +291,7 @@ describe('PPAPIService', () => {
             );
 
             // Verify telemetry was sent
-            expect(sendTelemetryEventStub.calledOnce).to.be.true;
-        });
-    });
-
-    describe('getGovernanceFlag', () => {
-        it('should return true for allowed governance flag with website ID', async () => {
-            // Setup stubs
-            const getWebsiteDetailsByWebsiteRecordIdStub = sinon.stub(PPAPIService, 'getWebsiteDetailsByWebsiteRecordId').resolves(mockWebsiteDetails);
-
-            // Setup successful response with 'true'
-            const mockResponse = {
-                ok: true,
-                json: async () => 'true'
-            };
-            fetchStub.resolves(mockResponse);
-
-            // Call the function
-            const result = await PPAPIService.getGovernanceFlag(
-                ServiceEndpointCategory.PROD,
-                mockEnvironmentId,
-                'mock-session-id',
-                'mock-governance-setting',
-                mockWebsiteRecordId
-            );
-
-            // Verify results
-            expect(result).to.be.true;
-            expect(getWebsiteDetailsByWebsiteRecordIdStub.calledOnce).to.be.true;
-            expect(powerPlatformAPIAuthenticationStub.calledOnce).to.be.true;
-            expect(fetchStub.calledOnce).to.be.true;
-            expect(sendTelemetryEventStub.calledOnce).to.be.true;
-        });        it('should return true for "all" governance flag response', async () => {
-            // Setup stubs
-            const getWebsiteDetailsByWebsiteRecordIdStub = sinon.stub(PPAPIService, 'getWebsiteDetailsByWebsiteRecordId').resolves(mockWebsiteDetails);
-
-            // Setup successful response with 'all'
-            const mockResponse = {
-                ok: true,
-                json: async () => 'all'
-            };
-            fetchStub.resolves(mockResponse);
-
-            // Call the function
-            const result = await PPAPIService.getGovernanceFlag(
-                ServiceEndpointCategory.PROD,
-                mockEnvironmentId,
-                'mock-session-id',
-                'mock-governance-setting',
-                mockWebsiteRecordId
-            );
-
-            // Verify results
-            expect(result).to.be.true;
-            expect(getWebsiteDetailsByWebsiteRecordIdStub.calledOnce).to.be.true;
-            expect(powerPlatformAPIAuthenticationStub.calledOnce).to.be.true;
-            expect(fetchStub.calledOnce).to.be.true;
-        });
-
-        it('should return false for disallowed governance flag', async () => {
-            // Setup stubs for environment without website ID
-
-            // Setup successful response with 'false'
-            const mockResponse = {
-                ok: true,
-                json: async () => 'false'
-            };
-            fetchStub.resolves(mockResponse);
-
-            // Call the function without website ID
-            const result = await PPAPIService.getGovernanceFlag(
-                ServiceEndpointCategory.PROD,
-                mockEnvironmentId,
-                'mock-session-id',
-                'mock-governance-setting',
-                null
-            );
-
-            // Verify results
-            expect(result).to.be.false;
-            expect(powerPlatformAPIAuthenticationStub.calledOnce).to.be.true;
-            expect(fetchStub.calledOnce).to.be.true;
-            expect(sendTelemetryEventStub.calledOnce).to.be.true;
-        });
-
-        it('should return false when API call fails', async () => {
-            // Setup failed fetch response
-            fetchStub.rejects(new Error('API error'));
-
-            // Call the function
-            const result = await PPAPIService.getGovernanceFlag(
-                ServiceEndpointCategory.PROD,
-                mockEnvironmentId,
-                'mock-session-id',
-                'mock-governance-setting',
-                null
-            );
-
-            // Verify results
-            expect(result).to.be.false;
-            expect(powerPlatformAPIAuthenticationStub.calledOnce).to.be.true;
-            expect(fetchStub.calledOnce).to.be.true;
-            expect(sendTelemetryEventStub.calledOnce).to.be.true;
-        });
-
-        it('should return false when response is not ok', async () => {
-            // Setup not ok fetch response
-            const mockResponse = {
-                ok: false,
-                status: 403
-            };
-            fetchStub.resolves(mockResponse);
-
-            // Call the function
-            const result = await PPAPIService.getGovernanceFlag(
-                ServiceEndpointCategory.PROD,
-                mockEnvironmentId,
-                'mock-session-id',
-                'mock-governance-setting',
-                null
-            );
-
-            // Verify results
-            expect(result).to.be.false;
-            expect(powerPlatformAPIAuthenticationStub.calledOnce).to.be.true;
-            expect(fetchStub.calledOnce).to.be.true;
-            expect(sendTelemetryEventStub.calledOnce).to.be.true;
+            expect(traceInfoStub.calledOnce).to.be.true;
         });
     });
 });

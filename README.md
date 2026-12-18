@@ -27,10 +27,6 @@ Installing this extension automatically provides the latest Power Platform CLI i
 - **Server Logic Debugging** — Debug and run Power Pages server logic files with mock SDK and custom mock data support.
 - **CodeQL Security Screening** — Run CodeQL security analysis on your Power Pages sites directly from the Actions Hub.
 
-### Copilot for Power Pages
-
-An integrated VS Code chat participant (`@powerpages`) that helps you write code by describing your expected behavior in natural language. Generate JavaScript for form validation, Web API queries, Liquid templates, and more.
-
 ### PCF Control Debugging
 
 Debug Power Apps component framework (PCF) controls with a built-in debugger that launches an Edge browser session connected to your Dataverse environment. Supports custom launch configurations, full-screen rendering mode, and browser profile management.

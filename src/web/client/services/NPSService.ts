@@ -5,12 +5,11 @@
 
 import jwt_decode from 'jwt-decode';
 import { npsAuthentication } from "../../../common/services/AuthenticationProvider";
-import { httpMethod } from '../common/constants';
+import { httpMethod, SurveyConstants } from '../common/constants';
 import { RequestInit } from 'node-fetch'
 import WebExtensionContext from '../WebExtensionContext';
 import { webExtensionTelemetryEventNames } from '../../../common/OneDSLoggerTelemetry/web/client/webExtensionTelemetryEvents';
 import { getCurrentDataBoundary } from '../utilities/dataBoundary';
-import { SurveyConstants } from '../../../common/copilot/user-feedback/constants';
 
 export class NPSService {
     public static getCesHeader(accessToken: string) {

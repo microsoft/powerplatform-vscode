@@ -38,7 +38,7 @@ describe("Artemis service endpoint selection", () => {
     });
 
     it("prefers PROD when TEST and PROD both resolve", async () => {
-        const result = await ArtemisService.getArtemisResponse(orgId, '');
+        const result = await ArtemisService.getArtemisResponse(orgId);
 
         expect(result?.stamp).to.equal(ServiceEndpointCategory.PROD);
         expect(result?.response.geoName).to.equal('jp');
@@ -57,7 +57,7 @@ describe("Artemis service endpoint selection", () => {
         it(`uses ${stamp} when it is the only successful deployment`, async () => {
             successfulStamps = [stamp];
 
-            const result = await ArtemisService.getArtemisResponse(orgId, '');
+            const result = await ArtemisService.getArtemisResponse(orgId);
 
             expect(result?.stamp).to.equal(stamp);
         });
@@ -66,7 +66,7 @@ describe("Artemis service endpoint selection", () => {
     it("preserves discovery priority when TEST does not resolve", async () => {
         successfulStamps = [ServiceEndpointCategory.PREPROD, ServiceEndpointCategory.PROD];
 
-        const result = await ArtemisService.getArtemisResponse(orgId, '');
+        const result = await ArtemisService.getArtemisResponse(orgId);
 
         expect(result?.stamp).to.equal(ServiceEndpointCategory.PREPROD);
     });
@@ -74,7 +74,7 @@ describe("Artemis service endpoint selection", () => {
     it("prefers PROD over TEST even when other deployments resolve", async () => {
         successfulStamps = [ServiceEndpointCategory.TEST, ServiceEndpointCategory.PREPROD, ServiceEndpointCategory.PROD];
 
-        const result = await ArtemisService.getArtemisResponse(orgId, '');
+        const result = await ArtemisService.getArtemisResponse(orgId);
 
         expect(result?.stamp).to.equal(ServiceEndpointCategory.PROD);
     });
@@ -82,7 +82,7 @@ describe("Artemis service endpoint selection", () => {
     it("returns null when no deployment resolves", async () => {
         successfulStamps = [];
 
-        const result = await ArtemisService.getArtemisResponse(orgId, '');
+        const result = await ArtemisService.getArtemisResponse(orgId);
 
         expect(result).to.equal(null);
     });
@@ -90,7 +90,7 @@ describe("Artemis service endpoint selection", () => {
     it("returns null when discovery fails", async () => {
         fetchIslandInfo.resolves(null);
 
-        const result = await ArtemisService.getArtemisResponse(orgId, '');
+        const result = await ArtemisService.getArtemisResponse(orgId);
 
         expect(result).to.equal(null);
     });
