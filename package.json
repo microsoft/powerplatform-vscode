@@ -113,7 +113,10 @@
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": "limited",
-      "description": "Workspace trust is needed to configure and debug projects"
+      "description": "Workspace trust is needed to configure and debug projects",
+      "restrictedConfigurations": [
+        "powerPlatform.pages.downloadSiteFolder"
+      ]
     },
     "virtualWorkspaces": {
       "supported": "limited",

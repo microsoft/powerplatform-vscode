@@ -5,6 +5,7 @@
 
 import * as vscode from "vscode";
 import { ActionsHubTreeItem } from "./tree-items/ActionsHubTreeItem";
+import { SiteTreeItem } from "./tree-items/SiteTreeItem";
 import { OtherSitesGroupTreeItem } from "./tree-items/OtherSitesGroupTreeItem";
 import { ToolsGroupTreeItem } from "./tree-items/ToolsGroupTreeItem";
 import { AccountMismatchTreeItem } from "./tree-items/AccountMismatchTreeItem";
@@ -347,7 +348,8 @@ export class ActionsHubTreeDataProvider implements vscode.TreeDataProvider<Actio
 
             vscode.commands.registerCommand("microsoft.powerplatform.pages.actionsHub.siteDetails", showSiteDetails),
 
-            vscode.commands.registerCommand("microsoft.powerplatform.pages.actionsHub.activeSite.downloadSite", downloadSite),
+            vscode.commands.registerCommand("microsoft.powerplatform.pages.actionsHub.activeSite.downloadSite", (siteTreeItem: SiteTreeItem) =>
+                downloadSite(siteTreeItem, this._pacTerminal.getWrapper())),
 
             vscode.commands.registerCommand("microsoft.powerplatform.pages.actionsHub.activeSite.openInStudio", openSiteInStudio),
 
