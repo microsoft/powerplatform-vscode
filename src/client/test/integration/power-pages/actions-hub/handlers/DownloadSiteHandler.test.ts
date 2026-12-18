@@ -9,7 +9,7 @@ import * as vscode from 'vscode';
 import path from 'path';
 import { downloadSite } from '../../../../../power-pages/actions-hub/handlers/DownloadSiteHandler';
 import { Constants } from '../../../../../power-pages/actions-hub/Constants';
-import { PacTerminal } from '../../../../../lib/PacTerminal';
+import { PacWrapper } from '../../../../../pac/PacWrapper';
 import { SiteTreeItem } from '../../../../../power-pages/actions-hub/tree-items/SiteTreeItem';
 import { IWebsiteInfo } from '../../../../../power-pages/actions-hub/models/IWebsiteInfo';
 import CurrentSiteContext from '../../../../../power-pages/actions-hub/CurrentSiteContext';
@@ -33,16 +33,37 @@ describe('DownloadSiteHandler', () => {
 
     describe('downloadSite', () => {
         let dirnameSpy: sinon.SinonSpy;
-        let mockSendText: sinon.SinonStub;
+        let pacWrapper: sinon.SinonStubbedInstance<PacWrapper>;
+        let isTrusted: boolean;
 
         beforeEach(() => {
-            mockSendText = sinon.stub();
+            pacWrapper = sinon.createStubInstance(PacWrapper);
+            pacWrapper.downloadSiteWithProgress.resolves(true);
+            pacWrapper.downloadCodeSiteWithProgress.resolves(true);
+            isTrusted = true;
+            sinon.stub(vscode.workspace, 'isTrusted').get(() => isTrusted);
             dirnameSpy = sinon.spy(path, 'dirname');
-            sinon.stub(PacTerminal, 'getTerminal').returns({ sendText: mockSendText } as unknown as vscode.Terminal);
         });
 
         afterEach(() => {
             sinon.restore();
+        });
+
+        it('should not prompt for a folder or run PAC in an untrusted workspace', async () => {
+            isTrusted = false;
+            const showWarning = sinon.stub(vscode.window, 'showWarningMessage').resolves();
+            const getConfiguration = sinon.spy(vscode.workspace, 'getConfiguration');
+            const mockSiteTreeItem = new SiteTreeItem({
+                websiteId: 'test-id',
+                dataModelVersion: 2
+            } as IWebsiteInfo);
+
+            await downloadSite(mockSiteTreeItem, pacWrapper);
+
+            expect(showWarning.calledOnce).to.be.true;
+            expect(getConfiguration.called).to.be.false;
+            expect(pacWrapper.downloadSiteWithProgress.called).to.be.false;
+            expect(pacWrapper.downloadCodeSiteWithProgress.called).to.be.false;
         });
 
         describe('when the site is current', () => {
@@ -54,11 +75,25 @@ describe('DownloadSiteHandler', () => {
                     dataModelVersion: 2
                 } as IWebsiteInfo);
 
-                await downloadSite(mockSiteTreeItem);
+                await downloadSite(mockSiteTreeItem, pacWrapper);
 
                 expect(dirnameSpy.calledOnce).to.be.true;
-                expect(mockSendText.calledOnce).to.be.true;
-                expect(mockSendText.firstCall.args[0]).to.equal('pac pages download --overwrite --path "D:/foo" --webSiteId test-id --modelVersion "2"');
+                expect(pacWrapper.downloadSiteWithProgress.calledOnceWithExactly("D:/foo", "test-id", 2)).to.be.true;
+            });
+
+            it('should pass the code site destination as a single path argument', async () => {
+                sinon.stub(CurrentSiteContext, 'currentSiteFolderPath').get(() => "D:/Design & research/site");
+                const mockSiteTreeItem = new SiteTreeItem({
+                    isCurrent: true,
+                    isCodeSite: true,
+                    websiteId: 'test-id',
+                    dataModelVersion: 2
+                } as IWebsiteInfo);
+
+                await downloadSite(mockSiteTreeItem, pacWrapper);
+
+                expect(pacWrapper.downloadCodeSiteWithProgress.calledOnceWithExactly("D:/Design & research", "test-id")).to.be.true;
+                expect(pacWrapper.downloadSiteWithProgress.called).to.be.false;
             });
         });
 
@@ -77,7 +112,7 @@ describe('DownloadSiteHandler', () => {
 
                     const mockQuickPick = sinon.stub(vscode.window, 'showQuickPick');
 
-                    await downloadSite(mockSiteTreeItem);
+                    await downloadSite(mockSiteTreeItem, pacWrapper);
 
                     expect(mockQuickPick.calledOnce).to.be.true;
                     const options = mockQuickPick.firstCall.args[0] as { label: string, iconPath: vscode.ThemeIcon }[];
@@ -104,7 +139,7 @@ describe('DownloadSiteHandler', () => {
 
                     const mockQuickPick = sinon.stub(vscode.window, 'showQuickPick');
 
-                    await downloadSite(mockSiteTreeItem);
+                    await downloadSite(mockSiteTreeItem, pacWrapper);
 
                     expect(mockQuickPick.calledOnce).to.be.true;
                     const options = mockQuickPick.firstCall.args[0] as vscode.QuickPickItem[];
@@ -127,10 +162,9 @@ describe('DownloadSiteHandler', () => {
                     const mockQuickPick = sinon.stub(vscode.window, 'showQuickPick');
                     mockQuickPick.resolves({ label: "D:/foo" });
 
-                    await downloadSite(mockSiteTreeItem);
+                    await downloadSite(mockSiteTreeItem, pacWrapper);
 
-                    expect(mockSendText.calledOnce).to.be.true;
-                    expect(mockSendText.firstCall.args[0]).to.equal('pac pages download --overwrite --path "D:/foo" --webSiteId test-id --modelVersion "2"');
+                    expect(pacWrapper.downloadSiteWithProgress.calledOnceWithExactly("D:/foo", "test-id", 2)).to.be.true;
                 });
 
                 it('should show file open dialog when "Browse..." is selected', async () => {
@@ -146,7 +180,7 @@ describe('DownloadSiteHandler', () => {
                     const mockShowOpenDialog = sinon.stub(vscode.window, 'showOpenDialog');
                     mockShowOpenDialog.resolves([{ fsPath: "D:/foo" } as unknown as vscode.Uri]);
 
-                    await downloadSite(mockSiteTreeItem);
+                    await downloadSite(mockSiteTreeItem, pacWrapper);
 
                     expect(mockShowOpenDialog.calledOnce).to.be.true;
                     expect(mockShowOpenDialog.firstCall.args[0]).to.deep.equal({
@@ -170,10 +204,9 @@ describe('DownloadSiteHandler', () => {
                     const mockShowOpenDialog = sinon.stub(vscode.window, 'showOpenDialog');
                     mockShowOpenDialog.resolves([{ fsPath: "D:/foo" } as unknown as vscode.Uri]);
 
-                    await downloadSite(mockSiteTreeItem);
+                    await downloadSite(mockSiteTreeItem, pacWrapper);
 
-                    expect(mockSendText.calledOnce).to.be.true;
-                    expect(mockSendText.firstCall.args[0]).to.equal('pac pages download --overwrite --path "D:/foo" --webSiteId test-id --modelVersion "2"');
+                    expect(pacWrapper.downloadSiteWithProgress.calledOnceWithExactly("D:/foo", "test-id", 2)).to.be.true;
                 });
 
                 it('should not download the site when no path is selected in the file open dialog', async () => {
@@ -189,9 +222,10 @@ describe('DownloadSiteHandler', () => {
                     const mockShowOpenDialog = sinon.stub(vscode.window, 'showOpenDialog');
                     mockShowOpenDialog.resolves([]);
 
-                    await downloadSite(mockSiteTreeItem);
+                    await downloadSite(mockSiteTreeItem, pacWrapper);
 
-                    expect(mockSendText.called).to.be.false;
+                    expect(pacWrapper.downloadSiteWithProgress.called).to.be.false;
+                    expect(pacWrapper.downloadCodeSiteWithProgress.called).to.be.false;
                 });
             });
         });
