@@ -8,7 +8,7 @@ import * as sinon from "sinon";
 import { ServiceEndpointCategory, WebsiteDataModel } from "../../../common/services/Constants";
 import { IWebsiteDetails } from "../../../common/services/Interfaces";
 import { PPAPIService } from "../../../common/services/PPAPIService";
-import { getActiveWebsites, getAllWebsites } from "../../../common/utilities/WebsiteUtil";
+import { getActiveWebsites, getAllWebsites, isEdmEnvironment } from "../../../common/utilities/WebsiteUtil";
 import { Constants } from "../../../client/power-pages/actions-hub/Constants";
 import { OrgInfo } from "../../../client/pac/PacTypes";
 import * as AuthenticationProvider from "../../../common/services/AuthenticationProvider";
@@ -565,6 +565,43 @@ describe("WebsiteUtil", () => {
             // Assert
             expect(result).to.be.an("array");
             expect(result).to.be.empty;
+        });
+    });
+
+    describe("isEdmEnvironment", () => {
+        it("should return true when MetadataId is present", async () => {
+            fetchStub.resolves({
+                ok: true,
+                json: () => Promise.resolve({ MetadataId: "meta-123" })
+            } as Response);
+
+            const result = await isEdmEnvironment("https://example.crm.dynamics.com", "token");
+
+            expect(result).to.be.true;
+            expect(mockLogger.traceInfo.calledOnce).to.be.true;
+        });
+
+        it("should return false when MetadataId is absent", async () => {
+            fetchStub.resolves({
+                ok: true,
+                json: () => Promise.resolve({})
+            } as Response);
+
+            const result = await isEdmEnvironment("https://example.crm.dynamics.com/", "token");
+
+            expect(result).to.be.false;
+        });
+
+        it("should return false and log error when request fails", async () => {
+            fetchStub.resolves({
+                ok: false,
+                status: 404
+            } as Response);
+
+            const result = await isEdmEnvironment("https://example.crm.dynamics.com", "token");
+
+            expect(result).to.be.false;
+            expect(mockLogger.traceError.calledOnce).to.be.true;
         });
     });
 });

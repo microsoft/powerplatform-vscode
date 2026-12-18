@@ -15,7 +15,7 @@ import {
 import { PortalsFS } from "./dal/fileSystemProvider";
 import { checkMandatoryParameters } from "./common/errorHandler";
 import { WebExtensionTelemetry } from "./telemetry/webExtensionTelemetry";
-import { getEnvironmentIdFromUrl, isCoPresenceEnabled, updateFileContentInFileDataMap } from "./utilities/commonUtil";
+import { isCoPresenceEnabled, updateFileContentInFileDataMap } from "./utilities/commonUtil";
 import { NPSService } from "./services/NPSService";
 import { NPSWebView } from "./webViews/NPSWebView";
 import {
@@ -26,8 +26,6 @@ import {
 import { IEntityInfo } from "./common/interfaces";
 import { webExtensionTelemetryEventNames } from "../../common/OneDSLoggerTelemetry/web/client/webExtensionTelemetryEvents";
 import { PowerPagesNavigationProvider } from "./webViews/powerPagesNavigationProvider";
-import * as copilot from "../../common/copilot/PowerPagesCopilot";
-import { IOrgInfo } from "../../common/copilot/model";
 import * as Constants from "./common/constants"
 import { oneDSLoggerWrapper } from "../../common/OneDSLoggerTelemetry/oneDSLoggerWrapper";
 import { GeoNames } from "../../common/OneDSLoggerTelemetry/telemetryConstants";
@@ -177,7 +175,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
                                             serverApiAutocompleteInitialized = true;
                                         }
 
-                                        registerCopilot(context);
                                         processWillStartCollaboration(context);
                                     }
                                 );
@@ -606,37 +603,6 @@ export function showWalkthrough(
     );
 }
 
-export function registerCopilot(context: vscode.ExtensionContext) {
-    try {
-        const orgInfo = {
-            orgId: WebExtensionContext.organizationId,
-            environmentId: getEnvironmentIdFromUrl(),
-            environmentName: "",
-            activeOrgUrl: WebExtensionContext.orgUrl,
-            tenantId: WebExtensionContext.tenantId,
-        } as IOrgInfo;
-
-        const copilotPanel = new copilot.PowerPagesCopilot(context.extensionUri,
-            context,
-            undefined,
-            orgInfo,
-            WebExtensionContext.websiteId);
-
-        context.subscriptions.push(vscode.window.registerWebviewViewProvider(copilot.PowerPagesCopilot.viewType, copilotPanel, {
-            webviewOptions: {
-                retainContextWhenHidden: true,
-            }
-        }));
-
-    } catch (error) {
-        WebExtensionContext.telemetry.sendErrorTelemetry(
-            webExtensionTelemetryEventNames.WEB_EXTENSION_WEB_COPILOT_REGISTRATION_FAILED,
-            registerCopilot.name,
-            (error as Error)?.message,
-            error as Error);
-    }
-}
-
 export async function deactivate(): Promise<void> {
     const telemetry = WebExtensionContext.telemetry;
     if (telemetry) {
@@ -661,7 +627,7 @@ async function fetchArtemisData(orgId: string): Promise<boolean> {
             title: vscode.l10n.t("Fetching environment information ..."),
         },
         async () => {
-            const artemisResponse = await ArtemisService.getArtemisResponse(orgId, "");
+            const artemisResponse = await ArtemisService.getArtemisResponse(orgId);
             if (artemisResponse === null || artemisResponse.response === null) {
                 WebExtensionContext.telemetry.sendErrorTelemetry(
                     webExtensionTelemetryEventNames.WEB_EXTENSION_ARTEMIS_RESPONSE_FAILED,

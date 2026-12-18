@@ -10,9 +10,6 @@
   "pacCLI.disableTelemetry.title": "Disable PAC Telemetry",
   "pacCLI.enableTelemetry.title": "Enable PAC telemetry",
   "power-platform-activitybar.title": "Power Platform",
-  "powerpages.chatParticipant.title": "Copilot for Power Pages (deprecated)",
-  "powerpages.copilotPanel.title": "Copilot in Power Pages (deprecated)",
-  "powerpages.copilotPanel.clearConversation.title": "Clear Conversation",
   "pacCLI.authPanel.title": "Auth Profiles",
   "pacCLI.authPanel.welcome.whenInteractiveSupported": {
     "message": "No auth profiles found on this computer.\n[Add Auth Profile](command:pacCLI.authPanel.newAuthProfile)",

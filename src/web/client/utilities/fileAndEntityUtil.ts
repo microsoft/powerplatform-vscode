@@ -6,7 +6,6 @@
 import * as vscode from "vscode";
 import WebExtensionContext from "../WebExtensionContext";
 import { IAttributePath } from "../common/interfaces";
-import { SchemaEntityMetadata } from "../schema/constants";
 
 // File utility functions
 export function fileHasDirtyChanges(fileFsPath: string) {
@@ -51,10 +50,6 @@ export function getFileAttributePath(fileFsPath: string) {
 export function getFileEntityEtag(fileFsPath: string) {
     return WebExtensionContext.fileDataMap.getFileMap.get(fileFsPath)
         ?.entityEtag as string;
-}
-
-export function getEntityMetadata(fileFsPath: string) {
-    return WebExtensionContext.fileDataMap.getFileMap.get(fileFsPath)?.entityMetadata as SchemaEntityMetadata
 }
 
 export function updateFileEntityEtag(fileFsPath: string, entityEtag: string) {

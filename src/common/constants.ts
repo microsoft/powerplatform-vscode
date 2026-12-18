@@ -3,9 +3,6 @@
  * Licensed under the MIT License. See License.txt in the project root for license information.
  */
 
-import { IActiveFileParams } from "./copilot/model";
-
-
 export const EXTENSION_ID = "microsoft-IsvExpTools.powerplatform-vscode";
 
 /**
@@ -43,56 +40,6 @@ export const SUCCESS = "Success";
 
 export const TRUE = "True";
 
-// Define the schema for file extensions
-export const componentTypeSchema: { [key: string]: { [key: string]: string } } = {
-    'adx_webpage': {
-        'html': '.copy.html',
-        'js': '.custom_javascript.js',
-        'css': '.custom_css.css'
-    }
-};
-
-// Define the schema
-export const relatedFilesSchema: { [key: string]: { [key: string]: string[] } } = {
-    'adx_webpage': {
-        'html': ['js', 'css'],
-        'js': ['html', 'css'],
-        'css': ['html', 'js']
-    }
-};
-
-// Interface for related files
-export interface IRelatedFiles {
-    fileType: string;
-    fileContent: string;
-    fileName: string;
-}
-export interface UserPrompt {
-    displayText: string;
-    code: string;
-}
-export interface IApiRequestParams {
-    userPrompt: UserPrompt[];
-    activeFileParams: IActiveFileParams;
-    orgID: string;
-    apiToken: string;
-    sessionID: string;
-    entityName: string;
-    entityColumns: string[];
-    aibEndpoint: string | null;
-    geoName: string | null;
-    crossGeoDataMovementEnabledPPACFlag?: boolean;
-    relatedFiles?: IRelatedFiles[];
-}
-
-export interface IEnvInfo {
-    orgUrl: string;
-    envDisplayName: string;
-}
-
-export const VSCODE_EXTENSION_COPILOT_CONTEXT_RELATED_FILES_FETCH_FAILED = "VSCodeExtensionCopilotContextRelatedFilesFetchFailed";
-export const ADX_WEBPAGE = 'adx_webpage'
-export const HTML_FILE_EXTENSION = '.html';
 export const UTF8_ENCODING = 'utf8';
 export const EDGE_TOOLS_EXTENSION_ID = 'ms-edgedevtools.vscode-edge-devtools';
 export const CODEQL_EXTENSION_ID = 'github.vscode-codeql';
