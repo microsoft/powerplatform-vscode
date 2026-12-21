@@ -4,10 +4,17 @@
  */
 
 import * as path from "path";
+import * as fs from "fs";
+import * as os from "os";
 
 import { runTests } from "@vscode/test-electron";
 
 async function main() {
+    // VS Code creates IPC sockets under the user-data directory. Keeping that
+    // directory in the system temp path avoids macOS Unix socket path limits when
+    // tests run from long worktree paths.
+    const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "pp-vscode-debugger-"));
+
     try {
         // The folder containing the Extension Manifest package.json
         // Passed to `--extensionDevelopmentPath`
@@ -21,10 +28,20 @@ async function main() {
         );
 
         // Download VS Code, unzip it and run the integration test
-        await runTests({ extensionDevelopmentPath, extensionTestsPath });
+        await runTests({
+            extensionDevelopmentPath,
+            extensionTestsPath,
+            launchArgs: [`--user-data-dir=${userDataDir}`]
+        });
     } catch (err) {
         console.error("Failed to run tests");
         process.exit(1);
+    } finally {
+        try {
+            fs.rmSync(userDataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+        } catch {
+            // Best-effort temp cleanup; background CLI extraction may still be releasing handles.
+        }
     }
 }
 
