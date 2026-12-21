@@ -36,7 +36,7 @@ describe("Auth profile watcher", () => {
 
             const pattern = GetAuthProfileWatchPattern();
 
-            expect(pattern?.baseUri.fsPath).to.equal(directory);
+            expect(pattern?.baseUri.fsPath).to.equal(vscode.Uri.file(directory).fsPath);
             expect(pattern?.pattern).to.equal("authprofiles*.json");
         });
 
