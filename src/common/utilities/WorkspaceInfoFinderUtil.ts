@@ -7,14 +7,11 @@ import {
     WorkspaceFolder
 } from 'vscode-languageserver/node';
 import { glob } from 'glob';
-import { promisify } from 'util';
 import * as path from 'path';
 import * as fs from 'fs';
 import { parse } from 'yaml';
 import { GetWebsiteRecordID, sendTelemetryEvent } from '../OneDSLoggerTelemetry/telemetry/telemetry';
 import { POWERPAGES_SITE_FOLDER, WEBSITE_YML } from '../constants';
-
-const globAsync = promisify(glob);
 
 /**
  * Finds portal manifests without blocking the extension host on filesystem I/O.
@@ -25,8 +22,11 @@ export async function getPortalsOrgURLs(workspaceRootFolders: WorkspaceFolder[] 
     let output: { orgURL: string; isManifestExists: boolean }[] = [];
     try {
         for (const workspaceRootFolder of workspaceRootFolders || []) {
-            const manifestFiles = await globAsync('**/*-manifest.yml', {
+            // glob v14 returns platform-specific path separators by default; posix: true preserves
+            // forward slashes on Windows so the portalconfig path extraction regex below matches cross-platform.
+            const manifestFiles = await glob('**/*-manifest.yml', {
                 dot: true,
+                posix: true,
                 cwd: workspaceRootFolder.uri,
                 ignore: ['**/node_modules/**', '**/.git/**']
             });

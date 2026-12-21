@@ -12,7 +12,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { PORTAL_YEOMAN_GENERATOR_PACKAGE_NAME, PORTAL_YEOMAN_GENERATOR_PACKAGE_TARBALL_NAME } from '../../common/constants';
 import { ICliAcquisitionContext } from './CliAcquisitionContext';
-import { glob } from 'glob';
+import { globSync } from 'glob';
 import commandExists from 'command-exists';
 import { oneDSLoggerWrapper } from '../../common/OneDSLoggerTelemetry/oneDSLoggerWrapper';
 
@@ -33,7 +33,7 @@ export class GeneratorAcquisition implements IDisposable {
     private readonly _tgzFolder: string;
 
     public get generatorVersion(): string {
-        const tgzPackage = glob.sync(`${PORTAL_YEOMAN_GENERATOR_PACKAGE_TARBALL_NAME}*.tgz`, { cwd: this._tgzFolder })
+        const tgzPackage = globSync(`${PORTAL_YEOMAN_GENERATOR_PACKAGE_TARBALL_NAME}*.tgz`, { cwd: this._tgzFolder }).sort();
         if (tgzPackage.length > 0) {
             return `file:${path.join(this._tgzFolder, tgzPackage[0])}`;
         } else {

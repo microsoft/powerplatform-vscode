@@ -50,6 +50,21 @@ suite('getPortalsOrgURLs', () => {
         ]);
     });
 
+    test('ignores dependency folders when the workspace path contains braces', async () => {
+        const braceRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'portal-manifests-{a,b}-'));
+        try {
+            const configDir = path.join(braceRoot, 'node_modules', '.portalconfig');
+            fs.mkdirSync(configDir, { recursive: true });
+            fs.writeFileSync(path.join(configDir, 'ignored-manifest.yml'), '');
+
+            expect(await getPortalsOrgURLs([{ uri: braceRoot, name: 'project' }])).to.deep.equal([
+                { orgURL: '', isManifestExists: false }
+            ]);
+        } finally {
+            fs.rmSync(braceRoot, { recursive: true, force: true });
+        }
+    });
+
     test('returns no portals without workspace folders', async () => {
         expect(await getPortalsOrgURLs(null)).to.deep.equal([]);
         expect(await getPortalsOrgURLs([])).to.deep.equal([]);

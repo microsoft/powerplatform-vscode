@@ -83,6 +83,19 @@ describe('PathFinderUtil', () => {
                 }
             }
         });
+
+        it('ignores dependency folders when the workspace path contains braces', async () => {
+            const braceRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'pathfinder-{a,b}-'));
+            try {
+                const ignoredDir = path.join(braceRoot, 'node_modules');
+                fs.mkdirSync(ignoredDir);
+                fs.writeFileSync(path.join(ignoredDir, 'website.yml'), 'adx_name: Ignored website');
+
+                expect(await workspaceContainsPortalConfigFolder([{ uri: braceRoot, name: 'project' }])).to.equal(false);
+            } finally {
+                fs.rmSync(braceRoot, { recursive: true, force: true });
+            }
+        });
     });
 
     describe('searchPortalConfigFolder', () => {

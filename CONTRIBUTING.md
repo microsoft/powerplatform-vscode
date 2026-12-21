@@ -42,17 +42,15 @@ The `morgan` override pins version `1.12.0` to fix [CVE-2026-15603](https://gith
 Keep this override until the upstream dependency ranges exclude Morgan versions below `1.12.0`.
 
 The `cross-spawn` overrides keep versions 6 and 7 on their patched release lines (`6.0.10` and `7.1.2`) to fix Windows command and argument injection, including the follow-up quoting and batch-path fixes.
-The existing modern `glob` and `minimatch` overrides require `14.0.7` and `11.0.9`, respectively, to include the ignore-pattern and resource-exhaustion fixes and subsequent bug fixes.
+The `glob` (`$glob`, pinned to `^14.0.9`) and `minimatch` (`^11.0.10`) overrides align all direct and transitive consumers on versions that include the ignore-pattern ([CVE-2026-144291](https://github.com/microsoft/powerplatform-vscode/security/dependabot/365)) and resource-exhaustion fixes.
 Keep these overrides until the upstream dependency ranges exclude the affected versions.
-Legacy `glob` 7 and 8 copies remain affected by the ignore-pattern advisory.
-They cannot be replaced with `glob` 14 overrides because callers depend on the removed callback and stream APIs.
 
 The `ws` and `terser` overrides require `8.23.0` and `5.51.3` to exclude versions affected by CVE-2026-140009 and CVE-2026-140012.
 Keep them until the upstream dependency ranges exclude the affected versions.
 
-The `tar` override requires `7.5.24` to reject non-finite PAX sizes while preserving the Node.js stream API used by `pacote` and `node-gyp`.
-Other `tar` Dependabot alerts require `tar` 8, which removes that API.
-Do not force `tar` 8 until compatible versions of both consumers are released; track the migrations in [npm/pacote#550](https://github.com/npm/pacote/pull/550) and [nodejs/node-gyp#3396](https://github.com/nodejs/node-gyp/pull/3396).
+The `@microsoft/generator-powerpages` override upgrades its transitive `yeoman-generator` dependency to `^10.6.0`, which drops `pacote` (removing all `tar` `< 8.0.2` alerts such as [CVE-2026-140240](https://github.com/microsoft/powerplatform-vscode/security/dependabot/342)) and `shelljs` (removing `glob` 7).
+This override is safe in this repository because the extension only bundles `@microsoft/generator-powerpages/context` (which requires only `js-yaml` and `path`); runtime Yeoman generator execution installs `@microsoft/generator-powerpages` separately in VS Code global storage via `GeneratorAcquisition`.
+Keep this override until `@microsoft/generator-powerpages` updates or removes its `yeoman-generator` 5 dependency.
 
 ## Build and Run
 

@@ -7,7 +7,7 @@
 
 import * as path from 'path';
 import * as fs from 'fs-extra';
-import * as glob from 'glob';
+import { globSync } from 'glob';
 import * as os from 'os';
 import { Extract } from 'unzip-stream'
 import find from 'find-process';
@@ -180,7 +180,7 @@ export class CliAcquisition implements IDisposable {
         const basename = this.getNupkgBasename();
         const nuPkgExtension = '.nupkg';
 
-        const versions = glob.sync(`${basename}*${nuPkgExtension}`, { cwd: this._nupkgsFolder })
+        const versions = globSync(`${basename}*${nuPkgExtension}`, { cwd: this._nupkgsFolder })
             .map(file => file.substring(basename.length + 1).slice(0, -nuPkgExtension.length))  // isolate version part of file name
             .filter(version => !isNaN(Number.parseInt(version.charAt(0))))  // expect version to start with number; dotnetCore and .NET pkg names share common base name
             .sort();

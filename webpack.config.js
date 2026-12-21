@@ -84,9 +84,14 @@ const webConfig = {
         alias: {
             // provides alternate implementation for node module and source files
             // Handle node: prefixed modules
+            "node:diagnostics_channel": false,
             "node:events": "events",
             "node:fs": false,
+            "node:fs/promises": false,
             "node:path": "path-browserify",
+            "node:stream": "stream-browserify",
+            "node:string_decoder": false,
+            "node:url": false,
             "node:util": "util",
         },
         fallback: {
@@ -102,9 +107,14 @@ const webConfig = {
             buffer: require.resolve('buffer'),
             'events': require.resolve('events/'),
             // Handle node: prefixed modules
+            "node:diagnostics_channel": false,
             "node:events": require.resolve('events/'),
             "node:fs": false,
+            "node:fs/promises": false,
             "node:path": require.resolve("path-browserify"),
+            "node:stream": require.resolve("stream-browserify"),
+            "node:string_decoder": false,
+            "node:url": false,
             "node:util": require.resolve('util/'),
         }
     },
@@ -129,9 +139,14 @@ const webConfig = {
         'vscode': 'commonjs vscode', // ignored because it doesn't exist
         'fs': 'fs',
         // Handle node: scheme modules by marking them as externals
+        'node:diagnostics_channel': 'commonjs diagnostics_channel',
         'node:events': 'commonjs events',
         'node:fs': 'commonjs fs',
+        'node:fs/promises': 'commonjs fs/promises',
         'node:path': 'commonjs path',
+        'node:stream': 'commonjs stream',
+        'node:string_decoder': 'commonjs string_decoder',
+        'node:url': 'commonjs url',
         'node:util': 'commonjs util',
     },
     performance: {

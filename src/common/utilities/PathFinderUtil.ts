@@ -10,10 +10,8 @@ import { URL, fileURLToPath, pathToFileURL } from 'url';
 import * as path from 'path';
 import * as fs from 'fs';
 import { glob } from 'glob';
-import { promisify } from 'util';
 
 const portalConfigFolderName = '.portalconfig';
-const globAsync = promisify(glob);
 
 /**
  * Converts a URI string or file path to a file system path.
@@ -44,7 +42,7 @@ function toFileURL(uriOrPath: string): URL {
  */
 export async function workspaceContainsPortalConfigFolder(workspaceRootFolders: WorkspaceFolder[] | null): Promise<boolean> {
     for (const workspaceRootFolder of workspaceRootFolders || []) {
-        const websiteFiles = await globAsync('**/website.yml', {
+        const websiteFiles = await glob('**/website.yml', {
             cwd: workspaceRootFolder.uri,
             ignore: ['**/node_modules/**', '**/.git/**']
         });

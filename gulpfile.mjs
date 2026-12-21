@@ -3,7 +3,6 @@
  * Licensed under the MIT License. See License.txt in the project root for license information.
  */
 
-/* eslint-disable @typescript-eslint/no-var-requires */
 /* eslint-disable no-undef */
 
 "use strict";
@@ -12,10 +11,9 @@ import childProcess from 'node:child_process';
 const exec = promisify(childProcess.exec);
 import gulp from 'gulp';
 import rename from 'gulp-rename';
-import eslint from 'gulp-eslint';
-import gulpTs from "gulp-typescript";
+import { ESLint } from 'eslint';
+import ts from 'typescript';
 import replace from 'gulp-replace';
-import mocha from 'gulp-mocha';
 import moment from 'moment';
 import gulpWebpack from 'webpack-stream';
 import webpack from 'webpack';
@@ -166,42 +164,48 @@ async function nugetInstall(nugetSource, packageName, version, targetDir) {
     });
 }
 
-function lint() {
+async function lint() {
     const __filename = fileURLToPath(import.meta.url);
-    return gulp
-        .src(['src/**/*.ts', __filename])
-        .pipe(eslint({
-            formatter: 'verbose',
-            configuration: '.eslintrc.js'
-        }))
-        .pipe(eslint.format())
-        .pipe(eslint.results(results => {
-            if (results.warningCount > 0) {
-                throw new Error(`Found ${results.warningCount} eslint errors.`)
-            }
-        }))
-        .pipe(eslint.failAfterError());
+    const eslint = new ESLint({
+        overrideConfigFile: path.resolve('eslint.config.mjs'),
+    });
+    const results = await eslint.lintFiles(['src/**/*.ts', __filename]);
+    const formatter = await eslint.loadFormatter('stylish');
+    const resultText = formatter.format(results);
+    if (resultText) {
+        console.log(resultText);
+    }
+    const errorCount = results.reduce((sum, result) => sum + result.errorCount, 0);
+    const warningCount = results.reduce((sum, result) => sum + result.warningCount, 0);
+    if (errorCount > 0 || warningCount > 0) {
+        throw new Error(`Found ${errorCount} eslint error(s) and ${warningCount} warning(s).`);
+    }
 }
 
-function testUnitTests() {
-    return gulp
-        .src(
-            [
-                "src/server/test/unit/**/*.ts",
-                "src/client/test/unit/**/*.ts",
-                "src/debugger/test/unit/**/*.ts",
-                "src/web/client/test/unit/**/*.ts",
-            ],
-            {
-                read: false,
+async function testUnitTests() {
+    const mochaBin = path.resolve('node_modules', 'mocha', 'bin', 'mocha.js');
+    const args = [
+        mochaBin,
+        '--require', 'ts-node/register',
+        '--ui', 'bdd',
+        'src/server/test/unit/**/*.ts',
+        'src/client/test/unit/**/*.ts',
+        'src/debugger/test/unit/**/*.ts',
+        'src/web/client/test/unit/**/*.ts',
+    ];
+    await new Promise((resolve, reject) => {
+        const child = childProcess.spawn(process.execPath, args, {
+            stdio: 'inherit',
+        });
+        child.on('error', reject);
+        child.on('close', (code) => {
+            if (code === 0) {
+                resolve();
+            } else {
+                reject(new Error(`Unit tests failed with exit code ${code}`));
             }
-        )
-        .pipe(
-            mocha({
-                require: ["ts-node/register"],
-                ui: "bdd",
-            })
-        );
+        });
+    });
 }
 
 // unit tests without special test runner
@@ -210,16 +214,46 @@ const test = gulp.series(testUnitTests);
 /**
  * Compiles the integration tests and transpiles the results to /out
  */
-function compileIntegrationTests() {
-    const tsProject = gulpTs.createProject("tsconfig.json", {
-        // to test puppeteer we need "dom".
-        // since "dom" overlaps with "webworker" we need to overwrite the lib property.
-        // This is a known ts issue (bot being able to have both webworker and dom): https://github.com/microsoft/TypeScript/issues/20595
-        lib: ["es2019", "dom", "dom.iterable", "es2020"],
-        // Skip checking .d.ts files from dependencies that may require newer TS features
-        skipLibCheck: true,
-    });
-    return gulp.src(["src/**/*.ts"]).pipe(tsProject()).pipe(gulp.dest("out"));
+async function compileIntegrationTests() {
+    const configPath = path.resolve('tsconfig.json');
+    const configFile = ts.readConfigFile(configPath, ts.sys.readFile);
+    const formatHost = {
+        getCanonicalFileName: (fileName) => fileName,
+        getCurrentDirectory: ts.sys.getCurrentDirectory,
+        getNewLine: () => ts.sys.newLine,
+    };
+    if (configFile.error) {
+        throw new Error(ts.formatDiagnostic(configFile.error, formatHost));
+    }
+    const configWithOverrides = {
+        ...configFile.config,
+        compilerOptions: {
+            ...configFile.config.compilerOptions,
+            // to test puppeteer we need "dom".
+            // since "dom" overlaps with "webworker" we need to overwrite the lib property.
+            // This is a known ts issue (not being able to have both webworker and dom): https://github.com/microsoft/TypeScript/issues/20595
+            lib: ["es2019", "dom", "dom.iterable", "es2020"],
+            // Skip checking .d.ts files from dependencies that may require newer TS features
+            skipLibCheck: true,
+            outDir: "out",
+        },
+    };
+    const parsed = ts.parseJsonConfigFileContent(
+        configWithOverrides,
+        ts.sys,
+        path.dirname(configPath),
+        undefined,
+        configPath
+    );
+    const program = ts.createProgram(parsed.fileNames, parsed.options);
+    const emitResult = program.emit();
+    const diagnostics = ts.getPreEmitDiagnostics(program).concat(emitResult.diagnostics);
+    if (diagnostics.length > 0) {
+        console.error(ts.formatDiagnosticsWithColorAndContext(diagnostics, formatHost));
+    }
+    if (emitResult.emitSkipped || diagnostics.some((d) => d.category === ts.DiagnosticCategory.Error)) {
+        throw new Error(`TypeScript compilation failed with ${diagnostics.length} diagnostic(s).`);
+    }
 }
 
 function copyTestNugetPackages() {
