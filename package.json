@@ -1813,7 +1813,7 @@
     "@vscode/vsce-sign": {
       "@vscode/vsce-sign-win32-x64": "2.0.8"
     },
-    "axios": "1.20.0",
+    "axios": "1.21.1",
     "basic-ftp": "6.2.4",
     "fast-uri": "3.1.9",
     "ip-address": "10.7.4",

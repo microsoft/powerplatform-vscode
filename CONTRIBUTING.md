@@ -31,6 +31,8 @@ Windows, macOS or Linux:
 
 ## Dependency Overrides
 
+The `axios` override pins version `1.21.1` to fix [CVE-2026-139876](https://github.com/microsoft/powerplatform-vscode/security/dependabot/369). Keep it until `@fluidframework/server-services-client` requires Axios `1.21.0` or later.
+
 The `semver` overrides require patched versions on each existing major release line (`5.7.3`, `6.3.2`, and `7.8.6`) to fix [CVE-2026-137201](https://github.com/microsoft/powerplatform-vscode/security/dependabot/364) without changing consumers' major versions.
 Keep them until upstream ranges exclude vulnerable releases, including the exact version pinned by `release-it`.
 
