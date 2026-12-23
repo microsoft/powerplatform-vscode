@@ -34,9 +34,12 @@ Windows, macOS or Linux:
 The `semver` overrides require patched versions on each existing major release line (`5.7.3`, `6.3.2`, and `7.8.6`) to fix [CVE-2026-137201](https://github.com/microsoft/powerplatform-vscode/security/dependabot/364) without changing consumers' major versions.
 Keep them until upstream ranges exclude vulnerable releases, including the exact version pinned by `release-it`.
 
-The `css-what` override requires `8.1.0` to fix [CVE-2026-141401](https://github.com/microsoft/powerplatform-vscode/security/dependabot/361) through `cheerio-select` and `css-select`.
-Version 8 is ESM-only; CommonJS consumers use the synchronous ESM support available in the required Node.js version, 22.12.0 or later.
-Keep this override until both consumers require a patched version.
+The `css-what` override requires `8.1.0` to fix [CVE-2026-141401](https://github.com/microsoft/powerplatform-vscode/security/dependabot/361). Keep it until `css-select` requires a patched version.
+
+The `domutils` override sets a minimum of `4.1.2` to include the fix for [CVE-2026-145168](https://github.com/microsoft/powerplatform-vscode/security/dependabot/368) and the [updated HTML serializer](https://github.com/fb55/domutils/releases/tag/v4.1.2).
+The default adapter in `css-select` 5 and the Cheerio version used by VSCE 3 both call `domutils.isTag`, which `domutils` 4 removed.
+VSCE 4 uses `parse5` instead of Cheerio. For localization, we override the `css-select` dependency of `node-html-parser` with [version 7](https://github.com/fb55/css-select/releases/tag/v7.0.0). Node.js 22.12.0 or later can load these ES modules from CommonJS.
+Remove the `css-select` and `domutils` overrides when the localization tool requires compatible, patched versions.
 
 The `morgan` override pins version `1.12.0` to fix [CVE-2026-15603](https://github.com/expressjs/morgan/security/advisories/GHSA-jxfw-x594-9x9m) in the `@vscode/test-web` -> `koa-morgan` dependency chain.
 Keep this override until the upstream dependency ranges exclude Morgan versions below `1.12.0`.
