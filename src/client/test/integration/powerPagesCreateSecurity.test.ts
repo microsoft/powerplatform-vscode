@@ -9,10 +9,12 @@ import * as os from "os";
 import * as path from "path";
 import * as sinon from "sinon";
 import * as vscode from "vscode";
+import * as telemetry from "../../../common/OneDSLoggerTelemetry/telemetry/telemetry";
 import { MultiStepInput } from "../../../common/utilities/MultiStepInput";
 import { GeneratorAcquisition } from "../../lib/GeneratorAcquisition";
 import { createContentSnippet } from "../../power-pages/create/Contentsnippet";
 import { initializeGenerator } from "../../power-pages/create/CreateCommandWrapper";
+import { YoSubGenerator } from "../../power-pages/create/CreateOperationConstants";
 import { createPageTemplate } from "../../power-pages/create/PageTemplate";
 import { createWebTemplate } from "../../power-pages/create/WebTemplate";
 import { createWebfile } from "../../power-pages/create/Webfile";
@@ -164,6 +166,26 @@ describe("Power Pages create commands security", () => {
         expect(execYoStub.called).to.be.false;
         expect(showErrorStub.calledOnce).to.be.true;
         expect(showErrorStub.firstCall.args[0]).to.include("invalid ID");
+    });
+
+    it("passes each selected web file path to the shell-free generator as one literal argument", async () => {
+        const webpageId = "8e4a7f2b-1111-4222-8333-777777777777";
+        const siteDir = createMockPortalSite({ webpageId });
+        tempDirs.push(siteDir);
+        const files = ["R&D's $draft (final).svg", "banner; v2.png"].map(name => vscode.Uri.file(path.join(siteDir, name)));
+
+        sandbox.stub(CommonUtils, "ensureWorkspaceTrusted").returns(true);
+        sandbox.stub(MultiStepInput.prototype, "showQuickPick").resolves({ label: "Home" });
+        sandbox.stub(vscode.window, "showOpenDialog").resolves([...files]);
+        sandbox.stub(vscode.window, "showInformationMessage").resolves(undefined);
+        sandbox.stub(telemetry, "sendTelemetryEvent");
+        const execYoStub = sandbox.stub(YoCommandExecutor, "executeYoCommand").resolves({ stdout: "", stderr: "" });
+
+        await createWebfile(siteDir, "/fake/yo");
+
+        expect(execYoStub.args).to.have.deep.members(files.map(file => [
+            "/fake/yo", [YoSubGenerator.WEBFILE, file.fsPath, webpageId], siteDir,
+        ]));
     });
 
     it("rejects untrusted adx_webtemplateid payload in createPageTemplate before spawning generator", async () => {
