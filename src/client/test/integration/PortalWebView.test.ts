@@ -29,11 +29,15 @@ describe("Portal Preview", () => {
             panel.dispose();
         }
         sandbox.restore();
+        // Normalize the temp path too, or a lowercase drive letter in a tab URI leaves it open on Windows.
+        // https://code.visualstudio.com/api/references/vscode-api#Uri.fsPath
+        const directoryPrefix = vscode.Uri.file(directory).fsPath + path.sep;
         const tabs = vscode.window.tabGroups.all.flatMap(group => group.tabs).filter(tab =>
-            tab.input instanceof vscode.TabInputText && tab.input.uri.fsPath.startsWith(directory + path.sep)
+            tab.input instanceof vscode.TabInputText && tab.input.uri.fsPath.startsWith(directoryPrefix)
         );
         await vscode.window.tabGroups.close(tabs);
-        await fs.rm(directory, { recursive: true, force: true });
+        // Windows may still be releasing directory handles after the tabs close.
+        await fs.rm(directory, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
     });
 
     const openFile = async (file: string, column = vscode.ViewColumn.One) => {
