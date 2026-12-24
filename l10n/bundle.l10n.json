@@ -884,19 +884,17 @@
       "Do not translate 'npm'"
     ]
   },
-  "Installing Power Pages generator(v{0}).../{0} represents the version number": {
-    "message": "Installing Power Pages generator(v{0})...",
-    "comment": [
-      "{0} represents the version number"
-    ]
-  },
+  "The Power Pages generator is ready.": "The Power Pages generator is ready.",
   "Cannot install Power Pages generator: {0}/{0} represents the error message returned from the exception": {
     "message": "Cannot install Power Pages generator: {0}",
     "comment": [
       "{0} represents the error message returned from the exception"
     ]
   },
-  "The Power Pages generator is ready for use in your VS Code extension!": "The Power Pages generator is ready for use in your VS Code extension!",
+  "Verifying the Power Pages generator installation...": "Verifying the Power Pages generator installation...",
+  "npm finished, but the Yeoman executable is missing.": "npm finished, but the Yeoman executable is missing.",
+  "npm install stopped with signal {0}.": "npm install stopped with signal {0}.",
+  "npm install failed with exit code {0}.": "npm install failed with exit code {0}.",
   "Managed": "Managed",
   "Unmanaged": "Unmanaged",
   "Display Name: {0}\nUnique Name: {1}\nVersion: {2}\nType: {3}/This is a multi-line tooltipThe {0} represents Solution's Friendly / Display nameThe {1} represents Solution's unique nameThe {2} represents Solution's Version numberThe {3} represents Solution's Type (Managed or Unmanaged), but that test is localized separately.": {
@@ -930,6 +928,12 @@
     "message": "Cannot install pac CLI: {0}",
     "comment": [
       "{0} represents the error message returned from the exception"
+    ]
+  },
+  "Installing the Power Pages generator ({0}).../{0} is the generator version or local package path.": {
+    "message": "Installing the Power Pages generator ({0})...",
+    "comment": [
+      "{0} is the generator version or local package path."
     ]
   },
   "dotnet sdk 6.0 or greater must be installed/Do not translate 'dotnet' or 'sdk'": {

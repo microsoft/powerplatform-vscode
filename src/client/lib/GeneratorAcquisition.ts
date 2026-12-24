@@ -3,139 +3,164 @@
  * Licensed under the MIT License. See License.txt in the project root for license information.
  */
 
-// https://code.visualstudio.com/api/extension-capabilities/common-capabilities#output-channel
-
 import * as vscode from 'vscode';
-import { spawnSync } from 'child_process';
+import { spawn } from 'child_process';
 import * as fs from 'fs-extra';
-import * as os from 'os';
 import * as path from 'path';
 import { PORTAL_YEOMAN_GENERATOR_PACKAGE_NAME, PORTAL_YEOMAN_GENERATOR_PACKAGE_TARBALL_NAME } from '../../common/constants';
-import { ICliAcquisitionContext } from './CliAcquisitionContext';
-import { globSync } from 'glob';
+import { CliAcquisitionContext } from './CliAcquisitionContext';
+import { glob } from 'glob';
 import commandExists from 'command-exists';
 import { oneDSLoggerWrapper } from '../../common/OneDSLoggerTelemetry/oneDSLoggerWrapper';
 
 declare const __GENERATOR_PACKAGE_VERSION__: string | undefined;
 
-export interface IDisposable {
-    dispose(): void;
+const INSTALL_EVENT = 'PowerPagesGeneratorInstallComplete';
+const MAX_STDERR_CHARS = 2048;
+
+export type IGeneratorAcquisitionContext = Pick<CliAcquisitionContext,
+    'extensionPath' | 'globalStorageLocalPath' | 'withGeneratorInstallProgress' | 'showInformationMessage' | 'showErrorMessage'>;
+
+/** Keep the diagnostic code separate from npm output, which can contain local paths and registry details. */
+class GeneratorInstallError extends Error {
+    constructor(readonly code: string, message: string) {
+        super(message);
+    }
 }
 
-// This class is responsible for ensuring that the yeoman-generator and the yo command is available for the extension to perform CRUD operations on PowerPages records.
-export class GeneratorAcquisition implements IDisposable {
-
-    private readonly _context: ICliAcquisitionContext;
+/** Installs the Power Pages generator and its local Yeoman executable. */
+export class GeneratorAcquisition implements vscode.Disposable {
     private readonly _ppagesGlobalPath: string;
     private readonly _installedPackageJson: string;
     private readonly _generatorVersion: string;
-    private readonly _yoVersion: string = '4.3.1';
-    private readonly _tgzFolder: string;
+    private readonly _yoCommandPath: string;
+    private _disposed = false;
 
-    public get generatorVersion(): string {
-        const tgzPackage = globSync(`${PORTAL_YEOMAN_GENERATOR_PACKAGE_TARBALL_NAME}*.tgz`, { cwd: this._tgzFolder }).sort();
-        if (tgzPackage.length > 0) {
-            return `file:${path.join(this._tgzFolder, tgzPackage[0])}`;
-        } else {
-            return this._generatorVersion;
-        }
-    }
-
-    public get yoVersion(): string {
-        return this._yoVersion;
-    }
-
-    public get npmCommand(): string {
-        const execName = (os.platform() === 'win32') ? 'npm.cmd' : 'npm';
-        return execName;
-    }
-
-    public get yoCommandPath(): string | null {
-        const execName = (os.platform() === 'win32') ? 'yo.cmd' : 'yo';
-        const yoBinaryPath = path.join(this._ppagesGlobalPath, 'node_modules', ".bin", execName);
-        return fs.pathExistsSync(yoBinaryPath) ? yoBinaryPath : null;
-    }
-
-    public constructor(context: ICliAcquisitionContext) {
-        this._context = context;
-        this._ppagesGlobalPath = path.resolve(context.globalStorageLocalPath, 'powerpages');
+    public constructor(private readonly _context: IGeneratorAcquisitionContext) {
+        this._ppagesGlobalPath = path.resolve(_context.globalStorageLocalPath, 'powerpages');
         this._installedPackageJson = path.resolve(this._ppagesGlobalPath, 'package.json');
-        this._tgzFolder = path.join(this._context.extensionPath, 'dist', 'powerpages');
-        this._generatorVersion = __GENERATOR_PACKAGE_VERSION__ || "1.0.0";
+        this._yoCommandPath = path.join(this._ppagesGlobalPath, 'node_modules', '.bin', process.platform === 'win32' ? 'yo.cmd' : 'yo');
+        this._generatorVersion = (typeof __GENERATOR_PACKAGE_VERSION__ !== 'undefined' && __GENERATOR_PACKAGE_VERSION__) || '1.0.0';
     }
 
     public dispose(): void {
-        this._context.showInformationMessage('Bye');
+        this._disposed = true;
     }
 
-    private npm(args: string[]) {
-        return spawnSync(this.npmCommand, args, { cwd: this._ppagesGlobalPath, shell: true });
-    }
+    /**
+     * @returns The local yo path once the requested generator is ready, or null on failure.
+     */
+    public async ensureInstalled(): Promise<string | null> {
+        try {
+            await fs.ensureDir(this._ppagesGlobalPath);
+            const tgzFolder = path.join(this._context.extensionPath, 'dist', 'powerpages');
+            const packages = await glob(`${PORTAL_YEOMAN_GENERATOR_PACKAGE_TARBALL_NAME}*.tgz`, { cwd: tgzFolder });
+            const version = packages.length ? `file:${path.join(tgzFolder, packages.sort()[0])}` : this._generatorVersion;
+            const previous = await fs.pathExists(this._installedPackageJson)
+                ? await fs.readFile(this._installedPackageJson, 'utf8')
+                : undefined;
 
-    public ensureInstalled(): string | null {
-        if (!fs.existsSync(this._ppagesGlobalPath)) {
-            fs.mkdirSync(this._ppagesGlobalPath);
-        }
+            if (previous && this.getInstalledVersion(previous) === version && await fs.pathExists(this._yoCommandPath)) {
+                return this._yoCommandPath;
+            }
 
-        if (this.yoCommandPath === null || this.getInstalledVersion() !== this.generatorVersion) {
-            if (!commandExists.sync('npm')) {
+            const npmAvailable = await commandExists('npm').catch(() => false);
+            if (this._disposed) {
+                return null;
+            }
+            if (!npmAvailable) {
                 this._context.showErrorMessage(vscode.l10n.t({
                     message: 'Cannot install Power Pages generator. Please install npm and try again.',
                     comment: ["Do not translate 'npm'"]
                 }));
                 return null;
             }
-            this._context.showInformationMessage(
-                vscode.l10n.t({
-                    message: "Installing Power Pages generator(v{0})...",
-                    args: [this.generatorVersion],
-                    comment: ["{0} represents the version number"]
-                }));
-
-            const packageJson = {
-                name: "PowerPages VSCODE",
-                version: "1.0.0",
-                dependencies: {
-                    yo: this.yoVersion,
-                    [PORTAL_YEOMAN_GENERATOR_PACKAGE_NAME]: this.generatorVersion
-                }
+            await this._context.withGeneratorInstallProgress(version, progress => this.install(version, previous, progress));
+            if (this._disposed) {
+                return null;
             }
-
-            fs.writeFileSync(path.join(this._ppagesGlobalPath, "package.json"), JSON.stringify(packageJson), 'utf-8');
-
-            const child = this.npm(['install']);
-            if (child.error) {
-                oneDSLoggerWrapper.getLogger().traceError(
-                    'PowerPagesGeneratorInstallComplete',
-                    String(child.error),
-                    { name: 'PowerPagesGeneratorInstallComplete', message: String(child.error) } as Error,
-                    { cliVersion: this._generatorVersion }, {}
-                );
-
+            oneDSLoggerWrapper.getLogger().traceInfo(INSTALL_EVENT, { cliVersion: this._generatorVersion });
+            this._context.showInformationMessage(vscode.l10n.t("The Power Pages generator is ready."));
+            return this._yoCommandPath;
+        } catch (error) {
+            if (!this._disposed) {
+                const reason = error instanceof Error && 'code' in error ? String(error.code) : 'GeneratorInstallFailed';
+                oneDSLoggerWrapper.getLogger().traceError(INSTALL_EVENT, reason, new Error(reason), { cliVersion: this._generatorVersion });
                 this._context.showErrorMessage(vscode.l10n.t({
                     message: "Cannot install Power Pages generator: {0}",
-                    args: [String(child.error)],
+                    args: [error instanceof Error ? error.message : String(error)],
                     comment: ["{0} represents the error message returned from the exception"]
                 }));
-            } else {
-                oneDSLoggerWrapper.getLogger().traceInfo('PowerPagesGeneratorInstallComplete', { cliVersion: this._generatorVersion });
-                this._context.showInformationMessage(vscode.l10n.t('The Power Pages generator is ready for use in your VS Code extension!'));
             }
+            return null;
         }
-        return this.yoCommandPath
-
     }
 
-    getInstalledVersion(): string | undefined {
-        if (!fs.existsSync(this._installedPackageJson)) {
-            return undefined;
-        }
+    private getInstalledVersion(manifest: string): string | undefined {
         try {
-            const packageJson = JSON.parse(fs.readFileSync(this._installedPackageJson, 'utf-8'));
-            return packageJson?.dependencies?.[PORTAL_YEOMAN_GENERATOR_PACKAGE_NAME];
-        }
-        catch {
+            return JSON.parse(manifest)?.dependencies?.[PORTAL_YEOMAN_GENERATOR_PACKAGE_NAME];
+        } catch {
+            // A partial manifest from an interrupted install needs to be rebuilt.
             return undefined;
         }
+    }
+
+    private async install(version: string, previous: string | undefined, progress: vscode.Progress<{ message: string }>): Promise<void> {
+        await fs.writeJson(this._installedPackageJson, {
+            name: 'PowerPages VSCODE',
+            version: '1.0.0',
+            dependencies: {
+                yo: '4.3.1',
+                [PORTAL_YEOMAN_GENERATOR_PACKAGE_NAME]: version
+            }
+        });
+        try {
+            await this.runNpmInstall();
+            progress.report({ message: vscode.l10n.t("Verifying the Power Pages generator installation...") });
+            if (!await fs.pathExists(this._yoCommandPath)) {
+                throw new GeneratorInstallError('MissingYo', vscode.l10n.t("npm finished, but the Yeoman executable is missing."));
+            }
+        } catch (error) {
+            // An old yo shim can survive a failed upgrade. Don't let the new manifest
+            // turn that failure into a cache hit the next time VS Code starts.
+            const restore = previous === undefined
+                ? fs.unlink(this._installedPackageJson)
+                : fs.writeFile(this._installedPackageJson, previous, 'utf8');
+            await restore.catch((restoreError: NodeJS.ErrnoException) => {
+                const reason = restoreError.code ?? 'RestoreFailed';
+                oneDSLoggerWrapper.getLogger().traceError('PowerPagesGeneratorManifestRestoreFailed', reason, new Error(reason));
+            });
+            throw error;
+        }
+    }
+
+    private runNpmInstall(): Promise<void> {
+        return new Promise((resolve, reject) => {
+            // Windows .cmd shims need a shell. Only pass a fixed command to cmd.exe.
+            // https://nodejs.org/api/child_process.html#spawning-bat-and-cmd-files-on-windows
+            const windows = process.platform === 'win32';
+            const child = spawn(windows ? 'npm.cmd install' : 'npm', windows ? [] : ['install'], {
+                cwd: this._ppagesGlobalPath,
+                shell: windows,
+                windowsHide: true,
+                stdio: ['ignore', 'ignore', 'pipe'],
+            });
+            let stderr = '';
+            child.stderr.setEncoding('utf8');
+            child.stderr.on('data', (chunk: string) => {
+                stderr = (stderr + chunk).slice(-MAX_STDERR_CHARS);
+            });
+            child.once('error', reject);
+            child.once('close', (code, signal) => {
+                if (code === 0) {
+                    resolve();
+                    return;
+                }
+                const reason = signal
+                    ? vscode.l10n.t("npm install stopped with signal {0}.", signal)
+                    : vscode.l10n.t("npm install failed with exit code {0}.", String(code));
+                reject(new GeneratorInstallError(signal ?? `NpmExitCode${code}`, `${reason} ${stderr.trim()}`.trim()));
+            });
+        });
     }
 }

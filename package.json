@@ -355,26 +355,31 @@
       },
       {
         "command": "microsoft-powerapps-portals.webpage",
+        "enablement": "powerpages.generatorReady",
         "category": "Powerpages",
         "title": "New Webpage"
       },
       {
         "command": "microsoft-powerapps-portals.webfile",
+        "enablement": "powerpages.generatorReady",
         "category": "Powerpages",
         "title": "New Assets (Web files)"
       },
       {
         "command": "microsoft-powerapps-portals.webtemplate",
+        "enablement": "powerpages.generatorReady",
         "category": "Powerpages",
         "title": "New Web Template"
       },
       {
         "command": "microsoft-powerapps-portals.contentsnippet",
+        "enablement": "powerpages.generatorReady",
         "category": "Powerpages",
         "title": "New Content Snippet"
       },
       {
         "command": "microsoft-powerapps-portals.pagetemplate",
+        "enablement": "powerpages.generatorReady",
         "category": "Powerpages",
         "title": "New Page Template"
       },

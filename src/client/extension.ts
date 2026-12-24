@@ -351,14 +351,17 @@ export async function activate(
         if (initialWorkspaceFolderChangeVersion === workspaceFolderChangeVersion) {
             vscode.commands.executeCommand('setContext', 'powerpages.websiteYmlExists', true);
         }
+        // Only the Create commands depend on npm. Let activation finish while it runs.
+        const startGeneratorInitialization = (): void => {
+            void initializeGenerator(_context, cliContext).catch((error: unknown) => {
+                const err = error instanceof Error ? error : new Error(String(error));
+                oneDSLoggerWrapper.getLogger().traceError('PowerPagesGeneratorInitializationFailed', err.message, err);
+            });
+        };
         if (vscode.workspace.isTrusted) {
-            initializeGenerator(_context, cliContext); // Showing the create command only if website.yml exists and workspace is trusted
+            startGeneratorInitialization();
         } else {
-            _context.subscriptions.push(
-                vscode.workspace.onDidGrantWorkspaceTrust(() => {
-                    initializeGenerator(_context, cliContext);
-                })
-            );
+            _context.subscriptions.push(vscode.workspace.onDidGrantWorkspaceTrust(startGeneratorInitialization));
         }
     }
     else if (initialWorkspaceFolderChangeVersion === workspaceFolderChangeVersion) {
