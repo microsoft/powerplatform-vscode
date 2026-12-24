@@ -30,11 +30,13 @@ describe("Power Pages generator installation", () => {
 
     beforeEach(async () => {
         root = await fs.mkdtemp(path.join(os.tmpdir(), "pp-generator-"));
-        storage = path.join(root, "powerpages");
+        // VS Code normalizes Windows drive letters in fsPath, unlike mkdtemp.
+        const globalStorageUri = vscode.Uri.file(root);
+        storage = path.join(globalStorageUri.fsPath, "powerpages");
         yo = path.join(storage, "node_modules", ".bin", process.platform === "win32" ? "yo.cmd" : "yo");
         context = {
             subscriptions: [] as vscode.Disposable[],
-            globalStorageUri: vscode.Uri.file(root),
+            globalStorageUri,
             extensionPath: root,
         } as vscode.ExtensionContext;
         cli = new CliAcquisitionContext(context);
