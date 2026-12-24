@@ -1051,14 +1051,14 @@ Typ: {3}</target>
         <source xml:lang="en">Installed</source>
         <target state="translated">Installiert</target>
       </trans-unit>
-      <trans-unit id="++CODE++25109e9c19daeeed3977b84ace83722ac8a4daafcfe4e3709082fcc5b228e7a8">
-        <source xml:lang="en">Installing Power Pages generator(v{0})...</source>
-        <note>{0} represents the version number</note>
-        <target state="translated">Power Pages Generator(v{0}) wird installiert ...</target>
-      </trans-unit>
       <trans-unit id="++CODE++5caff26b08726c8c726419c5f1ec44de8533973c9e3220d3af6b4a29b1c05957">
         <source xml:lang="en">Installing SARIF viewer extension...</source>
         <target state="translated">Die SARIF Viewererweiterung wird installiert...</target>
+      </trans-unit>
+      <trans-unit id="++CODE++44c32be7eaeff510789ac143ab01611a84ea214b176617e05b4b7223b5414802">
+        <source xml:lang="en">Installing the Power Pages generator ({0})...</source>
+        <note>{0} is the generator version or local package path.</note>
+        <target state="new">Installing the Power Pages generator ({0})...</target>
       </trans-unit>
       <trans-unit id="++CODE++f351355077e2d6b421620f76832f108d9b4d84f31c14857d802cd8db01e4d330">
         <source xml:lang="en">Instance url: {0}</source>
@@ -1827,9 +1827,9 @@ Organisations-ID: {3}</target>
         <source xml:lang="en">The CodeQL extension is required to run this command. Do you want to install it now?</source>
         <target state="translated">Die CodeQL-Erweiterung ist erforderlich, um diesen Befehl auszuführen. Möchten Sie sie jetzt installieren?</target>
       </trans-unit>
-      <trans-unit id="++CODE++618f7afd7be2f12bf2ebbaba5bc7e951d2ebfb11d4480647f991fbb664caa26e">
-        <source xml:lang="en">The Power Pages generator is ready for use in your VS Code extension!</source>
-        <target state="translated">Der Power Pages-Generator ist in Ihrer VS Code-Erweiterung zur Verwendung bereit!</target>
+      <trans-unit id="++CODE++bcad13840d72eb46d31f476deed5640b353763d1d3935ad2c987f1b5eaee3c2c">
+        <source xml:lang="en">The Power Pages generator is ready.</source>
+        <target state="new">The Power Pages generator is ready.</target>
       </trans-unit>
       <trans-unit id="++CODE++3ed1f203bd6f7102d8c5dcf88fe4fb5327b54a1e88962adcddbf9a023bcf8875">
         <source xml:lang="en">The SARIF Viewer extension is recommended for viewing CodeQL results. Would you like to install it now?</source>
@@ -2172,6 +2172,10 @@ Organisations-ID: {3}</target>
         <source xml:lang="en">Verify that {0} is available</source>
         <target state="translated">Bestätigen Sie, dass {0} verfügbar ist</target>
       </trans-unit>
+      <trans-unit id="++CODE++22932443ac4dda89e62923f41057524f30b3b5a32cf7087da0c6be7e108cadb2">
+        <source xml:lang="en">Verifying the Power Pages generator installation...</source>
+        <target state="new">Verifying the Power Pages generator installation...</target>
+      </trans-unit>
       <trans-unit id="++CODE++27ce43e2a226ec490d516062d0d927ef2c965197813f8d9ce06f2aeba4617057">
         <source xml:lang="en">View installation guide</source>
         <target state="translated">Installationsanleitung anzeigen</target>
@@ -2278,6 +2282,18 @@ Organisations-ID: {3}</target>
       <trans-unit id="++CODE++5ea44c3961f16643e614435496b16115aa6d75458b5cc3fd5398aae291f3126b">
         <source xml:lang="en">lines</source>
         <target state="translated">Zeilen</target>
+      </trans-unit>
+      <trans-unit id="++CODE++2e7af081db60d43eef140a147209d9b00e59f4a66fe8ec5d25e9657df2e6e6ed">
+        <source xml:lang="en">npm finished, but the Yeoman executable is missing.</source>
+        <target state="new">npm finished, but the Yeoman executable is missing.</target>
+      </trans-unit>
+      <trans-unit id="++CODE++cae721d8e315d677a128795b678cda4176efb5dd9f2ccb26ff09348e2dab285a">
+        <source xml:lang="en">npm install failed with exit code {0}.</source>
+        <target state="new">npm install failed with exit code {0}.</target>
+      </trans-unit>
+      <trans-unit id="++CODE++5d0d47c176ebb090fbb29cf4ef2972d71b13ce14dd601c1a3855afcd8d4628d5">
+        <source xml:lang="en">npm install stopped with signal {0}.</source>
+        <target state="new">npm install stopped with signal {0}.</target>
       </trans-unit>
       <trans-unit id="++CODE++21c9bbf3ca8756722337933b27566345c8aa2794231295a3ede6204329456931">
         <source xml:lang="en">pac pcf init</source>
