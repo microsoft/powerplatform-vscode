@@ -34,7 +34,7 @@ import { desktopTelemetryEventNames } from "../common/OneDSLoggerTelemetry/clien
 import { ArtemisService } from "../common/services/ArtemisService";
 import { workspaceContainsPortalConfigFolder } from "../common/utilities/PathFinderUtil";
 import { getPortalsOrgURLs } from "../common/utilities/WorkspaceInfoFinderUtil";
-import { SUCCESS } from "../common/constants";
+import { SUCCESS, WEBSITE_YML } from "../common/constants";
 import { PowerPagesAppName, PowerPagesClientName } from "../common/ecs-features/constants";
 import { ECSFeaturesClient } from "../common/ecs-features/ecsFeatureClient";
 import { getECSOrgLocationValue, getWorkspaceFolders } from "../common/utilities/Utils";
@@ -128,8 +128,12 @@ export async function activate(
     // activation or reload recovery while the user responds to the sign-in prompt.
     void authenticateUserInVSCode();
 
-    // portal web view panel
+    const websiteWatcher = vscode.workspace.createFileSystemWatcher(`**/${WEBSITE_YML}`, false, true, false);
     _context.subscriptions.push(
+        websiteWatcher,
+        websiteWatcher.onDidCreate(PortalWebView.updatePreviewContext),
+        websiteWatcher.onDidDelete(PortalWebView.updatePreviewContext),
+        vscode.window.onDidChangeVisibleTextEditors(PortalWebView.updatePreviewContext),
         vscode.commands.registerCommand(
             "microsoft-powerapps-portals.preview-show",
             () => {
@@ -140,6 +144,7 @@ export async function activate(
             }
         )
     );
+    void PortalWebView.updatePreviewContext();
 
     // registering bootstrapdiff command
     _context.subscriptions.push(
@@ -158,7 +163,7 @@ export async function activate(
                 return;
             } else if (
                 !isCurrentDocumentEdited() &&
-                PortalWebView.checkDocumentIsHTML()
+                PortalWebView.getHtmlDocument()
             ) {
                 if (PortalWebView?.currentPanel) {
                     oneDSLoggerWrapper.getLogger().traceInfo("PortalWebPagePreview", {

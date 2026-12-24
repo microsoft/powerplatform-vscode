@@ -944,7 +944,7 @@
       ],
       "editor/title": [
         {
-          "when": "resourceLangId == html && !virtualWorkspace",
+          "when": "resourceLangId == html && !virtualWorkspace && resource in powerpages.previewableFiles",
           "command": "microsoft-powerapps-portals.preview-show",
           "group": "navigation"
         },

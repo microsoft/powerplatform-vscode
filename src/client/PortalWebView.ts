@@ -7,13 +7,17 @@ import * as vscode from "vscode";
 import * as path from "path";
 import { findWebsiteYmlFolder } from "../common/utilities/WorkspaceInfoFinderUtil";
 
-/**
- * Displays Portal html webpage preview
- */
+function isHtmlFile(uri: vscode.Uri): boolean {
+    return uri.scheme === 'file' && /\.html?$/i.test(uri.path);
+}
+
+function getWebFilesFolder(uri: vscode.Uri): vscode.Uri | undefined {
+    const root = findWebsiteYmlFolder(path.dirname(uri.fsPath));
+    return root ? vscode.Uri.joinPath(vscode.Uri.file(root), 'web-files') : undefined;
+}
+
+/** Displays a local preview of a Power Pages HTML file. */
 export class PortalWebView {
-    /**
-     * Track the currently panel. Only allow a single panel to exist at a time.
-     */
     public static currentPanel: PortalWebView | undefined;
     public static currentDocument: string | undefined;
 
@@ -21,65 +25,62 @@ export class PortalWebView {
 
     private readonly _panel: vscode.WebviewPanel;
     private _disposables: vscode.Disposable[] = [];
-    private _textEditor: vscode.TextEditor;
 
-    public static checkDocumentIsHTML(): boolean {
-        const languageId = vscode.window.activeTextEditor?.document.languageId.toLowerCase();
-        const result = languageId === "html";
-        return result;
+    /**
+     * Each split editor has its own title action. Match its resource against the
+     * visible files and let VS Code track language mode changes via resourceLangId.
+     * https://code.visualstudio.com/api/references/when-clause-contexts#in-and-not-in-conditional-operators
+     */
+    public static updatePreviewContext(): Thenable<void> {
+        const files = vscode.window.visibleTextEditors
+            .map(editor => editor.document.uri)
+            .filter(uri => isHtmlFile(uri) && getWebFilesFolder(uri));
+        return vscode.commands.executeCommand<void>('setContext', 'powerpages.previewableFiles', files);
+    }
+
+    public static getHtmlDocument(): vscode.TextDocument | undefined {
+        const document = vscode.window.activeTextEditor?.document;
+        return document?.languageId === 'html' && isHtmlFile(document.uri) ? document : undefined;
     }
 
     public static createOrShow(): void {
-        const isHtml = this.checkDocumentIsHTML();
-        if (!isHtml) {
+        const document = PortalWebView.getHtmlDocument();
+        if (!document) {
             return;
         }
 
-        // If we already have a panel, show it.
-        if (PortalWebView.currentPanel) {
-            const column = vscode.window.activeTextEditor
-                ? vscode.window.activeTextEditor.viewColumn
-                : undefined;
-
-            PortalWebView.currentPanel._update();
-            PortalWebView.currentPanel._panel.reveal(column);
-            return;
-        }
-
-        if (!vscode.window.activeTextEditor) {
-            return;
-        }
-        const repoRoot = PortalWebView.getPortalRootFolder();
-
-        if (!repoRoot) {
+        const webFiles = getWebFilesFolder(document.uri);
+        if (!webFiles) {
             vscode.window.showErrorMessage(vscode.l10n.t("Unable to locate website root folder."));
             return;
         }
 
-        const localResourceRootFolder = vscode.Uri.joinPath(repoRoot, "web-files");
+        if (PortalWebView.currentPanel) {
+            PortalWebView.currentPanel.render(document, webFiles);
+            PortalWebView.currentPanel._panel.reveal(vscode.window.activeTextEditor?.viewColumn);
+            return;
+        }
 
         const panel = vscode.window.createWebviewPanel(
             PortalWebView.viewType,
             "Portal Preview",
             vscode.ViewColumn.Two,
             {
-                localResourceRoots: [localResourceRootFolder]
+                localResourceRoots: [webFiles]
             }
         );
 
         PortalWebView.currentPanel = new PortalWebView(panel);
+        PortalWebView.currentPanel.render(document, webFiles);
     }
 
     public static revive(panel: vscode.WebviewPanel): void {
         PortalWebView.currentPanel = new PortalWebView(panel);
+        PortalWebView.currentPanel._update();
     }
 
     private constructor(panel: vscode.WebviewPanel) {
         this._panel = panel;
-        this._textEditor = vscode.window.activeTextEditor as vscode.TextEditor;
-
-        // Set the webview's initial html content
-        this._update();
 
         // Listen for when the panel is disposed
         // This happens when the user closes the panel or when the panel is closed programmatically
@@ -112,87 +113,41 @@ export class PortalWebView {
     }
 
     public _update(): void {
-        this._textEditor = vscode.window.activeTextEditor as vscode.TextEditor;
+        // Focusing the webview can leave VS Code without an active text editor.
+        const document = PortalWebView.getHtmlDocument();
+        if (!document) {
+            return;
+        }
 
-        PortalWebView.currentDocument = this._textEditor.document.fileName;
+        const webFiles = getWebFilesFolder(document.uri);
+        if (webFiles) {
+            this.render(document, webFiles);
+        }
+    }
 
+    private render(document: vscode.TextDocument, webFiles: vscode.Uri): void {
+        PortalWebView.currentDocument = document.fileName;
+        this._panel.title = "(Preview) " + path.basename(document.fileName);
         const webview = this._panel.webview;
-        this._panel.title = this.getFileName();
-        this._panel.webview.html = this.generateHTML(webview);
+        const html = this.fixLinks(webview.asWebviewUri(webFiles), document.getText());
+        const bootstrap = webview.asWebviewUri(vscode.Uri.joinPath(webFiles, 'bootstrap.min.css'));
+        const theme = webview.asWebviewUri(vscode.Uri.joinPath(webFiles, 'theme.css'));
+        webview.html = `${html}<link href="${bootstrap}" rel="stylesheet" /><link href="${theme}" rel="stylesheet" />`;
     }
 
-    private getFileName(): string {
-        const filePath = this._textEditor.document.fileName;
-        const fileTitle = "(Preview) " + path.basename(filePath);
-        return fileTitle;
-    }
+    private fixLinks(baseUrl: vscode.Uri, html: string): string {
+        // A site-relative src="/Home hero.png" resolves to web-files/Home-hero.png.
+        const regex = /<img([^>]*)\ssrc=(['"])(\/[^'"<]*\.(png|jpg|jpeg|svg|gif|PNG|JPG|JPEG|SVG|GIF|bmp|BMP))/g;
+        const emptySpace = /[ ]/g;
 
-    private generateHTML(webview: vscode.Webview): string {
-        const plainText: string = this._textEditor.document.getText();
-        const html = this.fixLinks(webview, plainText);
-        const htmlWithStyle = this.addStyles(webview, html);
-        return htmlWithStyle;
-    }
-
-    // Add styles to the current HTML so that it is displayed correctly in VS Code
-    private addStyles(webview: vscode.Webview, html: string): string {
-        const uri = PortalWebView.getPortalRootFolder();
-        if (uri) {
-            // Add bootstrap.min.css
-            let url = webview.asWebviewUri(
-                vscode.Uri.joinPath(uri as vscode.Uri, "web-files", "bootstrap.min.css")
-            );
-            const bootstrap = `<link href="${url}" rel="stylesheet" />`;
-            html += bootstrap;
-            // Add theme.css
-            url = webview.asWebviewUri(
-                vscode.Uri.joinPath(uri as vscode.Uri, "web-files", "theme.css")
-            );
-            const theme = `<link href="${url}" rel="stylesheet" />`;
-            html += theme;
+        let match;
+        while ((match = regex.exec(html)) !== null) {
+            html = html.replace(match[3], baseUrl + match[3].replace(emptySpace, "-"));
         }
-        return html;
-    }
 
-    private fixLinks(webview: vscode.Webview, html: string): string {
-        const uri = PortalWebView.getPortalRootFolder();
-        if (uri) {
-            const BaseURL = webview.asWebviewUri(
-                vscode.Uri.joinPath(uri as vscode.Uri, "web-files")
-            );
-
-            // update img src value with base url of web-files folder
-            // html = html.replace(/<img([^>]*)\ssrc=(['"])(\/[^\2*([^\2\s<]+)\2/gi, "<img$1 src=$2" + BaseURL + "$3$2");
-            // const regex = /<img([^>]*)\ssrc=(['"])(\/[^\2*([^\2<]*(png|jpg|jpeg|svg|gif|PNG|JPG|JPEG|SVG|GIF|bmp|BMP))/g;
-            const regex = /<img([^>]*)\ssrc=(['"])(\/[^'"<]*\.(png|jpg|jpeg|svg|gif|PNG|JPG|JPEG|SVG|GIF|bmp|BMP))/g;
-            const emptySpace = /[ ]/g;
-
-            let match;
-            while ((match = regex.exec(html)) !== null) {
-                html = html.replace(match[3], BaseURL + match[3].replace(emptySpace, "-"));
-            }
-
-            // update image referred as url('/Homehero.png');
-            html = html.replace(
-                /url\('(?:[^'\]*)*([^']+)'/g,
-                "url('" + BaseURL + "/$1'"
-            );
-        }
-        return html;
-    }
-
-    private static getPortalRootFolder(): vscode.Uri | null {
-        const fileBeingEdited = vscode.window.activeTextEditor as vscode.TextEditor;
-        if (fileBeingEdited) {
-            const repoRoot = findWebsiteYmlFolder(fileBeingEdited.document.uri.fsPath);
-
-            if (!repoRoot) {
-                return null;
-            }
-
-            const rootFolder = vscode.Uri.file(repoRoot);
-            return rootFolder;
-        }
-        return null;
+        return html.replace(
+            /url\('(?:[^'\]*)*([^']+)'/g,
+            "url('" + baseUrl + "/$1'"
+        );
     }
 }
