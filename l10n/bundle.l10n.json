@@ -285,6 +285,13 @@
     ]
   },
   "Some references might be broken. Please check diagnostics for details.": "Some references might be broken. Please check diagnostics for details.",
+  "Global": "Global",
+  "Contact": "Contact",
+  "Account": "Account",
+  "Parent": "Parent",
+  "Self": "Self",
+  "Custom": "Custom",
+  "Open metadata definition": "Open metadata definition",
   "Login": "Login",
   "Install": "Install",
   "The extension 'Microsoft Edge Tools' is required to run this command. Do you want to install it now?/Do not translate 'Microsoft Edge Tools' ": {
