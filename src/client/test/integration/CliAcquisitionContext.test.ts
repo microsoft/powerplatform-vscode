@@ -104,7 +104,7 @@ describe('CliAcquisitionContext', () => {
 
         const showInformationMessageArgs = showInformationMessageSpy.getCalls()[0].args;
 
-        expect(showInformationMessageArgs[0]).eq("Installing Power Pages generator(vtestVersion)...");
+        expect(showInformationMessageArgs[0]).eq("Installing the Power Pages generator (testVersion)...");
     });
 
     it('should return loc dotnet not installed or insufficient', () => {

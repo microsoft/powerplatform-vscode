@@ -229,13 +229,14 @@ describe("Power Pages create commands security", () => {
         expect(execYoStub.called).to.be.false;
     });
 
-    it("does not initialize generator when workspace is untrusted", () => {
+    it("does not initialize generator when workspace is untrusted", async () => {
         const isTrustedStub = sandbox.stub(vscode.workspace, "isTrusted").value(false);
-        const ensureInstalledStub = sandbox.stub(GeneratorAcquisition.prototype, "ensureInstalled");
+        const ensureInstalledStub = sandbox.stub(GeneratorAcquisition.prototype, "ensureInstalled").resolves(null);
 
-        initializeGenerator(mockExtensionContext, {
+        await initializeGenerator(mockExtensionContext, {
             globalStorageLocalPath: os.tmpdir(),
             extensionPath: os.tmpdir(),
+            showGeneratorInstallingMessage: () => undefined,
             showInformationMessage: () => undefined,
             showErrorMessage: () => undefined,
         });

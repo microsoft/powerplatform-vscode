@@ -4,7 +4,7 @@
  */
 
 import * as vscode from "vscode";
-import { GeneratorAcquisition } from "../../lib/GeneratorAcquisition";
+import { GeneratorAcquisition, IGeneratorAcquisitionContext } from "../../lib/GeneratorAcquisition";
 import { sendTelemetryEvent, TriggerPoint, UserFileCreateEvent } from "../../../common/OneDSLoggerTelemetry/telemetry/telemetry";
 import { createContentSnippet } from "./Contentsnippet";
 import { CONTENT_SNIPPET, Tables, WEBFILE } from "./CreateOperationConstants";
@@ -14,32 +14,50 @@ import { createWebfile } from "./Webfile";
 import { createWebpage } from "./Webpage";
 import { createWebTemplate } from "./WebTemplate";
 const activeEditor = vscode.window.activeTextEditor;
-let createCommandsRegistered = false;
+let generatorInitialization: Promise<void> | undefined;
 
+/**
+ * Starts one installation per trusted extension host and registers Create commands on success.
+ * @param context Extension lifetime and command subscriptions.
+ * @param cliContext Generator storage and notifications.
+ * @returns The current initialization, or a completed promise for an untrusted workspace.
+ */
 export function initializeGenerator(
     context: vscode.ExtensionContext,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    cliContext: any
-): void {
-    if (!vscode.workspace.isTrusted || createCommandsRegistered) {
-        return;
+    cliContext: IGeneratorAcquisitionContext
+): Promise<void> {
+    if (!vscode.workspace.isTrusted) {
+        return Promise.resolve();
     }
+    if (generatorInitialization) {
+        return generatorInitialization;
+    }
+
     const generator = new GeneratorAcquisition(cliContext);
-    generator.ensureInstalled();
-    context.subscriptions.push(generator);
-    const yoCommandPath = generator.yoCommandPath;
-    if (yoCommandPath) {
+    const initialization = generator.ensureInstalled().then(async yoCommandPath => {
+        // A disposed activation must not register commands or reset a newer installation.
+        if (generatorInitialization !== initialization) {
+            return;
+        }
+        if (!yoCommandPath || !vscode.workspace.isTrusted) {
+            generatorInitialization = undefined;
+            return;
+        }
         registerCreateCommands(context, yoCommandPath);
-        createCommandsRegistered = true;
-        context.subscriptions.push({
-            dispose: () => {
-                createCommandsRegistered = false;
-            },
-        });
-        vscode.workspace
-            .getConfiguration("powerPlatform")
-            .update("generatorInstalled", true, true);
-    }
+        await Promise.all([
+            vscode.commands.executeCommand("setContext", "powerpages.generatorReady", true),
+            vscode.workspace.getConfiguration("powerPlatform").update("generatorInstalled", true, true),
+        ]);
+    });
+    generatorInitialization = initialization;
+    context.subscriptions.push(generator, {
+        dispose: () => {
+            if (generatorInitialization === initialization) {
+                generatorInitialization = undefined;
+            }
+        },
+    });
+    return initialization;
 }
 
 function registerCreateCommands(
