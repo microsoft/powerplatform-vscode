@@ -1643,6 +1643,9 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++8674b8ca0c7de1096fe2122aa71ffdf7f1b37dc500146542ab930f1ae7b75b8d">
       <source xml:lang="en">Verify that {0} is available</source>
     </trans-unit>
+    <trans-unit id="++CODE++22932443ac4dda89e62923f41057524f30b3b5a32cf7087da0c6be7e108cadb2">
+      <source xml:lang="en">Verifying the Power Pages generator installation...</source>
+    </trans-unit>
     <trans-unit id="++CODE++27ce43e2a226ec490d516062d0d927ef2c965197813f8d9ce06f2aeba4617057">
       <source xml:lang="en">View installation guide</source>
     </trans-unit>

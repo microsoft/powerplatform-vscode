@@ -62,13 +62,24 @@ export class CliAcquisitionContext implements ICliAcquisitionContext {
         );
     }
 
-    showGeneratorInstallingMessage(version: string): void {
-        this.showInformationMessage(
-            vscode.l10n.t({
-                message: "Installing the Power Pages generator ({0})...",
-                args: [version],
-                comment: ["{0} is the generator version or local package path."]
-            }));
+    /** Keeps a single notification open until the generator is verified or installation fails. */
+    withGeneratorInstallProgress(
+        version: string,
+        install: (progress: vscode.Progress<{ message: string }>) => Promise<void>
+    ): Thenable<void> {
+        return vscode.window.withProgress(
+            { location: vscode.ProgressLocation.Notification, cancellable: false },
+            progress => {
+                progress.report({
+                    message: vscode.l10n.t({
+                        message: "Installing the Power Pages generator ({0})...",
+                        args: [version],
+                        comment: ["{0} is the generator version or local package path."]
+                    })
+                });
+                return install(progress);
+            }
+        );
     }
 
     locDotnetNotInstalledOrInsufficient(): string {

@@ -891,6 +891,7 @@
       "{0} represents the error message returned from the exception"
     ]
   },
+  "Verifying the Power Pages generator installation...": "Verifying the Power Pages generator installation...",
   "npm finished, but the Yeoman executable is missing.": "npm finished, but the Yeoman executable is missing.",
   "npm install stopped with signal {0}.": "npm install stopped with signal {0}.",
   "npm install failed with exit code {0}.": "npm install failed with exit code {0}.",

@@ -19,7 +19,7 @@ const INSTALL_EVENT = 'PowerPagesGeneratorInstallComplete';
 const MAX_STDERR_CHARS = 2048;
 
 export type IGeneratorAcquisitionContext = Pick<CliAcquisitionContext,
-    'extensionPath' | 'globalStorageLocalPath' | 'showGeneratorInstallingMessage' | 'showInformationMessage' | 'showErrorMessage'>;
+    'extensionPath' | 'globalStorageLocalPath' | 'withGeneratorInstallProgress' | 'showInformationMessage' | 'showErrorMessage'>;
 
 /** Keep the diagnostic code separate from npm output, which can contain local paths and registry details. */
 class GeneratorInstallError extends Error {
@@ -75,8 +75,7 @@ export class GeneratorAcquisition implements vscode.Disposable {
                 }));
                 return null;
             }
-            this._context.showGeneratorInstallingMessage(version);
-            await this.install(version, previous);
+            await this._context.withGeneratorInstallProgress(version, progress => this.install(version, previous, progress));
             if (this._disposed) {
                 return null;
             }
@@ -106,7 +105,7 @@ export class GeneratorAcquisition implements vscode.Disposable {
         }
     }
 
-    private async install(version: string, previous: string | undefined): Promise<void> {
+    private async install(version: string, previous: string | undefined, progress: vscode.Progress<{ message: string }>): Promise<void> {
         await fs.writeJson(this._installedPackageJson, {
             name: 'PowerPages VSCODE',
             version: '1.0.0',
@@ -117,6 +116,7 @@ export class GeneratorAcquisition implements vscode.Disposable {
         });
         try {
             await this.runNpmInstall();
+            progress.report({ message: vscode.l10n.t("Verifying the Power Pages generator installation...") });
             if (!await fs.pathExists(this._yoCommandPath)) {
                 throw new GeneratorInstallError('MissingYo', vscode.l10n.t("npm finished, but the Yeoman executable is missing."));
             }

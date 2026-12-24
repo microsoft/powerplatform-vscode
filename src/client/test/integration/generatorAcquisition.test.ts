@@ -24,6 +24,8 @@ describe("Power Pages generator installation", () => {
     let cli: CliAcquisitionContext;
     let showInfo: sinon.SinonStub;
     let showError: sinon.SinonStub;
+    let withProgress: sinon.SinonStub;
+    let report: sinon.SinonSpy;
     let traceInfo: sinon.SinonStub;
     let traceError: sinon.SinonStub;
     let context: vscode.ExtensionContext;
@@ -42,6 +44,12 @@ describe("Power Pages generator installation", () => {
         cli = new CliAcquisitionContext(context);
         showInfo = sandbox.stub(cli, "showInformationMessage");
         showError = sandbox.stub(cli, "showErrorMessage");
+        const cancellation = new vscode.CancellationTokenSource();
+        context.subscriptions.push(cancellation);
+        report = sandbox.spy();
+        withProgress = sandbox.stub(vscode.window, "withProgress").callsFake(
+            async (_, task) => task({ report }, cancellation.token)
+        );
         traceInfo = sandbox.stub();
         traceError = sandbox.stub();
         sandbox.stub(oneDSLoggerWrapper, "getLogger").returns({
@@ -91,6 +99,10 @@ describe("Power Pages generator installation", () => {
         try {
             expect(await generator.ensureInstalled()).to.equal(yo);
             expect(await generator.ensureInstalled()).to.equal(yo);
+            expect(withProgress.calledOnce).to.be.true;
+            expect(report.secondCall.args[0]).to.deep.equal({ message: "Verifying the Power Pages generator installation..." });
+            expect(showInfo.calledOnce).to.be.true;
+            sinon.assert.callOrder(report, showInfo);
             expect(traceInfo.calledOnceWith("PowerPagesGeneratorInstallComplete")).to.be.true;
             expect(showError.called).to.be.false;
         } finally {
@@ -108,7 +120,8 @@ describe("Power Pages generator installation", () => {
         expect(await new GeneratorAcquisition(cli).ensureInstalled()).to.be.null;
         expect(showError.calledOnce).to.be.true;
         expect(showError.firstCall.args[0]).to.include("9").and.include("npm ERR! unavailable");
-        expect(showInfo.calledOnce).to.be.true;
+        expect(report.calledOnce).to.be.true;
+        expect(showInfo.called).to.be.false;
         expect(traceInfo.called).to.be.false;
         expect(traceError.calledOnceWith("PowerPagesGeneratorInstallComplete", "NpmExitCode9")).to.be.true;
         expect(JSON.stringify(traceError.firstCall.args)).not.to.include("npm ERR! unavailable");
@@ -127,6 +140,7 @@ describe("Power Pages generator installation", () => {
         process.env.PATH = root;
         expect(await new GeneratorAcquisition(cli).ensureInstalled()).to.be.null;
         expect(showError.firstCall.args[0]).to.include("install npm");
+        expect(withProgress.called).to.be.false;
         expect(showInfo.called).to.be.false;
         expect(await fs.pathExists(path.join(storage, "package.json"))).to.be.false;
     });

@@ -96,15 +96,23 @@ describe('CliAcquisitionContext', () => {
         expect(showErrorMessageArgs[0]).eq("Cannot install pac CLI: testError");
     });
 
-    it('should show generator installing message', () => {
-        const version = 'testVersion';
+    it('shows the generator version in an indeterminate notification instead of an information message', async () => {
         const cliAcquisitionContext = new CliAcquisitionContext(context);
-
-        cliAcquisitionContext.showGeneratorInstallingMessage(version);
-
-        const showInformationMessageArgs = showInformationMessageSpy.getCalls()[0].args;
-
-        expect(showInformationMessageArgs[0]).eq("Installing the Power Pages generator (testVersion)...");
+        const report = sinon.spy();
+        const cancellation = new vscode.CancellationTokenSource();
+        const withProgress = sinon.stub(vscode.window, 'withProgress').callsFake(
+            async (_, task) => task({ report }, cancellation.token)
+        );
+        try {
+            await cliAcquisitionContext.withGeneratorInstallProgress('testVersion', async () => {
+                expect(report.calledOnceWithExactly({ message: "Installing the Power Pages generator (testVersion)..." })).to.be.true;
+            });
+            expect(withProgress.firstCall.args[0].location).to.equal(vscode.ProgressLocation.Notification);
+            expect(showInformationMessageSpy.called).to.be.false;
+        } finally {
+            withProgress.restore();
+            cancellation.dispose();
+        }
     });
 
     it('should return loc dotnet not installed or insufficient', () => {

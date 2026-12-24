@@ -236,7 +236,7 @@ describe("Power Pages create commands security", () => {
         await initializeGenerator(mockExtensionContext, {
             globalStorageLocalPath: os.tmpdir(),
             extensionPath: os.tmpdir(),
-            showGeneratorInstallingMessage: () => undefined,
+            withGeneratorInstallProgress: async () => undefined,
             showInformationMessage: () => undefined,
             showErrorMessage: () => undefined,
         });
