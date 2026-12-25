@@ -8,6 +8,63 @@ import { oneDSLoggerWrapper } from '../../common/OneDSLoggerTelemetry/oneDSLogge
 import { ActiveOrgOutput, OrgListOutput, PacOrgListOutput, PacOrgWhoOutput, PacSolutionListOutput, SolutionListing } from '../pac/PacTypes';
 import { PacWrapper } from '../pac/PacWrapper';
 import { getActiveOrgFromOutput, isActiveEnvironment } from './EnvironmentSelection';
+import { isNonEmptyString, isSafeHttpsUrl } from './PanelValidation';
+
+// Tracks genuine EnvOrSolutionTreeItem instances created by EnvAndSolutionTreeView.
+// WeakSet.has() checks object identity without triggering property getters or Proxy traps.
+const validEnvOrSolutionTreeItems = new WeakSet<EnvOrSolutionTreeItem>();
+
+/**
+ * Checks whether an untrusted command argument is a genuine EnvOrSolutionTreeItem created by this view.
+ * @param item Candidate argument received by a command handler.
+ * @returns True if item is a valid EnvOrSolutionTreeItem instance.
+ */
+function isValidEnvOrSolutionTreeItem(item: unknown): item is EnvOrSolutionTreeItem {
+    return typeof item === 'object' && item !== null && validEnvOrSolutionTreeItems.has(item as EnvOrSolutionTreeItem);
+}
+
+/**
+ * Type guard distinguishing SolutionListing models from OrgListOutput models.
+ * @param model Tree item model.
+ * @returns True if model is a SolutionListing.
+ */
+function isSolutionListing(model: OrgListOutput | SolutionListing): model is SolutionListing {
+    return 'SolutionUniqueName' in model;
+}
+
+/**
+ * Extracts a validated OrgListOutput model from an untrusted command argument.
+ * @param item Candidate argument received by an environment command handler.
+ * @returns The environment model if valid, otherwise undefined.
+ */
+function getEnvironmentModel(item: unknown): OrgListOutput | undefined {
+    if (!isValidEnvOrSolutionTreeItem(item) || isSolutionListing(item.model)) {
+        return undefined;
+    }
+    return item.model;
+}
+
+/**
+ * Extracts a validated SolutionListing model from an untrusted command argument.
+ * @param item Candidate argument received by a solution command handler.
+ * @returns The solution model if valid, otherwise undefined.
+ */
+function getSolutionModel(item: unknown): SolutionListing | undefined {
+    if (!isValidEnvOrSolutionTreeItem(item) || !isSolutionListing(item.model)) {
+        return undefined;
+    }
+    return item.model;
+}
+
+/**
+ * Writes text to the VS Code clipboard only if the value is a non-empty string.
+ * @param value Candidate text to copy.
+ */
+function copyNonEmptyText(value: unknown): void {
+    if (isNonEmptyString(value)) {
+        vscode.env.clipboard.writeText(value);
+    }
+}
 
 export class EnvAndSolutionTreeView implements vscode.TreeDataProvider<EnvOrSolutionTreeItem>, vscode.Disposable {
     private readonly _disposables: vscode.Disposable[] = [];
@@ -66,11 +123,14 @@ export class EnvAndSolutionTreeView implements vscode.TreeDataProvider<EnvOrSolu
             } else {
                 return [];
             }
-        } else if ("SolutionUniqueName" in element.model) {
-            // element is solution
+        } else if (!isValidEnvOrSolutionTreeItem(element) || isSolutionListing(element.model)) {
+            // element is invalid or is a solution
             return [];
         } else {
             // element is environment
+            if (!isSafeHttpsUrl(element.model.EnvironmentUrl)) {
+                return [];
+            }
             const solutionOutput = await this.solutionDataSource(element.model.EnvironmentUrl);
             if (solutionOutput && solutionOutput.Status === "Success" && solutionOutput.Results) {
                 return solutionOutput.Results.map(item => new EnvOrSolutionTreeItem(item))
@@ -84,30 +144,62 @@ export class EnvAndSolutionTreeView implements vscode.TreeDataProvider<EnvOrSolu
         return [
             vscode.window.registerTreeDataProvider("pacCLI.envAndSolutionsPanel", this),
             vscode.commands.registerCommand("pacCLI.envAndSolutionsPanel.refresh", () => this.refresh()),
-            vscode.commands.registerCommand("pacCLI.envAndSolutionsPanel.copyDisplayName", (item: EnvOrSolutionTreeItem) => {
-                vscode.env.clipboard.writeText((item.model as OrgListOutput).FriendlyName);
+            vscode.commands.registerCommand("pacCLI.envAndSolutionsPanel.copyDisplayName", (item?: unknown) => {
+                const model = getEnvironmentModel(item);
+                if (!model) {
+                    return;
+                }
+                copyNonEmptyText(model.FriendlyName);
             }),
-            vscode.commands.registerCommand("pacCLI.envAndSolutionsPanel.copyEnvironmentId", (item: EnvOrSolutionTreeItem) => {
-                vscode.env.clipboard.writeText((item.model as OrgListOutput).EnvironmentIdentifier.Id);
+            vscode.commands.registerCommand("pacCLI.envAndSolutionsPanel.copyEnvironmentId", (item?: unknown) => {
+                const model = getEnvironmentModel(item);
+                if (!model) {
+                    return;
+                }
+                copyNonEmptyText(model.EnvironmentIdentifier?.Id);
             }),
-            vscode.commands.registerCommand("pacCLI.envAndSolutionsPanel.copyEnvironmentUrl", (item: EnvOrSolutionTreeItem) => {
-                vscode.env.clipboard.writeText((item.model as OrgListOutput).EnvironmentUrl);
+            vscode.commands.registerCommand("pacCLI.envAndSolutionsPanel.copyEnvironmentUrl", (item?: unknown) => {
+                const model = getEnvironmentModel(item);
+                if (!model) {
+                    return;
+                }
+                copyNonEmptyText(model.EnvironmentUrl);
             }),
-            vscode.commands.registerCommand("pacCLI.envAndSolutionsPanel.selectEnvironment", async (item: EnvOrSolutionTreeItem) => {
-                await pacWrapper.orgSelect((item.model as OrgListOutput).EnvironmentUrl);
+            vscode.commands.registerCommand("pacCLI.envAndSolutionsPanel.selectEnvironment", async (item?: unknown) => {
+                const model = getEnvironmentModel(item);
+                if (!model || !isSafeHttpsUrl(model.EnvironmentUrl)) {
+                    return;
+                }
+                await pacWrapper.orgSelect(model.EnvironmentUrl);
                 this.delayRefresh();
             }),
-            vscode.commands.registerCommand("pacCLI.envAndSolutionsPanel.copyOrganizationId", (item: EnvOrSolutionTreeItem) => {
-                vscode.env.clipboard.writeText((item.model as OrgListOutput).OrganizationId);
+            vscode.commands.registerCommand("pacCLI.envAndSolutionsPanel.copyOrganizationId", (item?: unknown) => {
+                const model = getEnvironmentModel(item);
+                if (!model) {
+                    return;
+                }
+                copyNonEmptyText(model.OrganizationId);
             }),
-            vscode.commands.registerCommand("pacCLI.envAndSolutionsPanel.copyFriendlyName", (item: EnvOrSolutionTreeItem) => {
-                vscode.env.clipboard.writeText((item.model as SolutionListing).FriendlyName);
+            vscode.commands.registerCommand("pacCLI.envAndSolutionsPanel.copyFriendlyName", (item?: unknown) => {
+                const model = getSolutionModel(item);
+                if (!model) {
+                    return;
+                }
+                copyNonEmptyText(model.FriendlyName);
             }),
-            vscode.commands.registerCommand("pacCLI.envAndSolutionsPanel.copyUniqueName", (item: EnvOrSolutionTreeItem) => {
-                vscode.env.clipboard.writeText((item.model as SolutionListing).SolutionUniqueName);
+            vscode.commands.registerCommand("pacCLI.envAndSolutionsPanel.copyUniqueName", (item?: unknown) => {
+                const model = getSolutionModel(item);
+                if (!model) {
+                    return;
+                }
+                copyNonEmptyText(model.SolutionUniqueName);
             }),
-            vscode.commands.registerCommand("pacCLI.envAndSolutionsPanel.copyVersionNumber", (item: EnvOrSolutionTreeItem) => {
-                vscode.env.clipboard.writeText((item.model as SolutionListing).VersionNumber);
+            vscode.commands.registerCommand("pacCLI.envAndSolutionsPanel.copyVersionNumber", (item?: unknown) => {
+                const model = getSolutionModel(item);
+                if (!model) {
+                    return;
+                }
+                copyNonEmptyText(model.VersionNumber);
             })
         ];
     }
@@ -156,7 +248,7 @@ class EnvOrSolutionTreeItem extends vscode.TreeItem {
             this.tooltip = vscode.l10n.t(
                 {
                     message: "Name: {0}\nURL: {1}\nEnvironment ID: {2}\nOrganization ID: {3}",
-                    args: [model.FriendlyName, model.EnvironmentUrl, model.EnvironmentIdentifier.Id, model.OrganizationId],
+                    args: [model.FriendlyName, model.EnvironmentUrl, model.EnvironmentIdentifier?.Id ?? "", model.OrganizationId],
                     comment: [
                         "This is a multi-line tooltip",
                         "The {0} represents Dataverse Environment's Friendly / Display name",
@@ -170,6 +262,7 @@ class EnvOrSolutionTreeItem extends vscode.TreeItem {
                 this.iconPath = new vscode.ThemeIcon("star-full");
             }
         }
+        validEnvOrSolutionTreeItems.add(this);
     }
 
     private static createLabel(model: OrgListOutput | SolutionListing): string {

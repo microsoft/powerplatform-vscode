@@ -8,6 +8,20 @@ import path from 'path';
 import * as vscode from 'vscode';
 import { AuthProfileListing, PacAuthListOutput, } from '../pac/PacTypes';
 import { PacWrapper } from '../pac/PacWrapper';
+import { isNonEmptyString, isNonNegativeInteger, isSafeHttpsUrl } from './PanelValidation';
+
+// Tracks genuine AuthProfileTreeItem instances created by AuthTreeView.
+// WeakSet.has() checks object identity without triggering property getters or Proxy traps.
+const validAuthProfileTreeItems = new WeakSet<AuthProfileTreeItem>();
+
+/**
+ * Checks whether an untrusted command argument is a genuine AuthProfileTreeItem created by this view.
+ * @param item Candidate argument received by a command handler.
+ * @returns True if item is a valid AuthProfileTreeItem instance.
+ */
+function isValidAuthProfileTreeItem(item: unknown): item is AuthProfileTreeItem {
+    return typeof item === 'object' && item !== null && validAuthProfileTreeItems.has(item as AuthProfileTreeItem);
+}
 
 export class AuthTreeView implements vscode.TreeDataProvider<AuthProfileTreeItem>, vscode.Disposable {
     private readonly _disposables: vscode.Disposable[] = [];
@@ -106,15 +120,23 @@ export class AuthTreeView implements vscode.TreeDataProvider<AuthProfileTreeItem
                 await pacWrapper.authCreateNewAuthProfile();
                 this.delayRefresh();
             }),
-            vscode.commands.registerCommand("pacCLI.authPanel.selectAuthProfile", async (item: AuthProfileTreeItem) => {
+            vscode.commands.registerCommand("pacCLI.authPanel.selectAuthProfile", async (item?: unknown) => {
+                if (!isValidAuthProfileTreeItem(item) || !isNonNegativeInteger(item.model.Index)) {
+                    return;
+                }
                 await pacWrapper.authSelectByIndex(item.model.Index);
                 this.delayRefresh();
             }),
-            vscode.commands.registerCommand("pacCLI.authPanel.deleteAuthProfile", async (item: AuthProfileTreeItem) => {
+            vscode.commands.registerCommand("pacCLI.authPanel.deleteAuthProfile", async (item?: unknown) => {
+                if (!isValidAuthProfileTreeItem(item) || !isNonNegativeInteger(item.model.Index)) {
+                    return;
+                }
+                const userDisplayName = isNonEmptyString(item.model.UserDisplayName) ? item.model.UserDisplayName : "";
+                const activeOrgUrl = isNonEmptyString(item.model.ActiveOrganization?.Item2) ? item.model.ActiveOrganization.Item2 : "";
                 const confirm = vscode.l10n.t("Confirm");
                 const confirmResult = await vscode.window.showWarningMessage(
                     vscode.l10n.t({ message: "Are you sure you want to delete the Auth Profile {0}-{1}?",
-                        args: [item.model.UserDisplayName, item.model.ActiveOrganization?.Item2 ?? ""],
+                        args: [userDisplayName, activeOrgUrl],
                         comment: ["{0} is the user name, {1} is the URL of environment of the auth profile"] }),
                     confirm,
                     vscode.l10n.t("Cancel"));
@@ -123,7 +145,10 @@ export class AuthTreeView implements vscode.TreeDataProvider<AuthProfileTreeItem
                     this.delayRefresh();
                 }
             }),
-            vscode.commands.registerCommand('pacCLI.authPanel.nameAuthProfile', async (item: AuthProfileTreeItem) => {
+            vscode.commands.registerCommand('pacCLI.authPanel.nameAuthProfile', async (item?: unknown) => {
+                if (!isValidAuthProfileTreeItem(item) || !isNonNegativeInteger(item.model.Index)) {
+                    return;
+                }
                 const authProfileName = await vscode.window.showInputBox({
                     title: vscode.l10n.t("Name/Rename Auth Profile"),
                     prompt: vscode.l10n.t("The name you want to give to this authentication profile"),
@@ -134,13 +159,22 @@ export class AuthTreeView implements vscode.TreeDataProvider<AuthProfileTreeItem
                     this.delayRefresh();
                 }
             }),
-            vscode.commands.registerCommand('pacCLI.authPanel.navigateToResource', (item: AuthProfileTreeItem) => {
-                if (item.model.ActiveOrganization) {
-                    vscode.env.openExternal(vscode.Uri.parse(item.model.ActiveOrganization.Item2));
+            vscode.commands.registerCommand('pacCLI.authPanel.navigateToResource', (item?: unknown) => {
+                if (!isValidAuthProfileTreeItem(item)) {
+                    return;
+                }
+                const resourceUrl = item.model.ActiveOrganization?.Item2;
+                if (isSafeHttpsUrl(resourceUrl)) {
+                    vscode.env.openExternal(vscode.Uri.parse(resourceUrl));
                 }
             }),
-            vscode.commands.registerCommand('pacCLI.authPanel.copyUser', (item: AuthProfileTreeItem) => {
-                vscode.env.clipboard.writeText(item.model.UserDisplayName);
+            vscode.commands.registerCommand('pacCLI.authPanel.copyUser', (item?: unknown) => {
+                if (!isValidAuthProfileTreeItem(item)) {
+                    return;
+                }
+                if (isNonEmptyString(item.model.UserDisplayName)) {
+                    vscode.env.clipboard.writeText(item.model.UserDisplayName);
+                }
             })
         ];
     }
@@ -154,6 +188,7 @@ class AuthProfileTreeItem extends vscode.TreeItem {
         if (model.IsActive){
             this.iconPath = new vscode.ThemeIcon("star-full")
         }
+        validAuthProfileTreeItems.add(this);
     }
     private static createLabel(profile: AuthProfileListing): string {
         if (profile.Name) {

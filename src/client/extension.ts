@@ -202,10 +202,10 @@ export async function activate(
     await handleFileSystemCallbacks(_context);
 
     const cliContext = new CliAcquisitionContext(_context);
-    const cli = new CliAcquisition(cliContext);
-    _context.subscriptions.push(cli);
     let cliPath: string;
     try {
+        const cli = new CliAcquisition(cliContext);
+        _context.subscriptions.push(cli);
         cliPath = await cli.ensureInstalled();
     } catch (error) {
         oneDSLoggerWrapper.getLogger().traceError(
