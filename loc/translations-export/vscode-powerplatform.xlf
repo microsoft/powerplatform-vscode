@@ -22,6 +22,9 @@
     <trans-unit id="++CODE++ab6eb4ac63b58418bc7cdc4e78c3250a824ffc56d3ccad452a97bb95ebe4da16">
       <source xml:lang="en">AI assistant</source>
     </trans-unit>
+    <trans-unit id="++CODE++7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7">
+      <source xml:lang="en">Account</source>
+    </trans-unit>
     <trans-unit id="++CODE++20e183e54ca33b94a25f921f68c75c4ec47212f2d94ee04e6fe4b564b96d2826">
       <source xml:lang="en">Accounts don't match, data may not load.</source>
     </trans-unit>
@@ -356,6 +359,9 @@ Check the CodeQL extension panel for available queries.</source>
     <trans-unit id="++CODE++eebdd24a77d9ad32222660c07777163bf5f6732df2b172351f3f8d5783e4f529">
       <source xml:lang="en">Confirm</source>
     </trans-unit>
+    <trans-unit id="++CODE++2b5c3d26721ae9c350cf3009318b626f0fc8a90b4a2ac0ca8099c05aa849282e">
+      <source xml:lang="en">Contact</source>
+    </trans-unit>
     <trans-unit id="++CODE++31fbef162594de01bab0cd525c51f74de7bcb15063029fa1a54b2cf5944c80d8">
       <source xml:lang="en">Continue</source>
     </trans-unit>
@@ -427,6 +433,9 @@ Check the CodeQL extension panel for available queries.</source>
     </trans-unit>
     <trans-unit id="++CODE++52587c2a224d685113316dc5961aec7749a46dded161bfe07c40b715ca61db29">
       <source xml:lang="en">Current site path not found. Please ensure you have a site folder open.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++494ca78f7374e46fb2de9ad9f2dbd4aaae89b50b2ca044177a1566a59e06627e">
+      <source xml:lang="en">Custom</source>
     </trans-unit>
     <trans-unit id="++CODE++ec1f0e40eb1d8b21b1c3e73679727c461ad9922cea5648859e5446ded7f9c97f">
       <source xml:lang="en">Data Model:</source>
@@ -746,6 +755,9 @@ The {3} represents Solution's Type (Managed or Unmanaged), but that test is loca
     <trans-unit id="++CODE++0f77fb6416bc872ede59a1594352d2ec69abadcc1870800eb9c0191ebc5a335b">
       <source xml:lang="en">GitHub Copilot CLI</source>
     </trans-unit>
+    <trans-unit id="++CODE++a258b30f88c30650e73073d5bdde5cfcc6987100ae62d37789e5c46a0d85b7c6">
+      <source xml:lang="en">Global</source>
+    </trans-unit>
     <trans-unit id="++CODE++89897ae1567765f0180fbb840e4b280ba70c63f91e80834819dbdb1082e1abb4">
       <source xml:lang="en">Go to terminal</source>
     </trans-unit>
@@ -979,6 +991,9 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++6dc2f9495e93cbb3f6e1c43832f9465a45ac93bc56c801a3ed34b72a5b1e02cd">
       <source xml:lang="en">Open installation and reload options.</source>
     </trans-unit>
+    <trans-unit id="++CODE++afa4ffc493f5d679a0014ff389a563845aa6341a349d95d44284e26386dff958">
+      <source xml:lang="en">Open metadata definition</source>
+    </trans-unit>
     <trans-unit id="++CODE++87fe691d426d47ee588ac957e12a9936b94fe6d70fd9ef97c92f7af1671ed9a0">
       <source xml:lang="en">Opening in VS Code Desktop. If it doesn't open or shows an error, you may need to install VS Code or update the Power Platform extension.</source>
     </trans-unit>
@@ -1018,6 +1033,9 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     </trans-unit>
     <trans-unit id="++CODE++1514b12ec249ca33bc0568c872840126e82cc964aaa7f028393674c17d554444">
       <source xml:lang="en">Page Template name cannot be empty.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++5f7953f7c9b6ba16602898e540795140db39847cf03fd10d32ef636cded0360e">
+      <source xml:lang="en">Parent</source>
     </trans-unit>
     <trans-unit id="++CODE++116904ea5ee4dd82af7e3da21c5c14755024f98a1e619bdefc161e1d832dbdb2">
       <source xml:lang="en">Please enter a name for the content snippet.</source>
@@ -1235,6 +1253,9 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     </trans-unit>
     <trans-unit id="++CODE++0cf59bef45cfea95855e61502b14de9addb31e2544246e64bc5bf56e59151676">
       <source xml:lang="en">Selected folder</source>
+    </trans-unit>
+    <trans-unit id="++CODE++85bc0f95858d757232c2f3662d3edb11168ddbfb426bfc240b478dc444308c9b">
+      <source xml:lang="en">Self</source>
     </trans-unit>
     <trans-unit id="++CODE++f460c321b3d56be39d9fae8946e759608e6b8f34c0378aaa91e2996b2bd8f2b5">
       <source xml:lang="en">Server Logic debugging requires an open workspace.</source>
@@ -2047,6 +2068,9 @@ The second line should be '[TRANSLATION HERE](command:powerplatform-walkthrough.
     </trans-unit>
     <trans-unit id="microsoft.powerplatform.pages.actionsHub.configuration.confirmDifferentWebsiteComparison.description">
       <source xml:lang="en">Show a confirmation dialog when comparing with a different website than the local site. Set to false to suppress this confirmation.</source>
+    </trans-unit>
+    <trans-unit id="microsoft.powerplatform.pages.configuration.enableMetadataHints.description">
+      <source xml:lang="en">Show names, definition links, and table permission scope labels in local Power Pages YAML metadata files on VS Code Desktop.</source>
     </trans-unit>
     <trans-unit id="microsoft.powerplatform.pages.actionsHub.siteDetails.title">
       <source xml:lang="en">Site Details</source>

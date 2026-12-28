@@ -727,6 +727,12 @@
             "usesOnlineServices"
           ]
         },
+        "powerPlatform.pages.enableMetadataHints": {
+          "type": "boolean",
+          "description": "%microsoft.powerplatform.pages.configuration.enableMetadataHints.description%",
+          "default": true,
+          "scope": "window"
+        },
         "powerPlatform.pages.downloadSiteFolder": {
           "type": "string",
           "description": "%microsoft.powerplatform.pages.actionsHub.configuration.downloadSite.description%",
