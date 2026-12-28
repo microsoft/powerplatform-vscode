@@ -38,6 +38,13 @@ describe("findRecordOffset", () => {
         expect(findRecordOffset("- adx_name: Draft\r\n- adx_name: Published\r\n", ["publishingstate.yml#1"])).to.equal(19);
     });
 
+    it("should not slow down when a file starts with blank lines", () => {
+        const blankLines = "\n".repeat(30);
+
+        expect(findRecordOffset(`${blankLines}adx_name: One`, ["one"])).to.equal(undefined);
+        expect(findRecordOffset(`${blankLines}${list}`, ["aaa"])).to.equal(blankLines.length + list.indexOf("- adx_name: One"));
+    });
+
     it("should open a single record at the top, even when it contains a list", () => {
         const permission = "adx_entityname: Read\nadx_entitypermission_webrole:\n- aaa\n- bbb\nadx_entitypermissionid: ccc\n";
 

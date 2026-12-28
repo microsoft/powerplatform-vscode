@@ -9,8 +9,11 @@ const METADATA_FILE_PATTERN = /\.ya?ml$/i;
 /** Folder for localized pages. Visitors see their content instead of the root page's content. */
 const LOCALIZED_PAGE_FOLDER = "/content-pages/";
 
-/** Matches YAML documents that are a list of records, and not one record that contains a list. */
-const YAML_LIST_PATTERN = /^\uFEFF?(?:\s*(?:#.*|---.*)?\r?\n)*- /;
+/**
+ * Matches YAML documents that are a list of records, and not one record that contains a list. The spaces before a line
+ * break can't include line breaks, because blank lines would then take exponential time to match.
+ */
+const YAML_LIST_PATTERN = /^\uFEFF?(?:[^\S\r\n]*(?:#.*|---.*)?\r?\n)*- /;
 const YAML_LIST_ITEM_PATTERN = /^- /gm;
 /** IDs of records that don't have an ID column end with their position in the file. */
 const RECORD_POSITION_PATTERN = /#(\d+)$/;
