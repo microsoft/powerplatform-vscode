@@ -6,7 +6,7 @@
 import { createMetadataRecord, IMetadataRecord } from "../../../common/metadata-graph/metadataRecord";
 import { getTypeForComponentType, MetadataRecordType } from "../../../common/metadata-graph/metadataTypes";
 import { getCommonHeadersForDataverse } from "../../../common/services/AuthenticationProvider";
-import { MAX_ENTITY_FETCH_COUNT, ODATA_NEXT_LINK } from "../common/constants";
+import { ODATA_NEXT_LINK } from "../common/constants";
 import { isPortalVersionV2 } from "../utilities/commonUtil";
 import { createHttpResponseError } from "../utilities/errorHandlerUtil";
 import WebExtensionContext from "../WebExtensionContext";
@@ -27,6 +27,12 @@ interface IStandardModelQuery {
 }
 
 const API_PATH = "api/data/v9.2";
+/**
+ * Each page waits for the one before it, so small pages make large sites slow to load. Dataverse allows up to 5,000
+ * rows, but rows include page and template source, and pages that large would be slow to download again after a failure.
+ * See https://learn.microsoft.com/power-apps/developer/data-platform/webapi/query/page-results
+ */
+const ROWS_PER_PAGE = 1000;
 const WEB_PAGE_ACCESS_RULE_COMPONENT = 10;
 const WEB_ROLE_COMPONENT = 11;
 const TABLE_PERMISSION_COMPONENT = 18;
@@ -84,7 +90,7 @@ async function fetchRows(path: string): Promise<DataverseRow[]> {
         const response = await WebExtensionContext.concurrencyHandler.handleRequest(requestUrl, {
             headers: {
                 ...getCommonHeadersForDataverse(WebExtensionContext.dataverseAccessToken),
-                Prefer: `odata.maxpagesize=${MAX_ENTITY_FETCH_COUNT}`
+                Prefer: `odata.maxpagesize=${ROWS_PER_PAGE}`
             }
         }, () => WebExtensionContext.refreshDataverseToken());
         if (!response.ok) {
