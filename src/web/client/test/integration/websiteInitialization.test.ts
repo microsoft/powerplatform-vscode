@@ -12,6 +12,8 @@ import { IWebsiteDetails } from "../../../../common/services/Interfaces";
 import { initializeWebsiteDetails } from "../../extension";
 import WebExtensionContext from "../../WebExtensionContext";
 import { portalSchemaVersion, queryParameters } from "../../common/constants";
+import { PowerPagesNavigationProvider } from "../../webViews/powerPagesNavigationProvider";
+import { UriHandlerUtils } from "../../../../client/uriHandler/utils/uriHandlerUtils";
 import * as vscode from "vscode";
 
 describe("Website initialization without a hosted site", () => {
@@ -24,7 +26,7 @@ describe("Website initialization without a hosted site", () => {
     let parameters: Map<string, string>;
     let fetchStub: sinon.SinonStub;
     let originalContext: Pick<typeof WebExtensionContext,
-        'serviceEndpointCategory' | 'websiteId' | 'websiteName' | 'schema' |
+        'serviceEndpointCategory' | 'websiteId' | 'websiteName' | 'websiteUrl' | 'schema' |
         'siteVisibility' | 'orgUrl' | 'tenantId' | 'organizationId'>;
 
     beforeEach(() => {
@@ -32,6 +34,7 @@ describe("Website initialization without a hosted site", () => {
             serviceEndpointCategory: WebExtensionContext.serviceEndpointCategory,
             websiteId: WebExtensionContext.websiteId,
             websiteName: WebExtensionContext.websiteName,
+            websiteUrl: WebExtensionContext.websiteUrl,
             schema: WebExtensionContext.schema,
             siteVisibility: WebExtensionContext.siteVisibility,
             orgUrl: WebExtensionContext.orgUrl,
@@ -43,7 +46,10 @@ describe("Website initialization without a hosted site", () => {
             [queryParameters.WEBSITE_ID, websiteId],
             [queryParameters.ENV_ID, environmentId],
             ['orgurl', orgUrl],
-            ['schema', 'PortalSchemaV2'],
+            [queryParameters.REFERRER, 'Management'],
+            [queryParameters.REFERRER_SOURCE, 'Form'],
+            [queryParameters.REFERRER_SESSION_ID, 'session-id'],
+            [queryParameters.SOURCE_ATTRIBUTE, 'custom_javascript'],
         ]);
         WebExtensionContext.serviceEndpointCategory = ServiceEndpointCategory.PROD;
         sandbox.stub(PPAPIService, "getAllWebsiteDetails").resolves([]);
@@ -68,7 +74,18 @@ describe("Website initialization without a hosted site", () => {
         sandbox.restore();
     });
 
+    const desktopParameters = async () => {
+        sandbox.stub(WebExtensionContext, 'urlParametersMap').get(() => parameters);
+        const provider = new PowerPagesNavigationProvider();
+        const uri = await provider['buildDesktopUri'](websiteId, environmentId);
+        if (!uri) {
+            throw new Error('Expected a Desktop URI');
+        }
+        return UriHandlerUtils.parseUriParameters(uri);
+    };
+
     it("opens a Dataverse website absent from a successful PPAPI list", async () => {
+        WebExtensionContext.websiteUrl = 'https://previous.example.test/';
         const result = await initializeWebsiteDetails(parameters);
 
         expect(result).to.equal(true);
@@ -79,10 +96,10 @@ describe("Website initialization without a hosted site", () => {
         expect(WebExtensionContext.tenantId).to.equal(tenantId);
         expect(parameters.has(queryParameters.PORTAL_ID)).to.equal(false);
         expect(fetchStub.secondCall.args[0]).to.contain(`powerpagesites(${websiteId})`);
+        expect(await desktopParameters()).to.include({ modelVersion: 2, siteName: null, siteUrl: null, orgUrl });
     });
 
     it("detects a standard-model website without requiring a schema query parameter", async () => {
-        parameters.delete('schema');
         fetchStub.onSecondCall().resolves(new Response('', { status: 404 }));
         fetchStub.onThirdCall().resolves(new Response(JSON.stringify({
             adx_websiteid: websiteId,
@@ -92,6 +109,7 @@ describe("Website initialization without a hosted site", () => {
         expect(await initializeWebsiteDetails(parameters)).to.equal(true);
         expect(WebExtensionContext.schema).to.equal(portalSchemaVersion.V1);
         expect(fetchStub.thirdCall.args[0]).to.contain(`adx_websites(${websiteId})`);
+        expect(await desktopParameters()).to.include({ modelVersion: 1, siteName: null, siteUrl: null, orgUrl });
     });
 
     for (const status of [401, 403, 429, 500]) {
@@ -189,11 +207,31 @@ describe("Website initialization without a hosted site", () => {
 
     it("preserves hosted website initialization without requesting Dataverse metadata", async () => {
         (PPAPIService.getAllWebsiteDetails as sinon.SinonStub).resolves([hostedWebsite]);
+        const byId = sandbox.stub(PPAPIService, "getWebsiteDetailsById").resolves(null);
 
         expect(await initializeWebsiteDetails(parameters)).to.equal(true);
         expect(WebExtensionContext.websiteName).to.equal('Hosted site');
         expect(parameters.get(queryParameters.PORTAL_ID)).to.equal('hosted-site');
+        expect(await desktopParameters()).to.include({
+            modelVersion: 2, siteName: hostedWebsite.name, siteUrl: hostedWebsite.websiteUrl,
+        });
+        expect(byId.called).to.be.false;
         expect(fetchStub.called).to.equal(false);
+    });
+
+    it("uses the initial hosting lookup for Desktop without a second preview request", async () => {
+        parameters.set(queryParameters.PORTAL_ID, 'hosted-site');
+        parameters.delete('orgurl');
+        const byId = sandbox.stub(PPAPIService, 'getWebsiteDetailsById').resolves({
+            ...hostedWebsite, dataModel: WebsiteDataModel.Standard,
+        });
+
+        expect(await initializeWebsiteDetails(parameters)).to.equal(true);
+        expect(await desktopParameters()).to.include({
+            modelVersion: 1, siteName: hostedWebsite.name, siteUrl: hostedWebsite.websiteUrl, orgUrl,
+        });
+        expect(byId.calledOnce).to.be.true;
+        expect(fetchStub.called).to.be.false;
     });
 
     it("uses PPAPI organization metadata when the inactive-site launch has no organization URL", async () => {

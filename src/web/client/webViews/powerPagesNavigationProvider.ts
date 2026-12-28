@@ -18,7 +18,7 @@ export class PowerPagesNavigationProvider implements vscode.TreeDataProvider<Pow
 
     private _onDidChangeTreeData: vscode.EventEmitter<PowerPagesNode | undefined | void> = new vscode.EventEmitter<PowerPagesNode | undefined | void>();
     readonly onDidChangeTreeData: vscode.Event<PowerPagesNode | undefined | void> = this._onDidChangeTreeData.event;
-    private isWebsitePreviewURLValid: Promise<{ websiteUrl: string, isValid: boolean }> = getValidWebsitePreviewUrl();
+    private isWebsitePreviewURLValid?: ReturnType<typeof getValidWebsitePreviewUrl>;
 
     refresh(): void {
         this._onDidChangeTreeData.fire();
@@ -83,6 +83,7 @@ export class PowerPagesNavigationProvider implements vscode.TreeDataProvider<Pow
     async previewPowerPageSite(): Promise<void> {
         let requestSentAtTime = new Date().getTime();
 
+        this.isWebsitePreviewURLValid ??= getValidWebsitePreviewUrl();
         const { isValid, websiteUrl } = await this.isWebsitePreviewURLValid;
 
         if (!isValid) {
@@ -223,8 +224,7 @@ export class PowerPagesNavigationProvider implements vscode.TreeDataProvider<Pow
             // Extract environment ID from the URL format if needed
             const environmentId = envId.split("/").pop() || envId;
 
-            // Build VS Code desktop URI (this is now async to include website URL)
-            this.buildDesktopUri(websiteId, environmentId).then((desktopUri: string | null) => {
+            this.buildDesktopUri(websiteId, environmentId).then((desktopUri) => {
                 if (!desktopUri) {
                     vscode.window.showErrorMessage(vscode.l10n.t(PowerPagesNavigationConstants.messages.UNABLE_TO_GENERATE_DESKTOP_URL));
                     WebExtensionContext.telemetry.sendErrorTelemetry(
@@ -241,12 +241,12 @@ export class PowerPagesNavigationProvider implements vscode.TreeDataProvider<Pow
                     {
                         websiteId: websiteId,
                         environmentId: environmentId,
-                        desktopUri: desktopUri
+                        desktopUri: PowerPagesNavigationConstants.urls.DESKTOP_URI_SCHEME
                     }
                 );
 
                 // Open in VS Code Desktop
-                vscode.env.openExternal(vscode.Uri.parse(desktopUri));
+                vscode.env.openExternal(desktopUri);
 
                 // Track successful URI opening
                 WebExtensionContext.telemetry.sendInfoTelemetry(
@@ -308,17 +308,17 @@ export class PowerPagesNavigationProvider implements vscode.TreeDataProvider<Pow
         }
     }
 
-    private async buildDesktopUri(websiteId: string, environmentId: string): Promise<string | null> {
+    private async buildDesktopUri(websiteId: string, environmentId: string): Promise<vscode.Uri | null> {
         try {
-            // Get current URL parameters
-            const orgUrl = WebExtensionContext.urlParametersMap?.get(PowerPagesNavigationConstants.urlParams.ORG_URL);
-            const region = WebExtensionContext.urlParametersMap?.get(PowerPagesNavigationConstants.urlParams.REGION);
-            const schema = WebExtensionContext.urlParametersMap?.get(PowerPagesNavigationConstants.urlParams.SCHEMA);
-            const tenantId = WebExtensionContext.urlParametersMap?.get(PowerPagesNavigationConstants.urlParams.TENANT_ID);
-            const portalId = WebExtensionContext.urlParametersMap?.get(PowerPagesNavigationConstants.urlParams.PORTAL_ID);
-            const siteName = WebExtensionContext.urlParametersMap?.get(PowerPagesNavigationConstants.urlParams.SITE_NAME);
-            const siteUrl = WebExtensionContext.urlParametersMap?.get(PowerPagesNavigationConstants.urlParams.SITE_URL);
-
+            const launch = WebExtensionContext.urlParametersMap;
+            const keys = PowerPagesNavigationConstants.urlParams;
+            const orgUrl = WebExtensionContext.orgUrl || launch.get(keys.ORG_URL);
+            const schema = WebExtensionContext.schema || launch.get(keys.SCHEMA);
+            const portalId = launch.get(keys.PORTAL_ID);
+            const siteUrl = launch.get(keys.SITE_URL) || WebExtensionContext.websiteUrl;
+            // Desktop can match the downloaded folder only when it has both the name and the preview URL.
+            // https://github.com/microsoft/powerplatform-vscode/blob/862107917f9946e29483337ddc4a36973ab7170a/src/client/uriHandler/utils/uriHandlerUtils.ts#L52-L60
+            const siteName = launch.get(keys.SITE_NAME) || (siteUrl && WebExtensionContext.websiteName);
 
             // Validate required parameters for desktop URI
             if (!orgUrl || !schema) {
@@ -335,20 +335,24 @@ export class PowerPagesNavigationProvider implements vscode.TreeDataProvider<Pow
 
             // Build query parameters for the desktop extension
             const params = new URLSearchParams();
-            params.append(PowerPagesNavigationConstants.urlParams.WEBSITE_ID, websiteId);
-            params.append(PowerPagesNavigationConstants.urlParams.ENV_ID, environmentId);
-            params.append(PowerPagesNavigationConstants.urlParams.ORG_URL, orgUrl);
-            params.append(PowerPagesNavigationConstants.urlParams.SCHEMA, schema);
+            params.append(keys.WEBSITE_ID, websiteId);
+            params.append(keys.ENV_ID, environmentId);
+            params.append(keys.ORG_URL, orgUrl);
+            params.append(keys.SCHEMA, schema);
 
-            if (region) params.append(PowerPagesNavigationConstants.urlParams.REGION, region);
-            if (tenantId) params.append(PowerPagesNavigationConstants.urlParams.TENANT_ID, tenantId);
-            if (portalId) params.append(PowerPagesNavigationConstants.urlParams.PORTAL_ID, portalId);
-            if (siteName) params.append(PowerPagesNavigationConstants.urlParams.SITE_NAME, siteName);
-            if (siteUrl) params.append(PowerPagesNavigationConstants.urlParams.SITE_URL, siteUrl);
+            if (portalId) {
+                params.append(keys.PORTAL_ID, portalId);
+            }
+            if (siteName) {
+                params.append(keys.SITE_NAME, siteName);
+            }
+            if (siteUrl) {
+                params.append(keys.SITE_URL, siteUrl);
+            }
 
-            const finalUri = `${baseUri}?${params.toString()}`;
-
-            return finalUri;
+            // Parsing the full URI decodes %26 and %2B before Desktop can split the query into fields.
+            // https://github.com/microsoft/vscode/blob/d08eaec48943b0e5b29966b65fe53a7b09af2785/src/vs/base/common/uri.ts#L271-L284
+            return vscode.Uri.parse(baseUri).with({ query: params.toString() });
 
         } catch (error) {
             WebExtensionContext.telemetry.sendErrorTelemetry(

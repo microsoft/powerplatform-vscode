@@ -44,9 +44,7 @@ export const PowerPagesNavigationConstants = {
         WEBSITE_ID: 'websiteid',
         ENV_ID: 'envid',
         ORG_URL: 'orgurl',
-        REGION: 'region',
         SCHEMA: 'schema',
-        TENANT_ID: 'tenantid',
         PORTAL_ID: 'websitepreviewid',
         SITE_NAME: 'websitename',
         SITE_URL: 'websitepreviewurl'

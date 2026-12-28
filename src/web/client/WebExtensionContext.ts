@@ -99,6 +99,7 @@ export interface IWebExtensionContext {
     getWebpageNames(): Set<string>;
 
     websiteName: string;
+    websiteUrl: string;
     tenantId: string;
     websiteId: string;
     schema: Constants.portalSchemaVersion | undefined;
@@ -154,6 +155,7 @@ class WebExtensionContext implements IWebExtensionContext {
     private _graphClientService: GraphClientService;
     private _webpageNames: Set<string>;
     private _websiteName: string;
+    private _websiteUrl: string;
     private _tenantId: string;
     private _websiteId: string;
     private _schema: Constants.portalSchemaVersion | undefined;
@@ -311,6 +313,12 @@ class WebExtensionContext implements IWebExtensionContext {
     public set websiteName(name: string) {
         this._websiteName = name;
     }
+    public get websiteUrl() {
+        return this._websiteUrl;
+    }
+    public set websiteUrl(url: string) {
+        this._websiteUrl = url;
+    }
     public get tenantId() {
         return this._tenantId;
     }
@@ -393,6 +401,7 @@ class WebExtensionContext implements IWebExtensionContext {
         this._graphClientService = new GraphClientService();
         this._webpageNames = new Set<string>();
         this._websiteName = "";
+        this._websiteUrl = "";
         this._tenantId = "";
         this._websiteId = "";
         this._schema = undefined;

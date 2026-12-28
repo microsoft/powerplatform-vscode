@@ -11,7 +11,7 @@ import { portal_schema_V1, portal_schema_V2 } from "../schema/portalSchema";
 import { createHttpResponseError } from "../utilities/errorHandlerUtil";
 
 export type WebsiteEditingDetails = Pick<IWebsiteDetails,
-    'id' | 'name' | 'tenantId' | 'websiteRecordId' | 'dataverseInstanceUrl' |
+    'id' | 'name' | 'websiteUrl' | 'tenantId' | 'websiteRecordId' | 'dataverseInstanceUrl' |
     'dataverseOrganizationId' | 'dataModel' | 'siteVisibility'>;
 
 /**
@@ -84,6 +84,7 @@ export async function getDataverseWebsiteDetails(orgUrl: string, orgId: string, 
         }
         return {
             name,
+            websiteUrl: '',
             tenantId,
             websiteRecordId: recordId,
             dataverseInstanceUrl: url.origin,
