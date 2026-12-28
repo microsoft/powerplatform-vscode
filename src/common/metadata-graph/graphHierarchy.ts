@@ -8,13 +8,13 @@ import { IMetadataGraphEdge, IMetadataGraphNode, ReferenceKind } from "./metadat
 import { MetadataNodeType } from "./metadataTypes";
 
 /**
- * How items are arranged: `structure` puts an item above what it contains and uses, starting at the website.
- * `usage` puts an item above the items that use it, so that a page template is above its pages.
+ * How items are arranged: `structure` puts pages below their parent page, and an item below the only item that uses it.
+ * `usage` puts pages below their page template, and an item below the only item that it uses.
  */
 export type HierarchyMode = "structure" | "usage";
 
 /**
- * One position in the hierarchy. An item that's used in several places has a position in each of them.
+ * A position in the hierarchy. Every item has exactly one.
  */
 export interface IHierarchyItem {
     /** Identifies the position. Stays the same when the site is loaded again. */
@@ -27,8 +27,6 @@ export interface IHierarchyItem {
     parent?: IHierarchyItem;
     /** Items directly below this one. */
     childIds: readonly string[];
-    /** True when the same item is also above this position. It isn't expanded again, so loops end here. */
-    isRepeated: boolean;
 }
 
 /** Lookup columns that point from an item to the item that contains it. */
@@ -38,6 +36,17 @@ const CONTAINER_COLUMNS: Partial<Record<MetadataNodeType, readonly string[]>> = 
     advancedFormStep: ["webform"],
     tablePermission: ["parententitypermission"]
 };
+
+/** Lookup columns that decide what an item is below when items are arranged by usage, even if it uses more items. */
+const MAIN_USAGE_COLUMNS: Partial<Record<MetadataNodeType, readonly string[]>> = {
+    webPage: ["pagetemplateid"],
+    siteMarker: ["pageid"],
+    advancedFormStep: ["webform"],
+    tablePermission: ["parententitypermission"]
+};
+
+/** People look for page templates by type, so they aren't below the web template that they use. */
+const ALWAYS_GROUPED_TYPE: MetadataNodeType = "pageTemplate";
 
 /** Items of one type are grouped when there are more than this many next to items of other types. */
 const MAX_UNGROUPED_ITEMS = 20;
@@ -55,80 +64,99 @@ export interface IExpansion {
 }
 
 /**
- * Arranges a graph as a hierarchy. Positions are created on demand, because a graph with shared items and
- * loops has far more positions than items.
+ * Arranges a graph as a tree in which every item appears once. The website is at the top. References that the
+ * tree doesn't show are links between positions.
  */
 export class GraphHierarchy {
-    private readonly nodesById: ReadonlyMap<string, IMetadataGraphNode>;
-    /** IDs and reference kinds of the items below each item, in display order. */
-    private readonly childrenById: ReadonlyMap<string, ReadonlyMap<string, ReferenceKind>>;
+    /** References between items that aren't directly above or below each other. */
+    public readonly links: readonly IMetadataGraphEdge[];
 
-    constructor(private readonly graph: IGraphElements, private readonly mode: HierarchyMode) {
+    private readonly nodesById: ReadonlyMap<string, IMetadataGraphNode>;
+    private readonly website: IMetadataGraphNode | undefined;
+    private readonly parentIds: ReadonlyMap<string, string>;
+    private readonly childIds = new Map<string, string[]>();
+    /** Reference kinds of the connections in the tree, by parent and child. */
+    private readonly kinds = new Map<string, ReferenceKind>();
+    /** Items that are in a group with their type because no single item is above them. */
+    private readonly groupedIds: readonly string[];
+    private readonly childrenByKey = new Map<string, IHierarchyItem[]>();
+    private readonly itemsById = new Map<string, IHierarchyItem>();
+
+    /**
+     * @param graph Items and references to show.
+     * @param mode How to arrange items.
+     * @param fullGraph All items and references. Positions are based on them, so that filters don't move items around.
+     */
+    constructor(private readonly graph: IGraphElements, private readonly mode: HierarchyMode, fullGraph = graph) {
         this.nodesById = new Map(graph.nodes.map(node => [node.id, node]));
-        this.childrenById = this.connectItems();
+        this.website = graph.nodes.find(node => node.type === "website");
+        for (const { source, target, kind } of graph.edges) {
+            for (const key of [createPairKey(source, target), createPairKey(target, source)]) {
+                if (this.kinds.get(key) !== "configuration") {
+                    this.kinds.set(key, kind);
+                }
+            }
+        }
+        this.parentIds = this.findParents(fullGraph);
+        const websiteId = this.website?.id;
+        graph.nodes.forEach(({ id }) => {
+            const parentId = this.parentIds.get(id);
+            if (parentId) {
+                this.childIds.set(parentId, [...this.childIds.get(parentId) ?? [], id]);
+            }
+        });
+        this.groupedIds = graph.nodes.map(node => node.id).filter(id => id !== websiteId && !this.parentIds.has(id));
+        this.links = graph.edges.filter(({ source, target }) =>
+            this.parentIds.get(source) !== target && this.parentIds.get(target) !== source);
     }
 
     /**
-     * Gets the positions at the top of the hierarchy.
+     * Gets the positions at the top of the hierarchy: the website, or groups of items when it's hidden or missing.
      */
     public getRoots(): IHierarchyItem[] {
-        if (this.mode === "usage") {
-            return this.createGroups(this.graph.nodes.map(node => node.id));
-        }
-        const websites = this.graph.nodes.filter(node => node.type === "website");
-        const reachedIds = new Set<string>();
-        websites.forEach(website => this.markReachable(website.id, reachedIds));
-        return [
-            ...websites.map(website => this.createItem(website.id)),
-            ...this.createGroups(this.findTopIds(reachedIds))
-        ];
+        return this.website ? [this.createItem(this.website.id)] : this.createGroups(this.groupByType(this.groupedIds));
     }
 
     /**
      * Gets the positions directly below a position.
      */
     public getChildren(item: IHierarchyItem): IHierarchyItem[] {
-        if (!item.node) {
-            return item.childIds.map(id => this.createItem(id, item));
+        let children = this.childrenByKey.get(item.key);
+        if (!children) {
+            children = this.createChildren(item);
+            this.childrenByKey.set(item.key, children);
         }
-        const idsByType = this.groupByType(item.childIds);
-        return [...idsByType].flatMap(([type, ids]) => idsByType.size > 1 && ids.length > MAX_UNGROUPED_ITEMS
-            ? [this.createGroup(type, ids, item)]
-            : ids.map(id => this.createItem(id, item)));
+        return children;
     }
 
     /**
-     * Finds the position of an item that's closest to the top.
+     * Finds the position of an item.
      */
     public findItem(nodeId: string): IHierarchyItem | undefined {
-        const queue = this.getRoots();
-        const visitedIds = new Set<string>();
-        for (const item of queue) {
-            if (item.node?.id === nodeId) {
-                return item;
-            }
-            if (item.node && visitedIds.has(item.node.id)) {
-                continue;
-            }
-            if (item.node) {
-                visitedIds.add(item.node.id);
-            }
-            queue.push(...this.getChildren(item));
+        const knownItem = this.itemsById.get(nodeId);
+        if (knownItem || !this.nodesById.has(nodeId)) {
+            return knownItem;
         }
-        return undefined;
+        const parentId = this.parentIds.get(nodeId) ?? this.website?.id;
+        const parent = parentId !== undefined && parentId !== nodeId ? this.findItem(parentId) : undefined;
+        const siblings = parent ? this.getChildren(parent) : this.getRoots();
+        siblings.filter(sibling => !sibling.node && sibling.childIds.includes(nodeId)).forEach(group => this.getChildren(group));
+        return this.itemsById.get(nodeId);
     }
 
     /**
      * Gets the positions to expand at first: the top-level pages, or the pages that use each page template.
      */
     public getInitiallyExpandedKeys(): string[] {
-        const expandedTypes: readonly MetadataNodeType[] = this.mode === "usage" ? ["pageTemplate"] : ["website", "webPage"];
-        return this.expand(item => expandedTypes.includes(item.type) && !item.parent?.parent, MAX_INITIAL_ITEMS).keys;
+        const shouldExpand = this.mode === "usage"
+            ? ({ type }: IHierarchyItem) => type === "website" || type === "pageTemplate"
+            : ({ type, parent, node }: IHierarchyItem) => type === "website" || (type === "webPage" && !!node && !parent?.parent);
+        return this.expand(shouldExpand, MAX_INITIAL_ITEMS).keys;
     }
 
     /**
-     * Gets the positions to expand so that every item's content is visible once, level by level. Expanding every
-     * position isn't possible for sites with many shared items, and very large sites have too many items to draw.
+     * Gets the positions to expand so that every item is visible, level by level. Very large sites have too many
+     * items to draw.
      */
     public getAllExpandableKeys(): IExpansion {
         return this.expand(() => true, MAX_EXPANDED_ITEMS);
@@ -136,12 +164,11 @@ export class GraphHierarchy {
 
     private expand(shouldExpand: (item: IHierarchyItem) => boolean, maxItemCount: number): IExpansion {
         const keys: string[] = [];
-        const expandedIds = new Set<string>();
         let itemCount = 0;
         const queue = this.getRoots();
         // The queue grows while it's read.
         for (const item of queue) {
-            if (!item.childIds.length || (item.node && expandedIds.has(item.node.id)) || !shouldExpand(item)) {
+            if (!item.childIds.length || !shouldExpand(item)) {
                 continue;
             }
             const children = this.getChildren(item).slice(0, HIERARCHY_PAGE_SIZE);
@@ -149,71 +176,90 @@ export class GraphHierarchy {
             if (itemCount > maxItemCount) {
                 return { keys, isComplete: false };
             }
-            if (item.node) {
-                expandedIds.add(item.node.id);
-            }
             keys.push(item.key);
             queue.push(...children);
         }
         return { keys, isComplete: true };
     }
 
-    private connectItems(): Map<string, Map<string, ReferenceKind>> {
-        const order = new Map(this.graph.nodes.map((node, index) => [node.id, index]));
-        const childrenById = new Map(this.graph.nodes.map(node => [node.id, new Map<string, ReferenceKind>()]));
-        const relations = this.graph.edges
-            .map(edge => ({ ...this.getRelation(edge), kind: edge.kind }))
-            .sort((first, second) => (order.get(first.childId ?? "") ?? 0) - (order.get(second.childId ?? "") ?? 0));
-        for (const { parentId, childId, kind } of relations) {
-            const children = parentId ? childrenById.get(parentId) : undefined;
-            if (children && childId && children.get(childId) !== "configuration") {
-                children.set(childId, kind);
+    /**
+     * Chooses the item that each item is below. Items without one are in a group with their type.
+     */
+    private findParents(fullGraph: IGraphElements): Map<string, string> {
+        const typesById = new Map(fullGraph.nodes.map(node => [node.id, node.type]));
+        /** Items that each item can be below because of a column that decides it. */
+        const mainParentIds = new Map<string, string>();
+        /** Every other item that each item can be below. An item is only below one of them if there's no other. */
+        const otherParentIds = new Map<string, Set<string>>();
+        const mainColumns = this.mode === "structure" ? CONTAINER_COLUMNS : MAIN_USAGE_COLUMNS;
+
+        for (const { source, target, kind, via } of fullGraph.edges) {
+            const sourceType = typesById.get(source);
+            const isAnyColumnIn = (columns: typeof CONTAINER_COLUMNS) =>
+                sourceType !== undefined && via.some(column => columns[sourceType]?.includes(column));
+            if (isAnyColumnIn(mainColumns)) {
+                mainParentIds.set(source, target);
+            } else if (this.mode === "usage" && !isAnyColumnIn(CONTAINER_COLUMNS)) {
+                addToSet(otherParentIds, source, target);
+            } else if (this.mode === "structure" && !(kind === "content" && typesById.get(target) === "webPage")) {
+                // A link to a page doesn't make the page part of the item.
+                addToSet(otherParentIds, target, source);
             }
         }
-        return childrenById;
-    }
 
-    private getRelation({ source, target, kind, via }: IMetadataGraphEdge): { parentId?: string; childId?: string } {
-        const sourceType = this.nodesById.get(source)?.type;
-        const containerColumns = sourceType && CONTAINER_COLUMNS[sourceType];
-        const isContained = via.some(column => containerColumns?.includes(column));
-        if (this.mode === "usage") {
-            // Being inside an item isn't the same as using it.
-            return isContained ? {} : { parentId: target, childId: source };
-        }
-        if (kind === "content" && this.nodesById.get(target)?.type === "webPage") {
-            // A link to a page doesn't make the page part of the item. Pages are below their parent page.
-            return {};
-        }
-        return isContained ? { parentId: target, childId: source } : { parentId: source, childId: target };
-    }
-
-    private markReachable(nodeId: string, reachedIds: Set<string>): void {
-        const stack = [nodeId];
-        for (let id = stack.pop(); id !== undefined; id = stack.pop()) {
-            if (!reachedIds.has(id)) {
-                reachedIds.add(id);
-                stack.push(...this.childrenById.get(id)?.keys() ?? []);
+        const parentIds = new Map<string, string>();
+        for (const { id, type } of fullGraph.nodes) {
+            const others = [...otherParentIds.get(id) ?? []];
+            const canBeBelowOther = others.length === 1 && !(this.mode === "usage" && type === ALWAYS_GROUPED_TYPE);
+            const parentId = mainParentIds.get(id) ?? (canBeBelowOther ? others[0] : undefined);
+            if (parentId && type !== "website") {
+                parentIds.set(id, parentId);
             }
         }
+        this.breakLoops(parentIds);
+
+        // Filters can hide the item that's above another one, or the reference that connects them.
+        parentIds.forEach((parentId, id) => {
+            if (!this.nodesById.has(parentId) || !this.kinds.has(createPairKey(parentId, id))) {
+                parentIds.delete(id);
+            }
+        });
+        return parentIds;
     }
 
     /**
-     * Finds the items to show at the top so that every item that isn't part of the website is in the hierarchy.
+     * Moves one item of each loop to the group with its type, such as one of two templates that include each other.
      */
-    private findTopIds(reachedIds: Set<string>): string[] {
-        const childIds = new Set([...this.childrenById.values()].flatMap(children => [...children.keys()]));
-        const topIds = new Set<string>();
-        const addTopIds = (nodes: IMetadataGraphNode[]) => nodes.forEach(({ id }) => {
-            if (!reachedIds.has(id)) {
-                topIds.add(id);
-                this.markReachable(id, reachedIds);
+    private breakLoops(parentIds: Map<string, string>): void {
+        const finishedIds = new Set<string>();
+        for (const startId of [...parentIds.keys()]) {
+            const pathIds = new Set<string>();
+            for (let id: string | undefined = startId; id !== undefined && !finishedIds.has(id); id = parentIds.get(id)) {
+                if (pathIds.has(id)) {
+                    parentIds.delete(id);
+                    break;
+                }
+                pathIds.add(id);
+            }
+            pathIds.forEach(id => finishedIds.add(id));
+        }
+    }
+
+    private createChildren(item: IHierarchyItem): IHierarchyItem[] {
+        if (!item.node) {
+            return item.childIds.map(id => this.createItem(id, item));
+        }
+        const idsByType = this.groupByType(this.childIds.get(item.node.id) ?? []);
+        const groups = item.parent ? new Map<MetadataNodeType, string[]>() : this.groupByType(this.groupedIds);
+        const children: IHierarchyItem[] = [];
+        idsByType.forEach((ids, type) => {
+            if (idsByType.size + groups.size > 1 && ids.length > MAX_UNGROUPED_ITEMS) {
+                groups.set(type, [...ids, ...groups.get(type) ?? []]);
+            } else {
+                children.push(...ids.map(id => this.createItem(id, item)));
             }
         });
-        addTopIds(this.graph.nodes.filter(node => !childIds.has(node.id)));
-        // Only items in loops are left, such as two unused templates that include each other.
-        addTopIds(this.graph.nodes);
-        return this.graph.nodes.map(node => node.id).filter(id => topIds.has(id));
+        return [...children, ...this.createGroups(groups, item)];
     }
 
     private groupByType(ids: readonly string[]): Map<MetadataNodeType, string[]> {
@@ -230,34 +276,39 @@ export class GraphHierarchy {
         return idsByType;
     }
 
-    private createGroups(ids: readonly string[]): IHierarchyItem[] {
-        return [...this.groupByType(ids)].map(([type, typeIds]) => this.createGroup(type, typeIds));
-    }
-
-    private createGroup(type: MetadataNodeType, childIds: readonly string[], parent?: IHierarchyItem): IHierarchyItem {
-        return { key: this.createKey(`type:${type}`, parent), type, kind: "configuration", parent, childIds, isRepeated: false };
+    private createGroups(idsByType: ReadonlyMap<MetadataNodeType, string[]>, parent?: IHierarchyItem): IHierarchyItem[] {
+        return [...idsByType].map(([type, childIds]) =>
+            ({ key: this.createKey(`type:${type}`, parent), type, kind: "configuration", parent, childIds }));
     }
 
     private createItem(id: string, parent?: IHierarchyItem): IHierarchyItem {
         const node = this.nodesById.get(id);
-        let isRepeated = false;
-        let container: IMetadataGraphNode | undefined;
-        for (let ancestor = parent; ancestor; ancestor = ancestor.parent) {
-            container = container ?? ancestor.node;
-            isRepeated = isRepeated || ancestor.node?.id === id;
-        }
-        return {
+        const item: IHierarchyItem = {
             key: this.createKey(id, parent),
             type: node?.type ?? "other",
             node,
-            kind: (container && this.childrenById.get(container.id)?.get(id)) ?? "configuration",
+            kind: this.kinds.get(createPairKey(this.parentIds.get(id) ?? "", id)) ?? "configuration",
             parent,
-            childIds: isRepeated ? [] : [...this.childrenById.get(id)?.keys() ?? []],
-            isRepeated
+            childIds: [...this.childIds.get(id) ?? [], ...(parent ? [] : this.groupedIds)]
         };
+        this.itemsById.set(id, item);
+        return item;
     }
 
     private createKey(segment: string, parent?: IHierarchyItem): string {
         return `${parent?.key ?? this.mode}\n${segment}`;
+    }
+}
+
+function createPairKey(firstId: string, secondId: string): string {
+    return `${firstId}\n${secondId}`;
+}
+
+function addToSet(sets: Map<string, Set<string>>, key: string, value: string): void {
+    const set = sets.get(key);
+    if (set) {
+        set.add(value);
+    } else {
+        sets.set(key, new Set([value]));
     }
 }

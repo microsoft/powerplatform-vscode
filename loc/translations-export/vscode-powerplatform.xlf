@@ -561,6 +561,9 @@ The {3} represents Solution's Type (Managed or Unmanaged), but that test is loca
       <source xml:lang="en">Downloading {0} site metadata ([details](command:microsoft.powerplatform.pages.actionsHub.showOutputChannel &quot;Show download output&quot;))...</source>
       <note>This is a markdown formatting which must persist across translations.</note>
     </trans-unit>
+    <trans-unit id="++CODE++4ec6d9e28c71595d240281cd9bb3fd6bef7747f389c567ec645af860535963e5">
+      <source xml:lang="en">Each item appears once. Curved lines show its other connections. Select an item to highlight them. To open its file, double-click the item, or hold Ctrl (Cmd on macOS) and select it. With a keyboard, use the Up and Down arrow keys to move between items, and the Right and Left arrow keys to expand and collapse them. Press Space to select an item, or Enter to open its file. Use + and - to zoom, and 0 to fit the hierarchy to the window.</source>
+    </trans-unit>
     <trans-unit id="++CODE++ac72407b10d30bf47faf11da09b605a85fc649bd3f2e33acb281655cb9021d9d">
       <source xml:lang="en">Edit the site</source>
     </trans-unit>
@@ -1419,9 +1422,6 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++2524f6ee8fcbf5843063ed95f9a7360c830c3b71ddeedb159c1451b23dd6ce5a">
       <source xml:lang="en">Select an item to see its details. To open its file, double-click the item, or hold Ctrl (Cmd on macOS) and select it. With a keyboard, press Space to select an item, or Enter to open its file.</source>
     </trans-unit>
-    <trans-unit id="++CODE++c616628c407cab98b9043ea73b6a2022281519ba85598b9fd9f4ebf22e77e150">
-      <source xml:lang="en">Select an item to see its details. To open its file, double-click the item, or hold Ctrl (Cmd on macOS) and select it. With a keyboard, use the Up and Down arrow keys to move between items, and the Right and Left arrow keys to expand and collapse them. Press Space to select an item, or Enter to open its file. Use + and - to zoom, and 0 to fit the hierarchy to the window.</source>
-    </trans-unit>
     <trans-unit id="++CODE++51b3a84313603e238fcaa24cf47afaac5692d41f57627d3eae076fe84e5aec90">
       <source xml:lang="en">Select an item to see what it references and what references it.</source>
     </trans-unit>
@@ -1489,9 +1489,6 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     </trans-unit>
     <trans-unit id="++CODE++40a9e6eb397acb5ffc19806ea9c98e52b0705a2a7f90eff59a91fad48453e508">
       <source xml:lang="en">Show your AI assistant conversation in the terminal.</source>
-    </trans-unit>
-    <trans-unit id="++CODE++2bdcdb3b7b8f204c1846880a7a876a7f9582c27a4704373420f36140a930a4a9">
-      <source xml:lang="en">Shown earlier in this branch</source>
     </trans-unit>
     <trans-unit id="++CODE++2f65ba5aa38a9acac3a9a9c0a9aeecd7b32796008dc63432bedbe6ef62982558">
       <source xml:lang="en">Sign in to VS Code with PAC CLI account</source>
@@ -1692,6 +1689,9 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++6f309003581fafdd78e247cd0fe8b4b7f57ed89a60325b01e6725e8c078f23de">
       <source xml:lang="en">The website you selected is different from the local site. Are you sure you want to compare with this website?</source>
     </trans-unit>
+    <trans-unit id="++CODE++18fbd85af0e09db6a574a36bc386f8b99645bab8e66ac5833ccc1e7d487e18be">
+      <source xml:lang="en">There are too many connections to show at once. Select an item to see its connections.</source>
+    </trans-unit>
     <trans-unit id="++CODE++18f3be2933741b96e56b1e1f70818fcba46ec9c5b3dcd0e28d801eab15791d84">
       <source xml:lang="en">There was a permissions problem with the server</source>
     </trans-unit>
@@ -1764,6 +1764,10 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     </trans-unit>
     <trans-unit id="++CODE++baaddf70fb5d432b8bd948ef91d6f910124a6d138edae4d5f000c4610ddc8eae">
       <source xml:lang="en">Type</source>
+    </trans-unit>
+    <trans-unit id="++CODE++d0cc3cd4949bdd68a836a81f975f5afecb66c8477789cde8f787934d2c209f7b">
+      <source xml:lang="en">URL: {0}</source>
+      <note>{0} is the address of a web page or web file, such as /about-us</note>
     </trans-unit>
     <trans-unit id="++CODE++34077c1b18e274ca17c858b0521d9ff1edd6a164eccb2a24888fc6ed0eb3df35">
       <source xml:lang="en">Unable to clear cache</source>
@@ -2103,9 +2107,17 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
 {1} is the localized label of the Check again button.
 Do not translate 'VS Code' as it is a product name.</note>
     </trans-unit>
+    <trans-unit id="++CODE++2e696d22c52f1f8eb29dfb3715b5537f31be2c19e533f9befad96b5a803a9ff1">
+      <source xml:lang="en">{0}, and {1} more</source>
+      <note>{0} is a list of item names, such as Home, About us. {1} is the number of items that aren't in the list.</note>
+    </trans-unit>
     <trans-unit id="++CODE++74fb38d09d2546bbb59349d97376ee8fc1293cfc7ea586a11c790a42cb0512fa">
       <source xml:lang="en">{0}, {1}. References: {2}. Referenced by: {3}.</source>
       <note>{0} is an item name. {1} is an item type, such as Web template. {2} and {3} are numbers.</note>
+    </trans-unit>
+    <trans-unit id="++CODE++697cda4ae6d21335fc4931a0b67315ac8347b05a9e89bf12e1a5717e32ddfd0c">
+      <source xml:lang="en">{0}: {1}</source>
+      <note>{0} is an item type, such as Web page. {1} is a list of items of that type, such as Home, About us</note>
     </trans-unit>
     <trans-unit id="++CODE++21471e6993c28688e252bf884db38022cef15af0126d3d7f68c5e4a6c4dfd9d3">
       <source xml:lang="en">{0}: {1} (Remote ↔ Local)</source>

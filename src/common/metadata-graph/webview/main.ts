@@ -19,6 +19,7 @@ import { runInSlices } from "../timeSlicing";
 import { button, createNodeShape, format, html, svg } from "./dom";
 import { GraphView } from "./graphView";
 import { HierarchyView } from "./hierarchyView";
+import { ItemTooltip } from "./itemTooltip";
 import { createClickHandler, IItemView } from "./itemView";
 import { createTypeSymbols } from "./typeIcons";
 
@@ -38,6 +39,13 @@ interface IViewState {
     expandedKeys: string[];
 }
 
+/** An item that's at the other end of a reference. */
+interface IRelatedItem {
+    node: IMetadataGraphNode;
+    /** Columns, Liquid tags, or attributes that make the reference. */
+    via: string[];
+}
+
 interface IReferenceCounts {
     outgoing: number;
     incoming: number;
@@ -52,6 +60,8 @@ const DEFAULT_HIDDEN_TYPES: readonly MetadataNodeType[] = ["siteSetting", "webFi
 /** Number of rows and references to show at first. Drawing thousands of them at once would freeze the view. */
 const LIST_PAGE_SIZE = 1000;
 const REFERENCES_PAGE_SIZE = 200;
+/** Number of items of each type to name in a tooltip. */
+const MAX_TOOLTIP_NAMES = 3;
 
 class MetadataGraphApp {
     private readonly vscode = acquireVsCodeApi<IViewState>();
@@ -72,6 +82,8 @@ class MetadataGraphApp {
     private hierarchyMode: HierarchyMode = DEFAULT_HIERARCHY_MODE;
     private depth = 0;
     private query = "";
+    private isExpansionLimited = false;
+    private areLinksLimited = false;
     private selectedId: string | undefined;
 
     private readonly heading = html("h1", { tabindex: -1 }, this.strings.title);
@@ -91,6 +103,7 @@ class MetadataGraphApp {
     private readonly panGroup: HTMLElement;
     private readonly hierarchyView: HierarchyView;
     private readonly graphView: GraphView;
+    private readonly tooltip = new ItemTooltip(nodeId => this.createTooltipContent(nodeId));
     private readonly help = html("p", { id: HELP_ID, class: "help" });
     private readonly list = html("div", { class: "list" });
     private readonly typeOptions = html("div", { class: "options" });
@@ -121,8 +134,14 @@ class MetadataGraphApp {
             label: strings.hierarchyLabel,
             createCardContent: item => this.createCardContent(item),
             createMoreContent: (direction, itemCount) => this.createMoreContent(direction, itemCount),
-            onExpansionChanged: () => this.saveState()
+            onExpansionChanged: () => this.saveState(),
+            onLinksLimited: isLimited => {
+                this.areLinksLimited = isLimited;
+                this.renderSummary();
+            }
         });
+        this.tooltip.attach(this.graphView.element);
+        this.tooltip.attach(this.hierarchyView.element);
         this.hierarchyGroup = html("div", { class: "group" },
             html("label", { for: "arrange-by" }, strings.arrangeBy),
             this.arrangeSelect,
@@ -160,7 +179,8 @@ class MetadataGraphApp {
                 this.summary,
                 this.status,
                 this.warning),
-            this.workspace));
+            this.workspace,
+            this.tooltip.element));
 
         this.searchInput.addEventListener("input", () => this.search(this.searchInput.value));
         this.searchInput.addEventListener("keydown", event => this.handleSearchKey(event));
@@ -337,19 +357,22 @@ class MetadataGraphApp {
     /**
      * Applies filters and draws the view that's showing.
      * @param shouldFit True to fit the graph to the window.
+     * @param isExpansionLimited True when the hierarchy has too many items to expand all of them.
      */
-    private updateView(shouldFit: boolean): void {
+    private updateView(shouldFit: boolean, isExpansionLimited = false): void {
+        this.isExpansionLimited = isExpansionLimited;
         this.visible = filterGraph(this.graph, {
             hiddenTypes: this.hiddenTypes,
             hiddenKinds: this.hiddenKinds,
             focus: this.selectedId && this.isLimitedByDepth ? { nodeId: this.selectedId, depth: this.depth } : undefined
         });
         this.hideMessage();
+        this.tooltip.hide();
         if (this.pendingDraw) {
             this.workspace.removeAttribute("aria-busy");
         }
         if (this.viewMode === "hierarchy") {
-            this.hierarchyView.render(new GraphHierarchy(this.visible, this.hierarchyMode));
+            this.hierarchyView.render(this.createHierarchy());
         } else if (this.viewMode === "graph") {
             void this.drawGraph(shouldFit);
         }
@@ -413,15 +436,17 @@ class MetadataGraphApp {
         }
     }
 
+    private createHierarchy(): GraphHierarchy {
+        return new GraphHierarchy(this.visible, this.hierarchyMode, this.graph);
+    }
+
     private expandHierarchy(getExpansion: (hierarchy: GraphHierarchy) => IExpansion): void {
         const otherKeys = this.hierarchyView.getExpandedKeys().filter(key => !key.startsWith(`${this.hierarchyMode}\n`));
-        const { keys, isComplete } = getExpansion(new GraphHierarchy(this.visible, this.hierarchyMode));
+        const { keys, isComplete } = getExpansion(this.createHierarchy());
         this.hierarchyView.setExpandedKeys([...otherKeys, ...keys]);
-        this.updateView(false);
+        this.updateView(false, !isComplete);
         if (!isComplete) {
-            const text = format(this.strings.expandLimit, MAX_EXPANDED_ITEMS);
-            this.summary.append(` ${text}`);
-            this.announce(text);
+            this.announce(format(this.strings.expandLimit, MAX_EXPANDED_ITEMS));
         }
     }
 
@@ -441,6 +466,14 @@ class MetadataGraphApp {
             const hiddenMatchCount = this.getMatches(hiddenNodes).length;
             if (hiddenMatchCount) {
                 sentences.push(format(this.strings.hiddenMatchCount, hiddenMatchCount));
+            }
+        }
+        if (this.viewMode === "hierarchy") {
+            if (this.isExpansionLimited) {
+                sentences.push(format(this.strings.expandLimit, MAX_EXPANDED_ITEMS));
+            }
+            if (this.areLinksLimited) {
+                sentences.push(this.strings.linkLimit);
             }
         }
         this.summary.textContent = sentences.join(" ");
@@ -470,9 +503,6 @@ class MetadataGraphApp {
     private select(nodeId: string | undefined): void {
         if (nodeId !== this.selectedId) {
             this.keepFocus(() => this.applySelection(nodeId));
-        } else {
-            // The hierarchy can show an item in several places, and another one of them might be selected now.
-            this.updateHighlight();
         }
     }
 
@@ -561,9 +591,6 @@ class MetadataGraphApp {
         const text = html("span", { class: "card-text" }, html("span", { class: "card-name" }, item.node?.name ?? typeName));
         if (item.node) {
             text.append(" ", html("span", { class: "card-type" }, typeName));
-        }
-        if (item.isRepeated) {
-            text.append(" ", html("span", { class: "card-type" }, this.strings.shownEarlier));
         }
         if (item.childIds.length) {
             text.append(" ", html("span", { class: "visually-hidden" }, format(this.strings.itemsBelow, item.childIds.length)));
@@ -686,6 +713,9 @@ class MetadataGraphApp {
             html("h3", { id: "details-item", class: "item-name", tabindex: -1 }, this.createSwatch(node.type, node.missing), html("span", {}, node.name)),
             html("p", {}, this.getTypeName(node))
         ];
+        if (node.url) {
+            children.push(html("p", { class: "url" }, format(this.strings.url, node.url)));
+        }
         if (node.missing) {
             children.push(html("p", { class: "warning" }, this.strings.notFoundDescription));
         }
@@ -702,24 +732,73 @@ class MetadataGraphApp {
         children.push(
             actions,
             this.depthField,
-            ...this.createReferenceList(node.id, "source", "target", this.strings.references),
-            ...this.createReferenceList(node.id, "target", "source", this.strings.referencedBy));
+            ...this.createReferenceList(node.id, "source", this.strings.references),
+            ...this.createReferenceList(node.id, "target", this.strings.referencedBy));
         this.details.replaceChildren(...children);
+    }
+
+    /**
+     * Finds the items that an item refers to, or that refer to it, in the order of the legend.
+     * @param nodeId Item at one end of the references.
+     * @param ownEnd End that the item is at.
+     */
+    private getRelatedItems(nodeId: string, ownEnd: "source" | "target"): IRelatedItem[] {
+        const otherEnd = ownEnd === "source" ? "target" : "source";
+        const viaByNodeId = new Map<string, string[]>();
+        for (const edge of this.graph.edges.filter(candidate => candidate[ownEnd] === nodeId)) {
+            viaByNodeId.set(edge[otherEnd], [...viaByNodeId.get(edge[otherEnd]) ?? [], ...edge.via]);
+        }
+        return this.graph.nodes.filter(node => viaByNodeId.has(node.id))
+            .map(node => ({ node, via: viaByNodeId.get(node.id) ?? [] }));
+    }
+
+    /**
+     * Describes an item. Everything in a tooltip is also in the details panel, which doesn't need a pointer.
+     */
+    private createTooltipContent(nodeId: string): Node[] {
+        const node = this.nodesById.get(nodeId);
+        if (!node) {
+            return [];
+        }
+        const content = [
+            html("p", { class: "item-name" }, this.createSwatch(node.type, node.missing), html("span", {}, node.name)),
+            html("p", {}, this.getTypeName(node))
+        ];
+        if (node.url) {
+            content.push(html("p", { class: "url" }, format(this.strings.url, node.url)));
+        }
+        if (node.missing) {
+            content.push(html("p", {}, this.strings.notFoundDescription));
+        }
+        return [
+            ...content,
+            ...this.createTooltipReferences(this.getRelatedItems(nodeId, "source"), this.strings.references),
+            ...this.createTooltipReferences(this.getRelatedItems(nodeId, "target"), this.strings.referencedBy)
+        ];
+    }
+
+    private createTooltipReferences(items: readonly IRelatedItem[], heading: string): Node[] {
+        const namesByType = new Map<MetadataNodeType, string[]>();
+        items.forEach(({ node }) => namesByType.set(node.type, [...namesByType.get(node.type) ?? [], node.name]));
+        const rows = [...namesByType].map(([type, names]) => {
+            const shownNames = names.slice(0, MAX_TOOLTIP_NAMES).join(", ");
+            const moreCount = names.length - MAX_TOOLTIP_NAMES;
+            return html("li", {}, format(this.strings.typeWithNames, this.strings.typeNames[type],
+                moreCount > 0 ? format(this.strings.moreNames, shownNames, moreCount) : shownNames));
+        });
+        return rows.length
+            ? [html("p", { class: "tooltip-heading" }, format(heading, items.length)), html("ul", {}, ...rows)]
+            : [];
     }
 
     private createReferenceList(
         nodeId: string,
         ownEnd: "source" | "target",
-        otherEnd: "source" | "target",
         heading: string
     ): Node[] {
-        const viaByNodeId = new Map<string, string[]>();
-        for (const edge of this.graph.edges.filter(candidate => candidate[ownEnd] === nodeId)) {
-            viaByNodeId.set(edge[otherEnd], [...viaByNodeId.get(edge[otherEnd]) ?? [], ...edge.via]);
-        }
-        const nodes = this.graph.nodes.filter(node => viaByNodeId.has(node.id));
+        const relatedItems = this.getRelatedItems(nodeId, ownEnd);
         const limit = this.referenceLimits[ownEnd];
-        const items = nodes.slice(0, limit).map(node =>
+        const items = relatedItems.slice(0, limit).map(({ node, via }) =>
             html("li", {},
                 this.createSwatch(node.type, node.missing),
                 html("div", {},
@@ -728,13 +807,13 @@ class MetadataGraphApp {
                         this.focusDetails();
                     }, { class: "link", "data-focus-key": `reference-${node.id}` }),
                     html("div", { class: "secondary" },
-                        `${this.getTypeName(node)} · `, html("code", {}, (viaByNodeId.get(node.id) ?? []).join(", "))))));
+                        `${this.getTypeName(node)} · `, html("code", {}, via.join(", "))))));
         const content: Node[] = [
-            html("h3", {}, format(heading, nodes.length)),
+            html("h3", {}, format(heading, relatedItems.length)),
             items.length ? html("ul", { "data-list": ownEnd }, ...items) : html("p", { class: "secondary" }, this.strings.none)
         ];
-        if (nodes.length > limit) {
-            content.push(this.createMoreButton("next", nodes.length - limit, () => {
+        if (relatedItems.length > limit) {
+            content.push(this.createMoreButton("next", relatedItems.length - limit, () => {
                 this.referenceLimits[ownEnd] += REFERENCES_PAGE_SIZE;
                 this.renderDetails();
                 this.details.querySelector<HTMLElement>(`[data-list="${ownEnd}"] > li:nth-child(${limit + 1}) button`)?.focus();

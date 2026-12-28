@@ -249,7 +249,7 @@ class MetadataGraphBuilder {
         for (const record of this.records.values()) {
             yield;
             if (record.type === "webPage" && !this.getRootPageId(record)) {
-                this.recordIdByUrl.set(this.getPageUrl(record.id), record.id);
+                this.addUrl(record, this.getPageUrl(record.id));
             }
         }
         for (const record of this.records.values()) {
@@ -257,9 +257,34 @@ class MetadataGraphBuilder {
             const partialUrl = record.type === "webFile" ? record.fields.partialurl : undefined;
             if (typeof partialUrl === "string") {
                 const parentUrl = this.getPageUrl(findIds(record.fields.parentpageid)[0]);
-                this.recordIdByUrl.set(joinUrl(parentUrl, partialUrl), record.id);
+                this.addUrl(record, joinUrl(parentUrl, partialUrl));
             }
         }
+    }
+
+    private addUrl(record: IMetadataRecord, url: string): void {
+        this.recordIdByUrl.set(url, record.id);
+        const node = this.nodes.get(record.id);
+        if (node && this.isUrlComplete(record)) {
+            node.url = url;
+        }
+    }
+
+    /** Checks whether a page or web file, and every page above it, is available and has its part of the URL. */
+    private isUrlComplete(record: IMetadataRecord): boolean {
+        const visitedIds = new Set<string>();
+        for (let current: IMetadataRecord | undefined = record; current; ) {
+            if (visitedIds.has(current.id) || current.fields.partialurl === undefined) {
+                return false;
+            }
+            visitedIds.add(current.id);
+            const parentId: string | undefined = findIds(current.fields.parentpageid)[0];
+            if (!parentId) {
+                return true;
+            }
+            current = this.records.get(parentId);
+        }
+        return false;
     }
 
     private getPageUrl(pageId: string | undefined, visitedIds = new Set<string>()): string {
@@ -440,7 +465,7 @@ class MetadataGraphBuilder {
 }
 
 /**
- * Builds a graph of a site's metadata. The graph contains names and references only. Column values, such
+ * Builds a graph of a site's metadata. The graph contains names, URLs, and references only. Other column values, such
  * as site setting values, are never copied into it. Large sites take a while, so other work can run in between.
  * @param records Metadata records of one site.
  * @param options Site name and host-specific behavior.

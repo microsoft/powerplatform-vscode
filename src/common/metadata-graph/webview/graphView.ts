@@ -401,7 +401,8 @@ export class GraphView implements IItemView {
             if (event.key === "Escape") {
                 this.element.classList.add("names-dismissed");
             }
-        });
+            // The tooltip can stop the event from reaching the document again.
+        }, true);
         this.element.addEventListener("pointerover", event => {
             const previousId = this.getNodeId(event.relatedTarget);
             if (this.getNodeId(event.target) !== previousId) {

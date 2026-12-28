@@ -14,6 +14,8 @@ export interface IMetadataGraphNode {
     id: string;
     type: MetadataNodeType;
     name: string;
+    /** Address of a page or web file, from the root of the site. Undefined when it isn't known. */
+    url?: string;
     /** True when content refers to this item but the site metadata doesn't contain it. */
     missing: boolean;
     /** True when the item has files that can be opened in the editor. */

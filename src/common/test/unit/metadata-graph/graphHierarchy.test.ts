@@ -14,77 +14,117 @@ describe("GraphHierarchy", () => {
         nodes: Object.entries(nodes).map(([id, type]) => ({ id, type, name: id, missing: false, canOpen: true })),
         edges: edges.map(([source, target, via, kind = "configuration"]) => ({ source, target, kind, via: [via] }))
     });
-    /** Describes positions as indented lines. Repeated items end with an asterisk. */
+    /** Describes positions as indented lines. */
     const describeItems = (hierarchy: GraphHierarchy, items = hierarchy.getRoots(), indent = ""): string[] =>
         items.flatMap(item => [
-            `${indent}${item.node?.name ?? `[${item.type}]`}${item.isRepeated ? "*" : ""}`,
+            `${indent}${item.node?.name ?? `[${item.type}]`}`,
             ...describeItems(hierarchy, hierarchy.getChildren(item), `${indent}  `)
         ]);
+    const describeLinks = ({ links }: GraphHierarchy) => links.map(({ source, target }) => `${source} -> ${target}`);
 
     const site = createGraph(
         {
             site: "website", home: "webPage", about: "webPage", standard: "pageTemplate", layout: "webTemplate",
-            welcome: "contentSnippet", logo: "webFile", unused: "contentSnippet"
+            welcome: "contentSnippet", unused: "contentSnippet", logo: "webFile", marker: "siteMarker"
         },
         [
             ["home", "site", "websiteid"], ["about", "home", "parentpageid"], ["logo", "home", "parentpageid"],
             ["home", "standard", "pagetemplateid"], ["about", "standard", "pagetemplateid"],
-            ["standard", "layout", "webtemplateid"], ["layout", "welcome", "snippets", "content"]
+            ["standard", "layout", "webtemplateid"], ["layout", "welcome", "snippets", "content"],
+            ["home", "welcome", "snippets", "content"], ["marker", "about", "pageid"], ["home", "about", "url", "content"]
         ]);
 
-    it("should put pages below their parent, and what they use below them", () => {
-        expect(describeItems(new GraphHierarchy(site, "structure"))).to.deep.equal([
+    it("should put pages below their parent page, and an item below the only item that uses it", () => {
+        const hierarchy = new GraphHierarchy(site, "structure");
+
+        expect(describeItems(hierarchy)).to.deep.equal([
             "site",
             "  home",
             "    about",
-            "      standard",
-            "        layout",
-            "          welcome",
+            "    logo",
+            "  [pageTemplate]",
             "    standard",
             "      layout",
-            "        welcome",
-            "    logo",
-            "[contentSnippet]",
-            "  unused"
+            "  [contentSnippet]",
+            "    welcome",
+            "    unused",
+            "  [siteMarker]",
+            "    marker"
         ]);
+        expect(describeLinks(hierarchy)).to.deep.equal(
+            ["home -> standard", "about -> standard", "layout -> welcome", "home -> welcome", "marker -> about"]);
     });
 
-    it("should put pages below the page template that they use", () => {
+    it("should put pages below their page template, and an item below the only item that it uses", () => {
         const hierarchy = new GraphHierarchy(site, "usage");
-        const [group] = hierarchy.getRoots().filter(item => item.type === "pageTemplate");
-
-        expect(describeItems(hierarchy, [group])).to.deep.equal(["[pageTemplate]", "  standard", "    home", "    about"]);
-    });
-
-    it("should show links to a page where it's used, but not as part of the site structure", () => {
-        const graph = createGraph(
-            { site: "website", home: "webPage", about: "webPage" },
-            [["home", "site", "websiteid"], ["about", "home", "parentpageid"], ["about", "home", "url", "content"]]);
-
-        expect(describeItems(new GraphHierarchy(graph, "structure"))).to.deep.equal(["site", "  home", "    about"]);
-        expect(describeItems(new GraphHierarchy(graph, "usage"))).to.include.members(["  home", "    about"]);
-    });
-
-    it("should end loops at the first repeated item", () => {
-        const hierarchy = new GraphHierarchy(createGraph(
-            { site: "website", header: "webTemplate", menu: "webTemplate", first: "webTemplate", second: "webTemplate" },
-            [
-                ["site", "header", "headerwebtemplateid"], ["header", "menu", "include", "content"], ["menu", "header", "include", "content"],
-                ["first", "second", "include", "content"], ["second", "first", "include", "content"]
-            ]), "structure");
 
         expect(describeItems(hierarchy)).to.deep.equal([
-            "site", "  header", "    menu", "      header*", "[webTemplate]", "  first", "    second", "      first*"
+            "site",
+            "  [pageTemplate]",
+            "    standard",
+            "      home",
+            "      about",
+            "        marker",
+            "  [contentSnippet]",
+            "    welcome",
+            "      layout",
+            "    unused",
+            "  [webFile]",
+            "    logo"
         ]);
-        expect(hierarchy.getAllExpandableKeys().keys).to.have.lengthOf(6);
+        expect(describeLinks(hierarchy)).to.deep.equal(
+            ["home -> site", "about -> home", "logo -> home", "standard -> layout", "home -> welcome", "home -> about"]);
     });
 
-    it("should tell an item's container apart from a form that a page uses", () => {
-        const hierarchy = new GraphHierarchy(createGraph(
-            { page: "webPage", form: "advancedForm", step: "advancedFormStep" },
-            [["page", "form", "webform"], ["step", "form", "webform"]]), "structure");
+    (["structure", "usage"] as const).forEach(mode => {
+        it(`should show every item once, even in loops, when items are arranged by ${mode}`, () => {
+            const graph = createGraph(
+                { site: "website", header: "webTemplate", menu: "webTemplate", first: "webTemplate", second: "webTemplate", self: "webPage" },
+                [
+                    ["site", "header", "headerwebtemplateid"], ["header", "menu", "include", "content"], ["menu", "header", "include", "content"],
+                    ["first", "second", "include", "content"], ["second", "first", "include", "content"], ["self", "self", "parentpageid"]
+                ]);
+            const hierarchy = new GraphHierarchy(graph, mode);
+            const names = describeItems(hierarchy).map(line => line.trim()).filter(line => !line.startsWith("["));
 
-        expect(describeItems(hierarchy)).to.deep.equal(["[webPage]", "  page", "    form", "      step"]);
+            expect(hierarchy.getRoots().map(item => item.node?.name)).to.deep.equal(["site"]);
+            expect(names).to.have.members(Object.keys({ site: 0, header: 0, menu: 0, first: 0, second: 0, self: 0 }));
+        });
+
+        it(`should start with groups when the website is hidden and items are arranged by ${mode}`, () => {
+            const nodes = site.nodes.filter(node => node.type !== "website");
+            const roots = new GraphHierarchy({ nodes, edges: site.edges.filter(edge => edge.target !== "site") }, mode, site).getRoots();
+
+            expect(roots.map(item => item.node)).to.deep.equal(roots.map(() => undefined));
+        });
+
+        it(`should find every item where it's shown when items are arranged by ${mode}`, () => {
+            const getPath = (item?: IHierarchyItem): string => item ? `${getPath(item.parent)}/${item.node?.name ?? item.type}` : "";
+            const shownKeys = new Map<string, string>();
+            const hierarchy = new GraphHierarchy(site, mode);
+            const queue = hierarchy.getRoots();
+            for (const item of queue) {
+                shownKeys.set(getPath(item), item.key);
+                queue.push(...hierarchy.getChildren(item));
+            }
+
+            for (const node of site.nodes) {
+                const item = new GraphHierarchy(site, mode).findItem(node.id);
+                expect(item?.node?.name).to.equal(node.name);
+                expect(shownKeys.get(getPath(item))).to.equal(item?.key);
+            }
+            expect(hierarchy.findItem("unknown")).to.equal(undefined);
+        });
+    });
+
+    it("should keep items in place when filters hide other items, unless what's above them is hidden", () => {
+        const nodes = site.nodes.filter(node => node.id !== "layout" && node.id !== "standard");
+        const ids = new Set(nodes.map(node => node.id));
+        const visible = { nodes, edges: site.edges.filter(({ source, target }) => ids.has(source) && ids.has(target)) };
+
+        // Without the full graph, the snippet would move below the page, because the other item that uses it is hidden.
+        expect(describeItems(new GraphHierarchy(visible, "structure", site))).to.include.members(["  [contentSnippet]", "    welcome"]);
+        expect(describeItems(new GraphHierarchy(visible, "usage", site))).to.include.members(["  [webPage]", "    home", "    about"]);
     });
 
     it("should group items of one type only when there are many next to other types", () => {
@@ -100,13 +140,17 @@ describe("GraphHierarchy", () => {
         expect(getHomeChildren(new GraphHierarchy(createGraph(nodes, edges.filter(([source]) => source !== "about")), "structure"))).to.deep.equal(files);
     });
 
-    it("should find the position closest to the top, with the same key each time", () => {
-        const getPath = (item?: IHierarchyItem): string[] => item ? [...getPath(item.parent), item.node?.name ?? item.type] : [];
-        const item = new GraphHierarchy(site, "structure").findItem("layout");
+    it("should have one group for each type below the website", () => {
+        const nodes: Record<string, MetadataNodeType> = { site: "website", header: "webTemplate", orphan: "webPage" };
+        const edges: Edge[] = [["site", "header", "headerwebtemplateid"]];
+        for (let page = 0; page < 21; page++) {
+            nodes[`page${page}`] = "webPage";
+            edges.push([`page${page}`, "site", "websiteid"]);
+        }
+        const hierarchy = new GraphHierarchy(createGraph(nodes, edges), "structure");
 
-        expect(getPath(item)).to.deep.equal(["site", "home", "standard", "layout"]);
-        expect(new GraphHierarchy(site, "structure").findItem("layout")?.key).to.equal(item?.key);
-        expect(new GraphHierarchy(site, "structure").findItem("unknown")).to.equal(undefined);
+        expect(hierarchy.getChildren(hierarchy.getRoots()[0]).map(item => item.node?.name ?? `[${item.type}] ${item.childIds.length}`))
+            .to.deep.equal(["header", "[webPage] 22"]);
     });
 
     it("should first expand the top-level pages, or the pages of each page template", () => {
@@ -114,7 +158,7 @@ describe("GraphHierarchy", () => {
             .map(key => key.split("\n").pop());
 
         expect(getExpandedNames("structure")).to.deep.equal(["site", "home"]);
-        expect(getExpandedNames("usage")).to.deep.equal(["type:pageTemplate", "standard"]);
+        expect(getExpandedNames("usage")).to.deep.equal(["site", "type:pageTemplate", "standard"]);
     });
 
     it("should expand the top levels of a site that's too large to expand completely", () => {
@@ -135,6 +179,6 @@ describe("GraphHierarchy", () => {
 
         expect(isComplete).to.be.false;
         expect(countItems(hierarchy.getRoots())).to.be.within(MAX_EXPANDED_ITEMS / 2, MAX_EXPANDED_ITEMS + hierarchy.getRoots().length);
-        expect(keys.map(key => key.split("\n").pop())).to.include.members(["type:pageTemplate", "type:webPage", "template0"]);
+        expect(keys.map(key => key.split("\n").pop())).to.include.members(["type:pageTemplate", "template0"]);
     });
 });

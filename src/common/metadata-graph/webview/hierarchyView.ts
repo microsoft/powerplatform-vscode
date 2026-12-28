@@ -6,6 +6,7 @@
 import { GraphHierarchy, HIERARCHY_PAGE_SIZE, IHierarchyItem } from "../graphHierarchy";
 import { IPoint } from "../graphLayout";
 import { html } from "./dom";
+import { HierarchyLinks, IHierarchyLink } from "./hierarchyLinks";
 import { createClickHandler, IItemView, IItemViewCallbacks } from "./itemView";
 
 export interface IHierarchyViewOptions extends IItemViewCallbacks {
@@ -15,6 +16,8 @@ export interface IHierarchyViewOptions extends IItemViewCallbacks {
     createCardContent(item: IHierarchyItem): Node[];
     /** Creates the content of a card that shows more of a long list. */
     createMoreContent(direction: MoreDirection, itemCount: number): Node[];
+    /** Called when there start or stop being too many lines to show the ones of items that aren't selected. */
+    onLinksLimited(isLimited: boolean): void;
 }
 
 type MoreDirection = "previous" | "next";
@@ -36,13 +39,15 @@ interface ICard {
     level: number;
 }
 
+/** With more lines than this between the visible cards, only the lines of the selected item are readable. */
+const MAX_LINKS = 150;
 const ZOOM_STEP = 1.25;
 const MIN_SCALE = 0.2;
 const MAX_SCALE = 3;
 
 /**
- * Shows items as cards in a tree that grows from left to right. Uses HTML instead of SVG so that people can
- * scroll, and so that long names wrap.
+ * Shows items as cards in a tree that grows from left to right, with lines between cards for the references that
+ * the tree doesn't show. Cards use HTML instead of SVG so that people can scroll, and so that long names wrap.
  */
 export class HierarchyView implements IItemView {
     public readonly element: HTMLElement;
@@ -50,6 +55,9 @@ export class HierarchyView implements IItemView {
     private readonly tree: HTMLUListElement;
     private readonly handleItemClick: ReturnType<typeof createClickHandler>;
     private readonly cards = new Map<string, ICard>();
+    private readonly links: HierarchyLinks;
+    private linksFrame: number | undefined;
+    private areLinksLimited = false;
     private readonly expandedKeys = new Set<string>();
     /** Parts of long lists that are shown, by the key of the position above the list. */
     private readonly ranges = new Map<string, IRange>();
@@ -62,6 +70,8 @@ export class HierarchyView implements IItemView {
     constructor(private readonly options: IHierarchyViewOptions) {
         this.tree = html("ul", { class: "tree", role: "tree", "aria-label": options.label, "aria-describedby": options.helpId });
         this.element = html("div", { class: "hierarchy" }, this.tree);
+        this.links = new HierarchyLinks(this.element);
+        this.element.prepend(this.links.element);
         this.handleItemClick = createClickHandler(options);
 
         this.tree.addEventListener("click", event => this.handleClick(event));
@@ -84,6 +94,8 @@ export class HierarchyView implements IItemView {
         // Opening a file beside the tree makes the tree narrower, which can hide the card that people are using.
         new ResizeObserver(() => (this.tree.querySelector(".card:focus") ?? this.tree.querySelector(".card[aria-selected='true']"))
             ?.scrollIntoView({ block: "nearest", inline: "nearest" })).observe(this.element);
+        // Cards move when branches open or close, when the zoom level changes, and when fonts load.
+        new ResizeObserver(() => this.scheduleLinks()).observe(this.tree);
     }
 
     /**
@@ -99,7 +111,7 @@ export class HierarchyView implements IItemView {
     }
 
     /**
-     * Marks every position of the selected item, and the items that match a search.
+     * Marks the selected item and its connections, and the items that match a search.
      */
     public setHighlight(selectedId: string | undefined, matchIds: ReadonlySet<string> | undefined): void {
         this.selectedId = selectedId;
@@ -128,18 +140,13 @@ export class HierarchyView implements IItemView {
      * Expands what's above an item, and then scrolls to the item.
      */
     public reveal(nodeId: string): void {
-        const isAtNode = ({ item }: ICard) => item?.node?.id === nodeId;
-        const active = this.activeKey ? this.cards.get(this.activeKey) : undefined;
-        let card = active && isAtNode(active) ? active : [...this.cards.values()].find(isAtNode);
-        if (!card) {
-            const item = this.hierarchy?.findItem(nodeId);
-            const path: IHierarchyItem[] = [];
-            for (let position = item; position; position = position.parent) {
-                path.unshift(position);
-            }
-            path.forEach(position => this.showItem(position));
-            card = item && this.cards.get(item.key);
+        const item = this.hierarchy?.findItem(nodeId);
+        const path: IHierarchyItem[] = [];
+        for (let position = item; position; position = position.parent) {
+            path.unshift(position);
         }
+        path.forEach(position => this.showItem(position));
+        const card = item && this.cards.get(item.key);
         if (card) {
             this.setActiveCard(card.key);
             this.updateHighlight();
@@ -178,6 +185,7 @@ export class HierarchyView implements IItemView {
         const isCardVisible = card && card.right > view.left && card.left < view.right && card.bottom > view.top && card.top < view.bottom;
 
         this.tree.style.setProperty("zoom", String(this.scale));
+        this.scheduleLinks();
         if (!pointer && card && isCardVisible) {
             const scaledCard = this.activeElement?.getBoundingClientRect() ?? card;
             this.element.scrollTo(
@@ -201,6 +209,7 @@ export class HierarchyView implements IItemView {
             "aria-selected": "false",
             "aria-expanded": isExpandable ? String(this.expandedKeys.has(item.key)) : undefined,
             "data-key": item.key,
+            "data-node-id": item.node?.id,
             "data-focus-key": `card-${item.key}`
         }, ...this.options.createCardContent(item));
         if (isExpandable) {
@@ -330,15 +339,70 @@ export class HierarchyView implements IItemView {
     }
 
     private updateHighlight(): void {
-        // Only one position can be selected in the tree, but the item can be in several places.
-        const isSelected = ({ item }: ICard) => this.selectedId !== undefined && item?.node?.id === this.selectedId;
-        const active = this.activeKey ? this.cards.get(this.activeKey) : undefined;
-        const selectedCard = active && isSelected(active) ? active : [...this.cards.values()].find(isSelected);
-        this.cards.forEach(card => {
-            card.card.setAttribute("aria-selected", String(card === selectedCard));
-            card.card.classList.toggle("selected", isSelected(card));
-            card.card.classList.toggle("match", card.item?.node !== undefined && (this.matchIds?.has(card.item.node.id) ?? false));
+        this.cards.forEach(({ card, item }) => {
+            const nodeId = item?.node?.id;
+            const isSelected = nodeId !== undefined && nodeId === this.selectedId;
+            card.setAttribute("aria-selected", String(isSelected));
+            card.classList.toggle("selected", isSelected);
+            card.classList.toggle("match", nodeId !== undefined && (this.matchIds?.has(nodeId) ?? false));
         });
+        this.scheduleLinks();
+    }
+
+    /** Draws lines before the next frame, because several updates can happen at once. */
+    private scheduleLinks(): void {
+        this.linksFrame = this.linksFrame ?? requestAnimationFrame(() => {
+            this.linksFrame = undefined;
+            this.links.draw(this.findLinks());
+        });
+    }
+
+    /**
+     * Finds the lines to draw. The selected item's lines always have two ends: when an item is in a collapsed
+     * branch, its line ends at the closest card above it.
+     */
+    private findLinks(): IHierarchyLink[] {
+        const allLinks = this.hierarchy?.links ?? [];
+        const cardsByNodeId = new Map<string, HTMLElement>();
+        this.cards.forEach(({ card, item }) => {
+            if (item?.node) {
+                cardsByNodeId.set(item.node.id, card);
+            }
+        });
+        const links = new Map<string, IHierarchyLink>();
+        const others: IHierarchyLink[] = [];
+        for (const { source, target, kind } of allLinks) {
+            if (source === this.selectedId || target === this.selectedId) {
+                const sourceCard = this.findClosestCard(source);
+                const targetCard = this.findClosestCard(target);
+                if (sourceCard && targetCard && sourceCard !== targetCard) {
+                    links.set(`${sourceCard.key}\n${targetCard.key}\n${kind}`,
+                        { source: sourceCard.card, target: targetCard.card, kind, isHighlighted: true });
+                }
+                continue;
+            }
+            const sourceCard = cardsByNodeId.get(source);
+            const targetCard = cardsByNodeId.get(target);
+            if (sourceCard && targetCard && others.length <= MAX_LINKS) {
+                others.push({ source: sourceCard, target: targetCard, kind, isHighlighted: false });
+            }
+        }
+        const areLinksLimited = others.length > MAX_LINKS;
+        if (areLinksLimited !== this.areLinksLimited) {
+            this.areLinksLimited = areLinksLimited;
+            this.options.onLinksLimited(areLinksLimited);
+        }
+        return [...links.values(), ...(areLinksLimited ? [] : others)];
+    }
+
+    private findClosestCard(nodeId: string): ICard | undefined {
+        for (let position = this.hierarchy?.findItem(nodeId); position; position = position.parent) {
+            const card = this.cards.get(position.key);
+            if (card) {
+                return card;
+            }
+        }
+        return undefined;
     }
 
     /**

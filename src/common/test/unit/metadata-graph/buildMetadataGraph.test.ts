@@ -83,6 +83,20 @@ describe("buildMetadataGraph", () => {
         expect(graph.edges).to.have.lengthOf(1);
     });
 
+    it("should give pages and web files their full URL, unless a page above them isn't available", async () => {
+        const { graph } = await build([
+            record("webPage", { adx_webpageid: id(1), adx_name: "Home", adx_partialurl: "/" }),
+            record("webPage", { adx_webpageid: id(2), adx_name: "About", adx_partialurl: "about", adx_parentpageid: id(1) }),
+            record("webFile", { adx_webfileid: id(3), adx_name: "Logo", adx_partialurl: "logo.svg", adx_parentpageid: id(2) }),
+            record("webPage", { adx_webpageid: id(4), adx_name: "Orphan", adx_partialurl: "orphan", adx_parentpageid: id(9) }),
+            record("webPage", { adx_webpageid: id(5), adx_name: "Loop", adx_partialurl: "loop", adx_parentpageid: id(5) }),
+            record("webTemplate", { adx_webtemplateid: id(6), adx_name: "Card", adx_partialurl: "card" })
+        ]);
+
+        expect(Object.fromEntries(graph.nodes.map(({ name, url }) => [name, url]))).to.deep.equal(
+            { Home: "/", About: "/about", Logo: "/about/logo.svg", Orphan: undefined, Loop: undefined, Card: undefined });
+    });
+
     it("should connect content to web files by their full URL", async () => {
         const result = await build([
             record("webPage", { adx_webpageid: id(1), adx_name: "Home", adx_partialurl: "/" }, ["<img src='~/docs/Logo.svg?v=1'><img src='/logo.svg'>"]),
