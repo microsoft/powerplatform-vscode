@@ -57,7 +57,8 @@ describe('MetadataInlayHintsProvider', () => {
         provider.dispose();
         cancellation.dispose();
         sandbox.restore();
-        fs.rmSync(root, { recursive: true, force: true });
+        // Windows may retain editor file handles briefly after closing; async retries let them release.
+        await fs.promises.rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     });
 
     const open = async (file: string) => vscode.workspace.openTextDocument(vscode.Uri.file(path.join(root, file)));
