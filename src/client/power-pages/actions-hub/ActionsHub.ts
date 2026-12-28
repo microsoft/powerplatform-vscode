@@ -5,7 +5,7 @@
 
 import * as vscode from "vscode";
 import { ECSFeaturesClient } from "../../../common/ecs-features/ecsFeatureClient";
-import { EnableActionsHub, EnableCodeQlScan, EnableMetadataDiff } from "../../../common/ecs-features/ecsFeatureGates";
+import { EnableActionsHub, EnableCodeQlScan, EnableMetadataDiff, EnableMetadataGraph } from "../../../common/ecs-features/ecsFeatureGates";
 import { ActionsHubTreeDataProvider } from "./ActionsHubTreeDataProvider";
 import { oneDSLoggerWrapper } from "../../../common/OneDSLoggerTelemetry/oneDSLoggerWrapper";
 import { PacTerminal } from "../../lib/PacTerminal";
@@ -39,6 +39,10 @@ export class ActionsHub {
         const enableMetadataDiff = ECSFeaturesClient.getConfig(EnableMetadataDiff).enableMetadataDiff;
 
         return !!enableMetadataDiff;
+    }
+
+    static isMetadataGraphEnabled(): boolean {
+        return ECSFeaturesClient.getConfig(EnableMetadataGraph).enableMetadataGraph;
     }
 
     static async initialize(context: vscode.ExtensionContext, pacTerminal: PacTerminal): Promise<void> {

@@ -10,10 +10,17 @@
   "Fetching website details ...": "Fetching website details ...",
   "Unable to fetch website details": "Unable to fetch website details",
   "Multiple websites found. Please select one.": "Multiple websites found. Please select one.",
+  "Some site metadata couldn't be loaded, so the graph is incomplete. Affected types: {0}. Select Refresh to try again./{0} is a list of site metadata types, such as Web page, Page template": {
+    "message": "Some site metadata couldn't be loaded, so the graph is incomplete. Affected types: {0}. Select Refresh to try again.",
+    "comment": [
+      "{0} is a list of site metadata types, such as Web page, Page template"
+    ]
+  },
   "Microsoft wants your feedback": "Microsoft wants your feedback",
   "Preview site": "Preview site",
   "Open in Power Pages studio": "Open in Power Pages studio",
   "Open in VS Code Desktop": "Open in VS Code Desktop",
+  "Site metadata graph": "Site metadata graph",
   "Preview site URL is not valid": "Preview site URL is not valid",
   "Opening preview site...": "Opening preview site...",
   "Power Pages studio URL is not available": "Power Pages studio URL is not available",
@@ -60,6 +67,166 @@
   "Active auth profile is not found or has expired. To create a new auth profile, enter the environment URL.": "Active auth profile is not found or has expired. To create a new auth profile, enter the environment URL.",
   "Error creating auth profile for org": "Error creating auth profile for org",
   "Creating new authentication profile": "Creating new authentication profile",
+  "Manage workspace trust": "Manage workspace trust",
+  "Trust this workspace before opening the site metadata graph.": "Trust this workspace before opening the site metadata graph.",
+  "Website": "Website",
+  "Web page": "Web page",
+  "Page template": "Page template",
+  "Web template": "Web template",
+  "Content snippet": "Content snippet",
+  "Web file": "Web file",
+  "Basic form": "Basic form",
+  "Multistep form": "Multistep form",
+  "Form step": "Form step",
+  "List": "List",
+  "Web link set": "Web link set",
+  "Site marker": "Site marker",
+  "Site setting": "Site setting",
+  "Table permission": "Table permission",
+  "Web role": "Web role",
+  "Server logic": "Server logic",
+  "Other": "Other",
+  "Site metadata graph: {0}/{0} is the site name": {
+    "message": "Site metadata graph: {0}",
+    "comment": [
+      "{0} is the site name"
+    ]
+  },
+  "Loading site metadata...": "Loading site metadata...",
+  "Arranging items: {0}. This can take a few seconds./{0} is the number of items in a graph that's about to be shown": {
+    "message": "Arranging items: {0}. This can take a few seconds.",
+    "comment": [
+      "{0} is the number of items in a graph that's about to be shown"
+    ]
+  },
+  "Refresh": "Refresh",
+  "Search by name": "Search by name",
+  "Press Enter to go to the next match.": "Press Enter to go to the next match.",
+  "View": "View",
+  "Hierarchy": "Hierarchy",
+  "Graph": "Graph",
+  "Arrange by": "Arrange by",
+  "Site structure": "Site structure",
+  "Where items are used": "Where items are used",
+  "Expand all": "Expand all",
+  "Collapse all": "Collapse all",
+  "Items below: {0}/{0} is a number. Describes an item in a hierarchy.": {
+    "message": "Items below: {0}",
+    "comment": [
+      "{0} is a number. Describes an item in a hierarchy."
+    ]
+  },
+  "Shown earlier in this branch": "Shown earlier in this branch",
+  "This site has too many items to expand at once. Items expanded: {0}. To see more, expand the other items one at a time./{0} is a number": {
+    "message": "This site has too many items to expand at once. Items expanded: {0}. To see more, expand the other items one at a time.",
+    "comment": [
+      "{0} is a number"
+    ]
+  },
+  "Show more": "Show more",
+  "Show previous": "Show previous",
+  "Items left: {0}/{0} is the number of items in a long list that aren't shown yet": {
+    "message": "Items left: {0}",
+    "comment": [
+      "{0} is the number of items in a long list that aren't shown yet"
+    ]
+  },
+  "Site metadata hierarchy": "Site metadata hierarchy",
+  "Zoom": "Zoom",
+  "Zoom in": "Zoom in",
+  "Zoom out": "Zoom out",
+  "Fit to window": "Fit to window",
+  "Move the view": "Move the view",
+  "Move left": "Move left",
+  "Move right": "Move right",
+  "Move up": "Move up",
+  "Move down": "Move down",
+  "Legend": "Legend",
+  "Item types": "Item types",
+  "Show all": "Show all",
+  "Hide all": "Hide all",
+  "Reference types": "Reference types",
+  "Configuration (solid line)": "Configuration (solid line)",
+  "Content (dashed line)": "Content (dashed line)",
+  "Dashed outline: referenced, but not found": "Dashed outline: referenced, but not found",
+  "Details": "Details",
+  "Select an item to see what it references and what references it.": "Select an item to see what it references and what references it.",
+  "Open file": "Open file",
+  "Choose a file to open": "Choose a file to open",
+  "Clear selection": "Clear selection",
+  "Show in graph": "Show in graph",
+  "All items": "All items",
+  "Direct references only": "Direct references only",
+  "Up to 2 levels away": "Up to 2 levels away",
+  "Up to 3 levels away": "Up to 3 levels away",
+  "References ({0})/{0} is a number. Heading for the items that the selected item refers to.": {
+    "message": "References ({0})",
+    "comment": [
+      "{0} is a number. Heading for the items that the selected item refers to."
+    ]
+  },
+  "Referenced by ({0})/{0} is a number. Heading for the items that refer to the selected item.": {
+    "message": "Referenced by ({0})",
+    "comment": [
+      "{0} is a number. Heading for the items that refer to the selected item."
+    ]
+  },
+  "None": "None",
+  "Site content references this item, but it isn't in the site metadata. Check the name, or add the item.": "Site content references this item, but it isn't in the site metadata. Check the name, or add the item.",
+  "{0} (not found)/{0} is an item type, such as Web template": {
+    "message": "{0} (not found)",
+    "comment": [
+      "{0} is an item type, such as Web template"
+    ]
+  },
+  "{0}, {1}. References: {2}. Referenced by: {3}./{0} is an item name. {1} is an item type, such as Web template. {2} and {3} are numbers.": {
+    "message": "{0}, {1}. References: {2}. Referenced by: {3}.",
+    "comment": [
+      "{0} is an item name. {1} is an item type, such as Web template. {2} and {3} are numbers."
+    ]
+  },
+  "Site metadata items": "Site metadata items",
+  "Select an item to see its details. To open its file, double-click the item, or hold Ctrl (Cmd on macOS) and select it. With a keyboard, use the Up and Down arrow keys to move between items, and the Right and Left arrow keys to expand and collapse them. Press Space to select an item, or Enter to open its file. Use + and - to zoom, and 0 to fit the hierarchy to the window.": "Select an item to see its details. To open its file, double-click the item, or hold Ctrl (Cmd on macOS) and select it. With a keyboard, use the Up and Down arrow keys to move between items, and the Right and Left arrow keys to expand and collapse them. Press Space to select an item, or Enter to open its file. Use + and - to zoom, and 0 to fit the hierarchy to the window.",
+  "Select an item to highlight its connections. To open its file, double-click the item, or hold Ctrl (Cmd on macOS) and select it. With a keyboard, use the arrow keys to move between nearby items, and Page Up and Page Down to move through all items. Press Space to select an item, or Enter to open its file. Use + and - to zoom, and 0 to fit the graph to the window.": "Select an item to highlight its connections. To open its file, double-click the item, or hold Ctrl (Cmd on macOS) and select it. With a keyboard, use the arrow keys to move between nearby items, and Page Up and Page Down to move through all items. Press Space to select an item, or Enter to open its file. Use + and - to zoom, and 0 to fit the graph to the window.",
+  "Select an item to see its details. To open its file, double-click the item, or hold Ctrl (Cmd on macOS) and select it. With a keyboard, press Space to select an item, or Enter to open its file.": "Select an item to see its details. To open its file, double-click the item, or hold Ctrl (Cmd on macOS) and select it. With a keyboard, press Space to select an item, or Enter to open its file.",
+  "No items to show. Select more item types in the legend.": "No items to show. Select more item types in the legend.",
+  "No site metadata was found.": "No site metadata was found.",
+  "Name": "Name",
+  "Type": "Type",
+  "References": "References",
+  "Referenced by": "Referenced by",
+  "Items shown: {0} of {1}. References shown: {2}./{0}, {1}, and {2} are numbers": {
+    "message": "Items shown: {0} of {1}. References shown: {2}.",
+    "comment": [
+      "{0}, {1}, and {2} are numbers"
+    ]
+  },
+  "Matching items: {0}/{0} is a number": {
+    "message": "Matching items: {0}",
+    "comment": [
+      "{0} is a number"
+    ]
+  },
+  "Matching items in hidden types: {0}/{0} is a number. Hidden types are item types that aren't selected in the legend.": {
+    "message": "Matching items in hidden types: {0}",
+    "comment": [
+      "{0} is a number. Hidden types are item types that aren't selected in the legend."
+    ]
+  },
+  "Selected: {0}/{0} describes the selected item": {
+    "message": "Selected: {0}",
+    "comment": [
+      "{0} describes the selected item"
+    ]
+  },
+  "The site metadata couldn't be loaded.": "The site metadata couldn't be loaded.",
+  "No file is available for {0}. If the site is still loading, wait a moment, and then try again./{0} is the name of a site metadata item, such as a web page": {
+    "message": "No file is available for {0}. If the site is still loading, wait a moment, and then try again.",
+    "comment": [
+      "{0} is the name of a site metadata item, such as a web page"
+    ]
+  },
+  "Select a file to open": "Select a file to open",
   "Unable to locate website root folder.": "Unable to locate website root folder.",
   "Start creating": "Start creating",
   "Copy": "Copy",
@@ -323,9 +490,6 @@
   "Upload changes": "Upload changes",
   "The preview shown is for published changes. Please publish any pending changes to see them in the preview.": "The preview shown is for published changes. Please publish any pending changes to see them in the preview.",
   "Please login to preview the site.": "Please login to preview the site.",
-  "Enter the name of the web template": "Enter the name of the web template",
-  "Please enter a name for the web template.": "Please enter a name for the web template.",
-  "A webtemplate with the same name already exists. Please enter a different name.": "A webtemplate with the same name already exists. Please enter a different name.",
   "No page templates found": "No page templates found",
   "No webpages found": "No webpages found",
   "The selected parent page has an invalid ID. Check the webpage YAML file and try again.": "The selected parent page has an invalid ID. Check the webpage YAML file and try again.",
@@ -347,6 +511,9 @@
     ]
   },
   "Webfile(s) added successfully": "Webfile(s) added successfully",
+  "Enter the name of the web template": "Enter the name of the web template",
+  "Please enter a name for the web template.": "Please enter a name for the web template.",
+  "A webtemplate with the same name already exists. Please enter a different name.": "A webtemplate with the same name already exists. Please enter a different name.",
   "Page Template name cannot be empty.": "Page Template name cannot be empty.",
   "The selected web template has an invalid ID. Check the web template YAML file and try again.": "The selected web template has an invalid ID. Check the web template YAML file and try again.",
   "New Page Template": "New Page Template",
@@ -492,6 +659,11 @@
   "Site download failed. Please try again later.": "Site download failed. Please try again later.",
   "No differences found between the remote site and your local workspace.": "No differences found between the remote site and your local workspace.",
   "Comparing files...": "Comparing files...",
+  "Explore how the pages, templates, snippets, and other metadata in your site are connected": "Explore how the pages, templates, snippets, and other metadata in your site are connected",
+  "No Power Pages site was found. Open a folder that contains a site, and then try again.": "No Power Pages site was found. Open a folder that contains a site, and then try again.",
+  "Open folder": "Open folder",
+  "Select a site to show in the graph": "Select a site to show in the graph",
+  "The site metadata graph couldn't be opened. Try again.": "The site metadata graph couldn't be opened. Try again.",
   "Site Comparison": "Site Comparison",
   "Find differences between your remote site and local workspace": "Find differences between your remote site and local workspace",
   "Click to compare your local site with an environment": "Click to compare your local site with an environment",
@@ -687,6 +859,12 @@
     "message": "{0}: {1} (Remote ↔ Local)",
     "comment": [
       "Title for the diff editor when comparing a single file."
+    ]
+  },
+  "Some files couldn't be read, so the graph is incomplete. Check that they contain valid YAML, and then select Refresh. Files: {0}/{0} is a list of file paths. Refresh is a button in the site metadata graph.": {
+    "message": "Some files couldn't be read, so the graph is incomplete. Check that they contain valid YAML, and then select Refresh. Files: {0}",
+    "comment": [
+      "{0} is a list of file paths. Refresh is a button in the site metadata graph."
     ]
   },
   "{0} binary file(s) (e.g., images) were skipped as they cannot be displayed in the diff viewer. You can view them individually in the file tree./Message shown when binary files are skipped in the multi-diff view.": {

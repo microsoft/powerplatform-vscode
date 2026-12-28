@@ -33,7 +33,7 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 
 import webpackConfig from './webpack.config.js';
-const [nodeConfig, webConfig, webWorkerConfig] = webpackConfig;
+const [nodeConfig, webConfig, webWorkerConfig, webviewConfig] = webpackConfig;
 const distdir = path.resolve('./dist');
 const outdir = path.resolve('./out');
 const packagedir = path.resolve('./package');
@@ -64,8 +64,16 @@ function setBuildRegion() {
         .pipe(gulp.dest(path.join('src', 'common', 'telemetry-generated')));
 }
 
+// compile the script that runs inside webviews, which desktop and web share
+function compileWebview() {
+    return gulp
+        .src('src/common/metadata-graph/webview/**/*.ts')
+        .pipe(plumber()) // Added error handling
+        .pipe(gulpWebpack(webviewConfig, webpack))
+        .pipe(gulp.dest(path.resolve(`${distdir}/webview`)));
+}
 
-function compile() {
+function compileDesktopExtension() {
     return gulp
         .src('src/**/*.ts')
         .pipe(plumber()) // Added error handling
@@ -74,7 +82,7 @@ function compile() {
         .pipe(gulp.dest(distdir));
 }
 
-function compileWeb() {
+function compileWebExtension() {
     return gulp
         .src('src/web/**/*.ts')
         .pipe(plumber()) // Added error handling
@@ -82,6 +90,9 @@ function compileWeb() {
         .pipe(replace("src\\\\client\\\\lib\\\\", "src/client/lib/")) // Hacky fix: vscode-nls-dev/lib/webpack-loader uses Windows style paths when built on Windows, breaking localization on Linux & Mac
         .pipe(gulp.dest(path.resolve(`${distdir}/web`)));
 }
+
+const compile = gulp.series(compileDesktopExtension, compileWebview);
+const compileWeb = gulp.series(compileWebExtension, compileWebview);
 
 // compile the web worker for vscode for web
 function compileWorker() {
@@ -190,6 +201,7 @@ async function testUnitTests() {
         '--ui', 'bdd',
         'src/server/test/unit/**/*.ts',
         'src/client/test/unit/**/*.ts',
+        'src/common/test/unit/**/*.ts',
         'src/debugger/test/unit/**/*.ts',
         'src/web/client/test/unit/**/*.ts',
     ];
@@ -395,9 +407,10 @@ const recompile = gulp.series(
     translationsExport,
     translationsImport,
     setBuildRegion,
-    compile,
-    compileWeb,
+    compileDesktopExtension,
+    compileWebExtension,
     compileWorker,
+    compileWebview,
 );
 
 const dist = gulp.series(

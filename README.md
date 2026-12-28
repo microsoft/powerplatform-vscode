@@ -28,6 +28,7 @@ Installing this extension automatically provides the latest Power Platform CLI i
   Changes take effect without reloading VS Code.
   VS Code's **Editor: Inlay Hints** setting also controls hint visibility.
 - **Actions Hub** — A centralized tree view for managing Power Pages sites: download, upload, preview, and open sites in Power Pages Studio.
+- **Site Metadata Graph** - Explore how the pages, templates, snippets, and other metadata in your site are connected, including references in Liquid, in an interactive, keyboard-accessible hierarchy, graph, or list. Select an item to highlight its connections, or double-click it to open its file. Available in the Actions Hub on desktop and in Power Pages Actions in VS Code for the Web.
 - **Site Comparison** — Compare local site files against the cloud environment with a full metadata diff view (tree or list), including HTML report generation and import/export.
 - **File Creation Wizards** — Scaffold new webpages, web templates, content snippets, page templates, and web files from the command palette.
 - **Bootstrap Diff** — Identify differences between your portal templates and the latest bootstrap updates.

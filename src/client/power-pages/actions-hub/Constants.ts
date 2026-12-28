@@ -19,6 +19,7 @@ export const Constants = {
         NO_SITES: "noSites",
         ACCOUNT_MISMATCH: "accountMismatch",
         LOGIN_PROMPT: "loginPrompt",
+        METADATA_GRAPH: "metadataGraph",
         METADATA_DIFF_GROUP: "metadataDiffGroup",
         METADATA_DIFF_GROUP_WITH_RESULTS: "metadataDiffGroupWithResults",
         METADATA_DIFF_SITE: "metadataDiffSite",
@@ -32,6 +33,7 @@ export const Constants = {
         METADATA_DIFF_WELCOME_DESCRIPTION: "metadataDiffWelcomeDescription",
     },
     Commands: {
+        SHOW_METADATA_GRAPH: "microsoft.powerplatform.pages.actionsHub.showMetadataGraph",
         METADATA_DIFF_OPEN_FILE: "microsoft.powerplatform.pages.actionsHub.metadataDiff.openFile",
         METADATA_DIFF_OPEN_ALL: "microsoft.powerplatform.pages.actionsHub.metadataDiff.openAll",
         METADATA_DIFF_CLEAR: "microsoft.powerplatform.pages.actionsHub.metadataDiff.clear",
@@ -56,6 +58,7 @@ export const Constants = {
         SITE_GROUP: vscode.ThemeIcon.Folder,
         OTHER_SITES: new vscode.ThemeIcon('archive'),
         TOOLS: new vscode.ThemeIcon('tools'),
+        METADATA_GRAPH: new vscode.ThemeIcon('type-hierarchy'),
         METADATA_DIFF_GROUP: new vscode.ThemeIcon('diff'),
         METADATA_DIFF_FOLDER: vscode.ThemeIcon.Folder,
     },
@@ -186,6 +189,12 @@ export const Constants = {
         COMPARE_WITH_LOCAL_SITE_DOWNLOAD_FAILED: vscode.l10n.t("Site download failed. Please try again later."),
         NO_DIFFERENCES_FOUND: vscode.l10n.t("No differences found between the remote site and your local workspace."),
         COMPARING_FILES: vscode.l10n.t("Comparing files..."),
+        METADATA_GRAPH: vscode.l10n.t("Site metadata graph"),
+        METADATA_GRAPH_TOOLTIP: vscode.l10n.t("Explore how the pages, templates, snippets, and other metadata in your site are connected"),
+        METADATA_GRAPH_NO_SITE: vscode.l10n.t("No Power Pages site was found. Open a folder that contains a site, and then try again."),
+        METADATA_GRAPH_OPEN_FOLDER: vscode.l10n.t("Open folder"),
+        METADATA_GRAPH_SELECT_SITE: vscode.l10n.t("Select a site to show in the graph"),
+        METADATA_GRAPH_FAILED: vscode.l10n.t("The site metadata graph couldn't be opened. Try again."),
         METADATA_DIFF_GROUP: vscode.l10n.t("Site Comparison"),
         METADATA_DIFF_WELCOME_DESCRIPTION: vscode.l10n.t("Find differences between your remote site and local workspace"),
         METADATA_DIFF_WELCOME_TOOLTIP_WITH_SITE: vscode.l10n.t("Click to compare your local site with an environment"),
@@ -443,6 +452,15 @@ export const Constants = {
                 comment: ["Title for the diff editor when comparing a single file."]
             }),
         /**
+         * Returns the warning for metadata files that couldn't be included in the graph
+         */
+        METADATA_GRAPH_UNREADABLE_FILES: (files: string[]) =>
+            vscode.l10n.t({
+                message: "Some files couldn't be read, so the graph is incomplete. Check that they contain valid YAML, and then select Refresh. Files: {0}",
+                args: [files.join(", ")],
+                comment: ["{0} is a list of file paths. Refresh is a button in the site metadata graph."]
+            }),
+        /**
          * Returns the message for skipped binary files
          */
         METADATA_DIFF_BINARY_FILES_SKIPPED: (count: number) =>
@@ -684,6 +702,10 @@ export const Constants = {
         ACTIONS_HUB_COMPARE_WITH_LOCAL_DOWNLOAD_FAILED: "ActionsHubCompareWithLocalDownloadFailed",
         ACTIONS_HUB_COMPARE_WITH_LOCAL_COMPLETED: "ActionsHubCompareWithLocalCompleted",
         ACTIONS_HUB_COMPARE_WITH_LOCAL_NO_DIFFERENCES: "ActionsHubCompareWithLocalNoDifferences",
+        ACTIONS_HUB_METADATA_GRAPH_CALLED: "ActionsHubMetadataGraphCalled",
+        ACTIONS_HUB_METADATA_GRAPH_LOADED: "ActionsHubMetadataGraphLoaded",
+        ACTIONS_HUB_METADATA_GRAPH_FAILED: "ActionsHubMetadataGraphFailed",
+        ACTIONS_HUB_METADATA_GRAPH_FILE_OPENED: "ActionsHubMetadataGraphFileOpened",
         ACTIONS_HUB_METADATA_DIFF_OPEN_FILE: "ActionsHubMetadataDiffOpenFile",
         ACTIONS_HUB_METADATA_DIFF_OPEN_ALL: "ActionsHubMetadataDiffOpenAll",
         ACTIONS_HUB_METADATA_DIFF_CLEAR: "ActionsHubMetadataDiffClear",

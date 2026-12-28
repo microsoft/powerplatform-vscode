@@ -8,6 +8,7 @@ import * as sinon from "sinon";
 import { expect } from "chai";
 import { ActionsHubTreeItem } from "../../../../../power-pages/actions-hub/tree-items/ActionsHubTreeItem";
 import { ToolsGroupTreeItem } from "../../../../../power-pages/actions-hub/tree-items/ToolsGroupTreeItem";
+import { MetadataGraphTreeItem } from "../../../../../power-pages/actions-hub/tree-items/MetadataGraphTreeItem";
 import { MetadataDiffGroupTreeItem } from "../../../../../power-pages/actions-hub/tree-items/metadata-diff/MetadataDiffGroupTreeItem";
 import * as ActionsHubModule from "../../../../../power-pages/actions-hub/ActionsHub";
 
@@ -57,8 +58,9 @@ describe('ToolsGroupTreeItem', () => {
         expect(treeItem.contextValue).to.be.equal("toolsGroup");
     });
 
-    it('should return empty children array when metadata diff is disabled', () => {
+    it('should return empty children array when every tool is disabled', () => {
         sandbox.stub(ActionsHubModule.ActionsHub, 'isMetadataDiffEnabled').returns(false);
+        sandbox.stub(ActionsHubModule.ActionsHub, 'isMetadataGraphEnabled').returns(false);
         const treeItem = new ToolsGroupTreeItem();
 
         expect(treeItem.getChildren()).to.be.an('array').that.is.empty;
@@ -66,11 +68,24 @@ describe('ToolsGroupTreeItem', () => {
 
     it('should return MetadataDiffGroupTreeItem when metadata diff is enabled', () => {
         sandbox.stub(ActionsHubModule.ActionsHub, 'isMetadataDiffEnabled').returns(true);
+        sandbox.stub(ActionsHubModule.ActionsHub, 'isMetadataGraphEnabled').returns(false);
         const treeItem = new ToolsGroupTreeItem();
 
         const children = treeItem.getChildren();
 
         expect(children).to.have.lengthOf(1);
         expect(children[0]).to.be.instanceOf(MetadataDiffGroupTreeItem);
+    });
+
+    it('should show the metadata graph above site comparison', () => {
+        sandbox.stub(ActionsHubModule.ActionsHub, 'isMetadataDiffEnabled').returns(true);
+        sandbox.stub(ActionsHubModule.ActionsHub, 'isMetadataGraphEnabled').returns(true);
+
+        const children = new ToolsGroupTreeItem().getChildren();
+
+        expect(children).to.have.lengthOf(2);
+        expect(children[0]).to.be.instanceOf(MetadataGraphTreeItem);
+        expect(children[0].command?.command).to.equal("microsoft.powerplatform.pages.actionsHub.showMetadataGraph");
+        expect(children[1]).to.be.instanceOf(MetadataDiffGroupTreeItem);
     });
 });

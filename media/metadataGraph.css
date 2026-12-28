@@ -1,0 +1,825 @@
+/*
+ * Copyright (c) Microsoft Corporation. All rights reserved.
+ * Licensed under the MIT License. See License.txt in the project root for license information.
+ */
+
+/*
+ * Node colors are based on the file icon theme. They have at least 4.5:1 contrast with both the icon drawn inside
+ * the node and the editor background. The icon identifies the type, so color is never the only cue.
+ */
+:root {
+    --edge: #6e6e6e;
+    /* For what isn't related to the selected item. At least 3:1 contrast with the editor background, and 4.5:1 for text. */
+    --muted: #868686;
+    --muted-text: #6b6b6b;
+    --edge-highlighted: #005fb8;
+    --node-icon: #ffffff;
+    --website: #8902b8;
+    --web-page: #2943ff;
+    --page-template: #7a6500;
+    --web-template: #7a3cf0;
+    --content-snippet: #0f6fb5;
+    --web-file: #b34a00;
+    --basic-form: #0c767d;
+    --advanced-form: #5a55c7;
+    --advanced-form-step: #5d6385;
+    --list: #0a7a4b;
+    --web-link-set: #a8258f;
+    --site-marker: #c5303d;
+    --site-setting: #3a7560;
+    --table-permission: #00718f;
+    --web-role: #3a56a8;
+    --server-logic: #7d5a1e;
+    --other: #616161;
+}
+
+body.vscode-dark,
+body.vscode-high-contrast:not(.vscode-high-contrast-light) {
+    --node-icon: #000000;
+    --website: #cc78d6;
+    --web-page: #54adff;
+    --page-template: #f2c700;
+    --web-template: #b5a1ff;
+    --content-snippet: #15c6f4;
+    --web-file: #ff9a52;
+    --basic-form: #00dbbc;
+    --advanced-form: #8fa2ff;
+    --advanced-form-step: #c3cdff;
+    --list: #5bd667;
+    --web-link-set: #f08fd0;
+    --site-marker: #ff8080;
+    --site-setting: #8fd9c4;
+    --table-permission: #7ab8cc;
+    --web-role: #a5e3f7;
+    --server-logic: #d9b98a;
+    --other: #c8c8c8;
+}
+
+body.vscode-dark {
+    --edge: #8c8c8c;
+    --muted: #767676;
+    --muted-text: #909090;
+    --edge-highlighted: #4daafc;
+}
+
+body.vscode-high-contrast {
+    --edge: var(--vscode-editor-foreground);
+    --edge-highlighted: var(--vscode-focusBorder);
+}
+
+.type-website { --node-color: var(--website); }
+.type-webPage { --node-color: var(--web-page); }
+.type-pageTemplate { --node-color: var(--page-template); }
+.type-webTemplate { --node-color: var(--web-template); }
+.type-contentSnippet { --node-color: var(--content-snippet); }
+.type-webFile { --node-color: var(--web-file); }
+.type-basicForm { --node-color: var(--basic-form); }
+.type-advancedForm { --node-color: var(--advanced-form); }
+.type-advancedFormStep { --node-color: var(--advanced-form-step); }
+.type-list { --node-color: var(--list); }
+.type-webLinkSet { --node-color: var(--web-link-set); }
+.type-siteMarker { --node-color: var(--site-marker); }
+.type-siteSetting { --node-color: var(--site-setting); }
+.type-tablePermission { --node-color: var(--table-permission); }
+.type-webRole { --node-color: var(--web-role); }
+.type-serverLogic { --node-color: var(--server-logic); }
+.type-other { --node-color: var(--other); }
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden],
+.hidden {
+    display: none !important;
+}
+
+html,
+body,
+main {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    color: var(--vscode-editor-foreground);
+    background: var(--vscode-editor-background);
+    font-family: var(--vscode-font-family);
+    font-size: var(--vscode-font-size);
+}
+
+main {
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    padding: 12px 16px 8px;
+    border-bottom: 1px solid var(--vscode-panel-border, var(--vscode-contrastBorder, transparent));
+}
+
+h1,
+h2,
+h3 {
+    margin: 0 0 8px;
+    font-weight: 600;
+}
+
+h1 {
+    font-size: 1.4em;
+}
+
+h2 {
+    font-size: 1.15em;
+}
+
+h3 {
+    font-size: 1em;
+    margin-top: 16px;
+}
+
+p {
+    margin: 0 0 8px;
+}
+
+button,
+input[type="search"],
+select {
+    min-height: 26px;
+    padding: 3px 10px;
+    font: inherit;
+    border: 1px solid var(--vscode-contrastBorder, transparent);
+    border-radius: 2px;
+}
+
+button {
+    border-color: var(--vscode-button-border, var(--vscode-contrastBorder, transparent));
+    color: var(--vscode-button-secondaryForeground);
+    background: var(--vscode-button-secondaryBackground);
+    cursor: pointer;
+}
+
+button:hover {
+    background: var(--vscode-button-secondaryHoverBackground);
+}
+
+button.primary,
+button[aria-pressed="true"] {
+    color: var(--vscode-button-foreground);
+    background: var(--vscode-button-background);
+}
+
+button[aria-pressed="true"] {
+    text-decoration: underline;
+}
+
+button.link {
+    padding: 2px 0;
+    text-align: start;
+    overflow-wrap: anywhere;
+    color: var(--vscode-textLink-foreground);
+    background: none;
+    border-color: transparent;
+    text-decoration: underline;
+}
+
+input[type="search"],
+select {
+    color: var(--vscode-input-foreground);
+    background: var(--vscode-input-background);
+    /* Many themes have input borders that are too faint to see. */
+    border-color: var(--vscode-contrastBorder, var(--edge));
+}
+
+select {
+    color: var(--vscode-dropdown-foreground);
+    background: var(--vscode-dropdown-background);
+    max-width: 100%;
+}
+
+:focus-visible {
+    outline: 2px solid var(--vscode-focusBorder);
+    outline-offset: 2px;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.toolbar,
+.group,
+.search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.toolbar {
+    gap: 8px 20px;
+}
+
+.search input {
+    width: 220px;
+    max-width: 100%;
+}
+
+.summary {
+    margin: 8px 0 0;
+}
+
+.warning {
+    margin: 8px 0;
+    padding: 6px 10px;
+    border-inline-start: 3px solid var(--vscode-editorWarning-foreground, currentColor);
+}
+
+.workspace {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(230px, 300px);
+}
+
+.side {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-inline-start: 1px solid var(--vscode-panel-border, var(--vscode-contrastBorder, transparent));
+}
+
+.panel {
+    padding: 12px 16px;
+    overflow: auto;
+}
+
+.details {
+    flex: none;
+    max-height: 60%;
+}
+
+.legend {
+    flex: 1;
+    min-height: 0;
+    border-top: 1px solid var(--vscode-panel-border, var(--vscode-contrastBorder, transparent));
+}
+
+fieldset {
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+fieldset legend {
+    padding: 0;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 26px;
+    margin: 0;
+}
+
+.options {
+    margin-top: 6px;
+}
+
+.legend > .option {
+    margin-bottom: 12px;
+}
+
+.swatch {
+    flex: none;
+    width: 24px;
+    height: 24px;
+}
+
+.line {
+    flex: none;
+    width: 24px;
+    height: 10px;
+}
+
+.item-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 0;
+    overflow-wrap: anywhere;
+}
+
+.item-name span,
+.details li > div {
+    min-width: 0;
+}
+
+.field {
+    margin-top: 12px;
+}
+
+.field label {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.details ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.details li {
+    display: flex;
+    gap: 8px;
+    padding: 4px 0;
+}
+
+.secondary {
+    color: var(--vscode-descriptionForeground);
+}
+
+code {
+    font-family: var(--vscode-editor-font-family);
+    overflow-wrap: anywhere;
+}
+
+.canvas {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.help {
+    margin: 0;
+    padding: 6px 12px;
+    color: var(--vscode-descriptionForeground);
+    border-top: 1px solid var(--vscode-panel-border, var(--vscode-contrastBorder, transparent));
+}
+
+.message {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    text-align: center;
+    background: var(--vscode-editor-background);
+}
+
+.list {
+    flex: 1;
+    overflow: auto;
+    /* Keeps the item that has focus out from under the column headings. */
+    scroll-padding-top: 6em;
+}
+
+.hierarchy {
+    --indent: 48px;
+    /* Distance from the top of a branch to the line that connects it. */
+    --line-top: 28px;
+    --line-width: 1.5px;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+
+.tree {
+    width: max-content;
+    padding: 12px 24px;
+}
+
+.tree,
+.tree ul {
+    margin: 0;
+    list-style: none;
+}
+
+.tree ul {
+    position: relative;
+    /* Offsets the padding of the branch, so that items line up with the card on their left. */
+    margin: -4px 0;
+    padding: 0 0 0 var(--indent);
+}
+
+.branch {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    padding: 4px 0;
+}
+
+/* From an expanded card to the line that its items share. */
+.tree ul::before {
+    content: "";
+    position: absolute;
+    top: var(--line-top);
+    left: 0;
+    width: calc(var(--indent) / 2);
+    border-top: var(--line-width) solid var(--edge);
+}
+
+/* From the shared line to each item. */
+.tree ul > .branch::before {
+    content: "";
+    position: absolute;
+    top: var(--line-top);
+    left: calc(var(--indent) / -2);
+    width: calc(var(--indent) / 2);
+    border-top: var(--line-width) solid var(--edge);
+}
+
+.tree ul > .branch.content::before {
+    border-top-style: dashed;
+}
+
+/* The line that items share. It starts at the first item and ends at the last one. */
+.tree ul > .branch::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--indent) / -2);
+    border-left: var(--line-width) solid var(--edge);
+}
+
+.tree ul > .branch:first-child::after {
+    top: var(--line-top);
+}
+
+.tree ul > .branch:last-child::after {
+    bottom: auto;
+    height: var(--line-top);
+}
+
+.tree ul > .branch:only-child::after {
+    display: none;
+}
+
+.card {
+    /* Keeps the focus outline in view when the hierarchy scrolls to a card. */
+    scroll-margin: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    max-width: 280px;
+    padding: 6px 10px;
+    border: 1px solid var(--node-color);
+    border-inline-start-width: 4px;
+    border-radius: 4px;
+    background: var(--vscode-editor-background);
+    cursor: pointer;
+}
+
+.card:hover {
+    background: var(--vscode-list-hoverBackground, var(--vscode-editor-background));
+}
+
+.card.missing {
+    border-style: dashed;
+}
+
+.card.type-group .card-name {
+    font-weight: normal;
+}
+
+/* Shows more of a long list. It isn't an item, so it has no item color. */
+.card.more {
+    --node-color: var(--edge);
+    min-height: 32px;
+}
+
+.more-items {
+    margin: 8px 12px;
+}
+
+.card.selected {
+    background: var(--vscode-editor-background);
+    box-shadow: 0 0 0 2px var(--node-color);
+}
+
+.card.match {
+    box-shadow: 0 0 0 2px var(--edge-highlighted);
+}
+
+.card.selected.match {
+    box-shadow: 0 0 0 2px var(--vscode-editor-background), 0 0 0 6px var(--edge-highlighted);
+}
+
+.card:focus-visible {
+    outline: 3px solid var(--vscode-focusBorder);
+    outline-offset: 3px;
+}
+
+.card-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.card-name {
+    display: block;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.card-type {
+    display: block;
+    color: var(--vscode-descriptionForeground);
+}
+
+.toggle {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0 6px;
+    margin-inline-end: -4px;
+    border: 1px solid var(--edge);
+    border-radius: 14px;
+}
+
+.toggle:hover {
+    border-color: var(--edge-highlighted);
+}
+
+/* The number of items is part of the card's hidden text, so screen readers skip these. */
+.toggle::before {
+    content: attr(data-count) / "";
+}
+
+.toggle::after {
+    content: "" / "";
+    width: 6px;
+    height: 6px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(-45deg);
+}
+
+.card[aria-expanded="true"] .toggle::after {
+    transform: rotate(135deg);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 4px 12px;
+    text-align: start;
+    font-weight: normal;
+    border-bottom: 1px solid var(--vscode-panel-border, var(--vscode-contrastBorder, transparent));
+}
+
+/* In a narrow window, the table scrolls instead of splitting names in the middle of a word. */
+tbody th {
+    min-width: 10em;
+}
+
+thead th {
+    position: sticky;
+    top: 0;
+    font-weight: 600;
+    background: var(--vscode-editor-background);
+}
+
+tr.selected th {
+    border-inline-start: 3px solid var(--vscode-focusBorder);
+    font-weight: 600;
+}
+
+.type-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.graph {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+.graph.dragging {
+    cursor: grabbing;
+}
+
+.edge {
+    fill: none;
+    stroke: var(--edge);
+    stroke-width: 1.5;
+}
+
+.edge.content {
+    stroke-dasharray: 5 4;
+}
+
+.edge.highlighted {
+    stroke: var(--edge-highlighted);
+    stroke-width: 3;
+}
+
+.arrow {
+    fill: var(--edge);
+}
+
+.arrow-highlighted {
+    fill: var(--edge-highlighted);
+}
+
+.arrow-muted {
+    fill: var(--muted);
+}
+
+.node {
+    outline: none;
+}
+
+.graph .node {
+    cursor: pointer;
+}
+
+.node .shape {
+    fill: var(--node-color);
+    stroke: var(--node-color);
+    stroke-width: 2;
+}
+
+.node.missing .shape {
+    fill: var(--vscode-editor-background);
+    stroke-dasharray: 4 3;
+}
+
+.symbols {
+    position: absolute;
+    width: 0;
+    height: 0;
+}
+
+.node {
+    --icon-color: var(--node-icon);
+}
+
+.node.missing {
+    --icon-color: var(--node-color);
+}
+
+.icon {
+    fill: var(--icon-color);
+}
+
+.node .label {
+    fill: var(--vscode-editor-foreground);
+    font-size: var(--label-size, 12px);
+    text-anchor: middle;
+    paint-order: stroke;
+    stroke: var(--vscode-editor-background);
+    stroke-width: 3px;
+}
+
+.node .focus-ring {
+    fill: none;
+    stroke: none;
+    stroke-width: 3;
+}
+
+.graph .node:hover .focus-ring {
+    stroke: var(--node-color);
+    stroke-width: 2;
+}
+
+.node[aria-selected="true"] .focus-ring {
+    stroke: var(--vscode-editor-foreground);
+}
+
+.node:focus-visible .focus-ring {
+    stroke: var(--vscode-focusBorder);
+    stroke-width: 5;
+}
+
+.graph.zoomed-out .node:not(.hub, .highlighted, :focus, :hover) .label,
+.graph.zoomed-out.names-dismissed .node:not(.hub, .highlighted) .label {
+    display: none;
+}
+
+/* Unrelated items become gray outlines. Making them transparent would leave too little contrast. */
+body:not(.vscode-high-contrast) .graph.has-highlight .node:not(.highlighted, :focus, :hover) {
+    --icon-color: var(--muted);
+}
+
+body:not(.vscode-high-contrast) .graph.has-highlight .node:not(.highlighted, :focus, :hover) .shape {
+    fill: var(--vscode-editor-background);
+    stroke: var(--muted);
+    stroke-width: 1.5;
+}
+
+body:not(.vscode-high-contrast) .graph.has-highlight .node:not(.highlighted, :focus, :hover) .label {
+    fill: var(--muted-text);
+}
+
+body:not(.vscode-high-contrast) .graph.has-highlight .edge:not(.highlighted) {
+    stroke: var(--muted);
+    stroke-width: 1;
+}
+
+/*
+ * With thousands of items, unrelated items and lines would cover the related ones. Items stay visible as outlines,
+ * and their names appear on hover and focus.
+ */
+body .graph.crowded.has-highlight .node:not(.highlighted, :focus, :hover) .shape {
+    fill: none;
+}
+
+body .graph.crowded.has-highlight .node:not(.highlighted, :focus, :hover) .label,
+body .graph.crowded.has-highlight .edge:not(.highlighted) {
+    display: none;
+}
+
+/* High-contrast themes keep their colors, and outline the related items instead. */
+body.vscode-high-contrast .graph.has-highlight .node.highlighted:not(:focus) .focus-ring {
+    stroke: var(--edge-highlighted);
+}
+
+/* Keeps the graph usable beside an open file and at high zoom levels. */
+@media (max-width: 640px) {
+    main {
+        height: auto;
+    }
+
+    .workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .canvas {
+        height: 65vh;
+        min-height: 300px;
+    }
+
+    .side {
+        border: 0;
+        border-top: 1px solid var(--vscode-panel-border, var(--vscode-contrastBorder, transparent));
+    }
+
+    .details {
+        max-height: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .graph,
+    .hierarchy,
+    .swatch,
+    .line {
+        --edge: CanvasText;
+        --edge-highlighted: Highlight;
+    }
+
+    .graph,
+    .swatch,
+    .line {
+        forced-color-adjust: none;
+    }
+
+    /* Shadows aren't drawn in this mode. */
+    .card.selected,
+    .card.match {
+        outline: 2px solid Highlight;
+    }
+
+    .card.selected.match {
+        outline-width: 5px;
+    }
+
+    .node .label {
+        fill: CanvasText;
+        stroke: Canvas;
+    }
+
+    .node:focus-visible .focus-ring {
+        stroke: Highlight;
+    }
+}

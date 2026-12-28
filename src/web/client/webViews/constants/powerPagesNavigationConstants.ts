@@ -11,13 +11,15 @@ export const PowerPagesNavigationConstants = {
     commands: {
         RUNTIME_PREVIEW: 'powerpages.powerPagesFileExplorer.powerPagesRuntimePreview',
         BACK_TO_STUDIO: 'powerpages.powerPagesFileExplorer.backToStudio',
-        OPEN_IN_DESKTOP: 'powerpages.powerPagesFileExplorer.openInDesktop'
+        OPEN_IN_DESKTOP: 'powerpages.powerPagesFileExplorer.openInDesktop',
+        SHOW_METADATA_GRAPH: 'powerpages.powerPagesFileExplorer.showMetadataGraph'
     },
     icons: {
         PREVIEW_SITE: 'previewSite.svg',
         POWER_PAGES: 'powerPages.svg',
         DESKTOP: 'desktop.svg',
-        THEME_VARIANTS: ['desktop', 'powerPages', 'previewSite']
+        METADATA_GRAPH: 'metadataGraph.svg',
+        THEME_VARIANTS: ['desktop', 'powerPages', 'previewSite', 'metadataGraph']
     },
     paths: {
         ASSETS: 'src/web/client/assets',
@@ -57,6 +59,7 @@ export const PowerPagesNavigationConstants = {
         PREVIEW_SITE: vscode.l10n.t("Preview site"),
         OPEN_IN_POWER_PAGES_STUDIO: vscode.l10n.t("Open in Power Pages studio"),
         OPEN_IN_VS_CODE_DESKTOP: vscode.l10n.t("Open in VS Code Desktop"),
+        METADATA_GRAPH: vscode.l10n.t("Site metadata graph"),
         PREVIEW_SITE_URL_INVALID: vscode.l10n.t("Preview site URL is not valid"),
         OPENING_PREVIEW_SITE: vscode.l10n.t("Opening preview site..."),
         POWER_PAGES_STUDIO_URL_NOT_AVAILABLE: vscode.l10n.t("Power Pages studio URL is not available"),

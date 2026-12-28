@@ -1,0 +1,10 @@
+{
+  "extends": "../../../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "../../../",
+    "lib": ["es2020", "DOM", "DOM.Iterable"],
+    "types": ["vscode-webview"]
+  },
+  "include": ["."],
+  "exclude": []
+}

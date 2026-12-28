@@ -1,0 +1,84 @@
+/*
+ * Copyright (c) Microsoft Corporation. All rights reserved.
+ * Licensed under the MIT License. See License.txt in the project root for license information.
+ */
+
+import { expect } from "chai";
+import * as fs from "fs";
+import * as os from "os";
+import * as path from "path";
+import { readSiteMetadata } from "../../power-pages/actions-hub/handlers/metadata-graph/readSiteMetadata";
+
+describe("readSiteMetadata", () => {
+    let siteFolder: string;
+
+    const writeFiles = (files: Record<string, string>) => Object.entries(files).forEach(([file, content]) => {
+        const filePath = path.join(siteFolder, file);
+        fs.mkdirSync(path.dirname(filePath), { recursive: true });
+        fs.writeFileSync(filePath, content);
+    });
+
+    beforeEach(() => {
+        siteFolder = fs.mkdtempSync(path.join(os.tmpdir(), "site-metadata-"));
+    });
+
+    afterEach(() => {
+        fs.rmSync(siteFolder, { recursive: true, force: true });
+    });
+
+    it("should read records with the content files that belong to them", async () => {
+        writeFiles({
+            "web-pages/home/Home.webpage.yml": "adx_webpageid: root\nadx_name: Home",
+            "web-pages/home/Home.webpage.copy.html": "root copy",
+            "web-pages/home/Home.en-US.webpage.yml": "adx_webpageid: localized\nadx_name: Home",
+            "web-pages/home/Home.en-US.webpage.copy.html": "localized copy",
+            "web-files/theme.css": "body {}",
+            "web-files/theme.css.webfile.yml": "adx_webfileid: file\nadx_name: theme.css",
+            "server-logics/validate/validate.js": "function get() {}",
+            "server-logics/validate/validate.serverlogic.yml": "adx_serverlogicid: logic\nadx_name: validate",
+            "sitemarker.yml": "- adx_sitemarkerid: one\n  adx_name: One\n- adx_sitemarkerid: two\n  adx_name: Two",
+            "webpagerule.yml": "- adx_name: Members only",
+            ".portalconfig/contoso-manifest.yml": "- RecordId: ignored"
+        });
+
+        const { records, filesByRecordId, unreadableFiles } = await readSiteMetadata(siteFolder);
+
+        expect(records.map(({ type, name, contents }) => ({ type, name, contents }))).to.have.deep.members([
+            { type: "webPage", name: "Home", contents: ["root copy"] },
+            { type: "webPage", name: "Home", contents: ["localized copy"] },
+            { type: "webFile", name: "theme.css", contents: [] },
+            { type: "serverLogic", name: "validate", contents: ["function get() {}"] },
+            { type: "siteMarker", name: "One", contents: [] },
+            { type: "siteMarker", name: "Two", contents: [] },
+            { type: "other", name: "Members only", contents: [] }
+        ]);
+        expect(filesByRecordId.get("file")).to.deep.equal(
+            ["theme.css", "theme.css.webfile.yml"].map(file => path.join(siteFolder, "web-files", file)));
+        expect(unreadableFiles).to.deep.equal([]);
+    });
+
+    it("should leave out the source code of single-page application sites", async () => {
+        writeFiles({
+            "website.yml": "id: site\nname: Contoso",
+            "web-files/index.html/index.html": "<div id=root></div>",
+            "web-files/index.html/index.html.webfile.yml": "id: file\nname: index.html",
+            "source-files/App.tsx.sourcefile.yml": "id: source\nname: App.tsx\npartialurl: src/App.tsx"
+        });
+
+        const { records } = await readSiteMetadata(siteFolder);
+
+        expect(records.map(({ name }) => name)).to.have.members(["Contoso", "index.html"]);
+    });
+
+    it("should report files that aren't valid YAML and read the rest", async () => {
+        writeFiles({
+            "webrole.yml": "- adx_webroleid: role\n  adx_name: Members",
+            "lists/Broken.list.yml": "adx_name: \"not closed\n  : ["
+        });
+
+        const { records, unreadableFiles } = await readSiteMetadata(siteFolder);
+
+        expect(records.map(({ name }) => name)).to.deep.equal(["Members"]);
+        expect(unreadableFiles).to.deep.equal([path.join("lists", "Broken.list.yml")]);
+    });
+});
