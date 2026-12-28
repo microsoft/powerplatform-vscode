@@ -23,6 +23,7 @@ import {
     shouldEnableDebugger,
 } from "../debugger";
 import { handleFileSystemCallbacks } from "./power-pages/fileSystemCallbacks";
+import { initializeMetadataInlayHints } from "./power-pages/MetadataInlayHintsProvider";
 import { readUserSettings } from "./telemetry/localfileusersettings";
 import { initializeGenerator } from "./power-pages/create/CreateCommandWrapper";
 import { disposeDiagnostics } from "./power-pages/validationDiagnostics";
@@ -129,6 +130,7 @@ export async function activate(
     void authenticateUserInVSCode();
 
     const websiteWatcher = vscode.workspace.createFileSystemWatcher(`**/${WEBSITE_YML}`, false, true, false);
+    initializeMetadataInlayHints(context, websiteWatcher);
     _context.subscriptions.push(
         websiteWatcher,
         websiteWatcher.onDidCreate(PortalWebView.updatePreviewContext),
