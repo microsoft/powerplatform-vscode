@@ -11,6 +11,7 @@ import { getBackToStudioURL, getValidWebsitePreviewUrl } from '../utilities/comm
 import { webExtensionTelemetryEventNames } from '../../../common/OneDSLoggerTelemetry/web/client/webExtensionTelemetryEvents';
 import { PowerPagesNavigationConstants } from './constants/powerPagesNavigationConstants';
 import { EnableMetadataGraph, EnableOpenInDesktop } from '../../../common/ecs-features/ecsFeatureGates';
+import { METADATA_GRAPH_ICON } from '../../../common/metadata-graph/metadataGraphIcon';
 import { ECSFeaturesClient } from '../../../common/ecs-features/ecsFeatureClient';
 import { formatHttpErrorMessage } from '../utilities/errorHandlerUtil';
 
@@ -66,7 +67,7 @@ export class PowerPagesNavigationProvider implements vscode.TreeDataProvider<Pow
                 title: PowerPagesNavigationConstants.messages.METADATA_GRAPH,
                 arguments: []
             },
-            PowerPagesNavigationConstants.icons.METADATA_GRAPH);
+            METADATA_GRAPH_ICON);
 
         // Check if open in desktop is enabled via ECS flag
         const isOpenInDesktopEnabled = ECSFeaturesClient.getConfig(EnableOpenInDesktop).enableOpenInDesktop;
@@ -383,13 +384,13 @@ export class PowerPagesNode extends vscode.TreeItem {
     constructor(
         public readonly label: string,
         public readonly command: vscode.Command,
-        public readonly svgFileName: string
+        public readonly icon: string | vscode.ThemeIcon
     ) {
         super(label, vscode.TreeItemCollapsibleState.None);
 
         this.tooltip = this.label;
         this.command = command;
-        this.iconPath = this.getIconPath(svgFileName);
+        this.iconPath = typeof icon === 'string' ? this.getIconPath(icon) : icon;
     }
 
     getIconPath(svgFileName: string) {

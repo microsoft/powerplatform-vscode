@@ -18,8 +18,7 @@ export const PowerPagesNavigationConstants = {
         PREVIEW_SITE: 'previewSite.svg',
         POWER_PAGES: 'powerPages.svg',
         DESKTOP: 'desktop.svg',
-        METADATA_GRAPH: 'metadataGraph.svg',
-        THEME_VARIANTS: ['desktop', 'powerPages', 'previewSite', 'metadataGraph']
+        THEME_VARIANTS: ['desktop', 'powerPages', 'previewSite']
     },
     paths: {
         ASSETS: 'src/web/client/assets',

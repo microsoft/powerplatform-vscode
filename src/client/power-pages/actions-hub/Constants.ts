@@ -4,6 +4,7 @@
  */
 
 import * as vscode from "vscode";
+import { METADATA_GRAPH_ICON } from "../../../common/metadata-graph/metadataGraphIcon";
 
 export const Constants = {
     ContextValues: {
@@ -58,7 +59,7 @@ export const Constants = {
         SITE_GROUP: vscode.ThemeIcon.Folder,
         OTHER_SITES: new vscode.ThemeIcon('archive'),
         TOOLS: new vscode.ThemeIcon('tools'),
-        METADATA_GRAPH: new vscode.ThemeIcon('type-hierarchy'),
+        METADATA_GRAPH: METADATA_GRAPH_ICON,
         METADATA_DIFF_GROUP: new vscode.ThemeIcon('diff'),
         METADATA_DIFF_FOLDER: vscode.ThemeIcon.Folder,
     },

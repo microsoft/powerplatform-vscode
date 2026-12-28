@@ -7,6 +7,7 @@ import * as vscode from "vscode";
 import { getNonce } from "../utilities/Utils";
 import { IMetadataGraphResult } from "./buildMetadataGraph";
 import { getMetadataGraphHtml } from "./metadataGraphHtml";
+import { METADATA_GRAPH_ICON } from "./metadataGraphIcon";
 import { IMetadataGraphNode, MetadataGraphHostMessage, MetadataGraphWebviewMessage } from "./metadataGraphModel";
 import { getMetadataGraphStrings } from "./metadataGraphStrings";
 import { findRecordOffset, orderFiles } from "./recordFiles";
@@ -75,6 +76,8 @@ export class MetadataGraphPanel {
             panel.onDidDispose(() => this.dispose()),
             panel.webview.onDidReceiveMessage((message: MetadataGraphWebviewMessage) => this.handleMessage(message))
         );
+        // VS Code 1.107 and earlier don't support theme icons here, and show the tab without an icon.
+        panel.iconPath = METADATA_GRAPH_ICON;
         panel.webview.html = getMetadataGraphHtml({
             language: vscode.env.language,
             cspSource: panel.webview.cspSource,
