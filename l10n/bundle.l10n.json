@@ -219,14 +219,14 @@
       "{0}, {1}, and {2} are numbers"
     ]
   },
-  "Matching items: {0}/{0} is a number": {
-    "message": "Matching items: {0}",
+  "Matching items: {0}./{0} is a number": {
+    "message": "Matching items: {0}.",
     "comment": [
       "{0} is a number"
     ]
   },
-  "Matching items in hidden types: {0}/{0} is a number. Hidden types are item types that aren't selected in the legend.": {
-    "message": "Matching items in hidden types: {0}",
+  "Matching items in hidden types: {0}./{0} is a number. Hidden types are item types that aren't selected in the legend.": {
+    "message": "Matching items in hidden types: {0}.",
     "comment": [
       "{0} is a number. Hidden types are item types that aren't selected in the legend."
     ]

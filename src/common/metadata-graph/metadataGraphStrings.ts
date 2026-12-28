@@ -105,8 +105,8 @@ export function getMetadataGraphStrings() {
         referencesColumn: vscode.l10n.t("References"),
         referencedByColumn: vscode.l10n.t("Referenced by"),
         itemCount: vscode.l10n.t({ message: "Items shown: {0} of {1}. References shown: {2}.", args: ["{0}", "{1}", "{2}"], comment: ["{0}, {1}, and {2} are numbers"] }),
-        matchCount: vscode.l10n.t({ message: "Matching items: {0}", args: ["{0}"], comment: ["{0} is a number"] }),
-        hiddenMatchCount: vscode.l10n.t({ message: "Matching items in hidden types: {0}", args: ["{0}"], comment: ["{0} is a number. Hidden types are item types that aren't selected in the legend."] }),
+        matchCount: vscode.l10n.t({ message: "Matching items: {0}.", args: ["{0}"], comment: ["{0} is a number"] }),
+        hiddenMatchCount: vscode.l10n.t({ message: "Matching items in hidden types: {0}.", args: ["{0}"], comment: ["{0} is a number. Hidden types are item types that aren't selected in the legend."] }),
         selected: vscode.l10n.t({ message: "Selected: {0}", args: ["{0}"], comment: ["{0} describes the selected item"] })
     };
 }

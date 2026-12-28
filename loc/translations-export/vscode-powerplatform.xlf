@@ -936,12 +936,12 @@ The {3} represents Solution's Type (Managed or Unmanaged), but that test is loca
     <trans-unit id="++CODE++8f10b38db6f69f493504d7eca9d7f6e0c4453855fe741c99a0df61c699ad33f6">
       <source xml:lang="en">Matching Site</source>
     </trans-unit>
-    <trans-unit id="++CODE++93ae7a14c4710d972831d26f59b5abde3b5ca1e7b5af2aaabd39f58c00e94eca">
-      <source xml:lang="en">Matching items in hidden types: {0}</source>
+    <trans-unit id="++CODE++f25c3a14daaf7eee88d055565b026b4f706e674d742980d481cebca71e5859ec">
+      <source xml:lang="en">Matching items in hidden types: {0}.</source>
       <note>{0} is a number. Hidden types are item types that aren't selected in the legend.</note>
     </trans-unit>
-    <trans-unit id="++CODE++b969d61dc51f6b4c5c7ea5cf0390145ee013d4c46666b4b001e8eb851201d121">
-      <source xml:lang="en">Matching items: {0}</source>
+    <trans-unit id="++CODE++ae79c6d3d8cc79594d34edf3b3de7b839ba0cfdde3551847fe926259b2d4456a">
+      <source xml:lang="en">Matching items: {0}.</source>
       <note>{0} is a number</note>
     </trans-unit>
     <trans-unit id="++CODE++8a194d5287e3da019883144787cd5f282753f5ce892d933be0833b3818c25503">
