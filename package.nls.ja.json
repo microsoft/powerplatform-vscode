@@ -52,6 +52,7 @@
   "microsoft.powerplatform.pages.actionsHub.siteDetails.title": "サイトの詳細",
   "microsoft.powerplatform.pages.actionsHub.switchEnvironment.title": "環境の変更",
   "microsoft.powerplatform.pages.actionsHub.title": "Power Pages アクション",
+  "microsoft.powerplatform.pages.configuration.enableMetadataHints.description": "Show names, definition links, and table permission scope labels in local Power Pages YAML metadata files on VS Code Desktop.",
   "microsoft.powerplatform.pages.debugServerLogic.title": "現在のサーバー ロジック ファイルのデバッグ",
   "microsoft.powerplatform.pages.runServerLogic.title": "現在のサーバー ロジック ファイルの実行",
   "pacCLI.authPanel.clearAuthProfile.title": "認証プロファイルのクリア",

@@ -52,6 +52,7 @@
   "microsoft.powerplatform.pages.actionsHub.siteDetails.title": "Параметры сайта",
   "microsoft.powerplatform.pages.actionsHub.switchEnvironment.title": "Изменить среду",
   "microsoft.powerplatform.pages.actionsHub.title": "Действия Power Pages",
+  "microsoft.powerplatform.pages.configuration.enableMetadataHints.description": "Show names, definition links, and table permission scope labels in local Power Pages YAML metadata files on VS Code Desktop.",
   "microsoft.powerplatform.pages.debugServerLogic.title": "Отладить текущий файл логики сервера",
   "microsoft.powerplatform.pages.runServerLogic.title": "Запустить текущий файл логики сервера",
   "pacCLI.authPanel.clearAuthProfile.title": "Удаление профилей проверки подлинности",
