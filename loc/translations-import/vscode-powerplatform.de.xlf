@@ -513,7 +513,7 @@ Check the CodeQL extension panel for available queries.</source>
       </trans-unit>
       <trans-unit id="++CODE++084ed1b36f088548f3e1d435f64b8c8ba356dd5de007f66df5775be34918913a">
         <source xml:lang="en">Couldn't download the site. Check the Power Platform Tools: PAC CLI output for details.</source>
-        <target state="new">Couldn't download the site. Check the Power Platform Tools: PAC CLI output for details.</target>
+        <target state="translated">Die Website konnte nicht heruntergeladen werden. Weitere Informationen finden Sie in der Ausgabe von Power Platform Tools: PAC CLI.</target>
       </trans-unit>
       <trans-unit id="++CODE++ff00a78f2baf3706b528696e70919c4b123a4b8c7461ec1dd221b14b55e1adce">
         <source xml:lang="en">Couldn't upload the site. Check the Power Platform Tools: PAC CLI output for details.</source>
@@ -542,7 +542,7 @@ Check the CodeQL extension panel for available queries.</source>
       </trans-unit>
       <trans-unit id="++CODE++ce12bfb45ce798b77a9a13e9a99fb73fda7c7d98e26febafb862284a12a22cf8">
         <source xml:lang="en">Creating new authentication profile</source>
-        <target state="new">Creating new authentication profile</target>
+        <target state="translated">Neues Authentifizierungsprofil wird erstellt</target>
       </trans-unit>
       <trans-unit id="++CODE++446092146c92f1aa2441a29971d3844b0add13a951c45c491423f506bbe4edab">
         <source xml:lang="en">Creating {0}...</source>
@@ -740,7 +740,7 @@ Typ: {3}</target>
       </trans-unit>
       <trans-unit id="++CODE++2ad82783eb21660182ebdcbf6743d8de7cae6ffc1aa2b9c155d3d8a5de6a0010">
         <source xml:lang="en">Error creating auth profile for org</source>
-        <target state="new">Error creating auth profile for org</target>
+        <target state="translated">Fehler beim Erstellen eines Authentifizierungsprofils für die Organisation</target>
       </trans-unit>
       <trans-unit id="++CODE++56e43ff4d49e0fea0222cc642310156febd5be11505e801cfccc65c2b7ebd3b6">
         <source xml:lang="en">Error creating config file: {0}</source>
@@ -1841,7 +1841,7 @@ Organisations-ID: {3}</target>
       </trans-unit>
       <trans-unit id="++CODE++73d06d1035fd7639d0decda89bc86c61a8084c443dd76c655f154832c9c2fedd">
         <source xml:lang="en">The codeQlQuery value in powerpages.config.json isn't valid. Use a valid CodeQL query pack or a .ql or .qls file path.</source>
-        <target state="new">The codeQlQuery value in powerpages.config.json isn't valid. Use a valid CodeQL query pack or a .ql or .qls file path.</target>
+        <target state="translated">Der Wert codeQlQuery in powerpages.config.json ist ungültig. Verwenden Sie ein gültiges CodeQL-Abfragepaket oder einen Dateipfad zu einer QL- oder QLS-Datei.</target>
       </trans-unit>
       <trans-unit id="++CODE++0bc2e4918b64f82220bde3dae30dc007a45fb59c3677833fb5a0e275a3b6b54b">
         <source xml:lang="en">The extension 'Microsoft Edge Tools' is required to run this command. Do you want to install it now?</source>
@@ -1862,15 +1862,15 @@ Organisations-ID: {3}</target>
       </trans-unit>
       <trans-unit id="++CODE++86b106c225befb9dfe9562a5a1a4ba9623700f4acb5acb1a59d80805457c096a">
         <source xml:lang="en">The selected page template has an invalid ID. Check the page template YAML file and try again.</source>
-        <target state="new">The selected page template has an invalid ID. Check the page template YAML file and try again.</target>
+        <target state="translated">Die ausgewählte Seitenvorlage weist eine ungültige ID auf. Überprüfen Sie die YAML-Datei der Seitenvorlage, und versuchen Sie es erneut.</target>
       </trans-unit>
       <trans-unit id="++CODE++c282eba3fb19c8dce5430c7a4fa33944f91136e6832bd002e92fab6db881478b">
         <source xml:lang="en">The selected parent page has an invalid ID. Check the webpage YAML file and try again.</source>
-        <target state="new">The selected parent page has an invalid ID. Check the webpage YAML file and try again.</target>
+        <target state="translated">Die ausgewählte übergeordnete Seite weist eine ungültige ID auf. Überprüfen Sie die YAML-Datei der Webseite, und versuchen Sie es erneut.</target>
       </trans-unit>
       <trans-unit id="++CODE++eecd3a1a97585e8134901374b7741092b8972a185f6b262c1c20ac7efcaf0715">
         <source xml:lang="en">The selected web template has an invalid ID. Check the web template YAML file and try again.</source>
-        <target state="new">The selected web template has an invalid ID. Check the web template YAML file and try again.</target>
+        <target state="translated">Die ausgewählte Webvorlage weist eine ungültige ID auf. Überprüfen Sie die YAML-Datei der Webvorlage, und versuchen Sie es erneut.</target>
       </trans-unit>
       <trans-unit id="++CODE++1f362261e8bb9564245fa7e590732de71b5f6cbb3e9963a8d8573b51ae18cbfe">
         <source xml:lang="en">The website was not found in the selected environment. Please select a different environment.</source>
@@ -1940,11 +1940,11 @@ Organisations-ID: {3}</target>
       </trans-unit>
       <trans-unit id="++CODE++867fdd7098850726bcf424c07a37ed770951cb4b7e0857ba2c8d2db4036552e7">
         <source xml:lang="en">Trust this workspace before downloading a Power Pages site.</source>
-        <target state="new">Trust this workspace before downloading a Power Pages site.</target>
+        <target state="translated">Vertrauen Sie diesem Arbeitsbereich, bevor Sie eine Power Pages-Website herunterladen.</target>
       </trans-unit>
       <trans-unit id="++CODE++376e9a2efc99b37cc2d3d220e6378cc945df88bccf112773d06063be954ed7f3">
         <source xml:lang="en">Trust this workspace before you run CodeQL screening.</source>
-        <target state="new">Trust this workspace before you run CodeQL screening.</target>
+        <target state="translated">Vertrauen Sie diesem Arbeitsbereich, bevor Sie eine CodeQL-Prüfung ausführen.</target>
       </trans-unit>
       <trans-unit id="++CODE++61c95cf36f1a9bc1e6ea37d8358fe22a0abdcbe0c6751b5d409aadc4e8624c71">
         <source xml:lang="en">Trust this workspace before you upload a site.</source>
@@ -1952,7 +1952,7 @@ Organisations-ID: {3}</target>
       </trans-unit>
       <trans-unit id="++CODE++938405859c797e1865e90eb6dd0285a923ba3fcd0f70a723103193d80fd39271">
         <source xml:lang="en">Trust this workspace to create Power Pages files.</source>
-        <target state="new">Trust this workspace to create Power Pages files.</target>
+        <target state="translated">Diesem Arbeitsbereich vertrauen, damit Power Pages-Dateien erstellt werden können.</target>
       </trans-unit>
       <trans-unit id="++CODE++d8b8392e2c542950ca64867168e4ef87d4ad606882d5898f826b51c6d553988f">
         <source xml:lang="en">Try again</source>
