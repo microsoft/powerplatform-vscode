@@ -700,6 +700,7 @@ export async function initializeWebsiteDetails(queryParamsMap: Map<string, strin
             WebExtensionContext.siteVisibility = websiteDetails.siteVisibility ?? (websiteDetails.id ? SiteVisibility.Private : undefined);
             WebExtensionContext.orgUrl = websiteDetails?.dataverseInstanceUrl?.replace(/\/$/, '') ?? "";
             WebExtensionContext.websiteName = websiteDetails?.name ?? "";
+            WebExtensionContext.websiteUrl = websiteDetails.websiteUrl ?? "";
             WebExtensionContext.organizationId = websiteDetails?.dataverseOrganizationId ?? "";
 
             // Update portalId in the query params map so downstream consumers have it

@@ -7,8 +7,8 @@ import { expect } from "chai";
 import sinon from "sinon";
 import * as vscode from "vscode";
 import { UriHandlerUtils } from "../../../../client/uriHandler/utils/uriHandlerUtils";
+import { portalSchemaVersion } from "../../common/constants";
 import WebExtensionContext from "../../WebExtensionContext";
-import * as commonUtil from "../../utilities/commonUtil";
 import { PowerPagesNavigationProvider } from "../../webViews/powerPagesNavigationProvider";
 
 describe("Power Pages Desktop URI", () => {
@@ -16,19 +16,29 @@ describe("Power Pages Desktop URI", () => {
     const previewUrl = 'https://site.example.test/?a=1&b=2';
     const sandbox = sinon.createSandbox();
     let parameters: Map<string, string>;
+    let schema: portalSchemaVersion | undefined;
+    let orgUrl: string;
 
     beforeEach(() => {
+        schema = portalSchemaVersion.V2;
+        orgUrl = 'https://example.crm.dynamics.com';
         parameters = new Map([
-            ['orgurl', 'https://example.crm.dynamics.com'],
-            ['schema', 'PortalSchemaV2'],
-            ['region', 'test'],
-            ['tenantid', 'tenant-id'],
+            ['orgurl', orgUrl],
+            ['websiteid', 'site-id'],
+            ['organizationid', 'org-id'],
+            ['envid', 'env-id'],
             ['websitepreviewid', 'preview-id'],
-            ['websitepreviewurl', previewUrl],
+            ['geo', 'test'],
+            ['referrersessionid', 'session-id'],
+            ['referrer', 'PowerPagesStudio'],
+            ['referrersource', 'CanvasHeader'],
+            ['sku', 'test'],
         ]);
         sandbox.stub(WebExtensionContext, 'urlParametersMap').get(() => parameters);
         sandbox.stub(WebExtensionContext, 'websiteName').get(() => resolvedName);
-        sandbox.stub(commonUtil, 'getValidWebsitePreviewUrl').resolves({ websiteUrl: '', isValid: false });
+        sandbox.stub(WebExtensionContext, 'orgUrl').get(() => orgUrl);
+        sandbox.stub(WebExtensionContext, 'schema').get(() => schema);
+        sandbox.stub(WebExtensionContext.telemetry, 'sendErrorTelemetry');
     });
 
     afterEach(() => sandbox.restore());
@@ -44,44 +54,57 @@ describe("Power Pages Desktop URI", () => {
         return vscode.Uri.parse(encodeURI(uri.toString(true)));
     };
 
-    it("round-trips the resolved name and preview URL when the launch link omits the name", async () => {
+    it("round-trips resolved website metadata without forwarding unrelated launch fields", async () => {
+        sandbox.stub(WebExtensionContext, 'websiteUrl').get(() => previewUrl);
         const uri = await desktopUri();
         const parsed = UriHandlerUtils.parseUriParameters(uri);
 
+        expect(parsed.modelVersion).to.equal(2);
         expect(parsed.siteName).to.equal(resolvedName);
         expect(parsed.siteUrl).to.equal(previewUrl);
         expect([...new URLSearchParams(uri.query)]).to.have.deep.members([
             ['websiteid', 'site-id'],
             ['envid', 'env-id'],
-            ...parameters,
+            ['orgurl', 'https://example.crm.dynamics.com'],
+            ['schema', portalSchemaVersion.V2],
+            ['websitepreviewid', 'preview-id'],
             ['websitename', resolvedName],
+            ['websitepreviewurl', previewUrl],
         ]);
         expect(parameters.has('websitename')).to.be.false;
+        expect(parameters.has('websitepreviewurl')).to.be.false;
     });
 
     it("uses the resolved name when the launch name is empty", async () => {
         parameters.set('websitename', '');
+        parameters.set('websitepreviewurl', previewUrl);
 
         expect(UriHandlerUtils.parseUriParameters(await desktopUri()).siteName).to.equal(resolvedName);
     });
 
-    it("omits the resolved name when a management app link has no preview URL", async () => {
-        parameters.delete('websitepreviewurl');
-
-        const query = new URLSearchParams((await desktopUri()).query);
-
-        expect(query.has('websitename')).to.be.false;
-        expect(query.has('websitepreviewurl')).to.be.false;
-    });
-
-    it("keeps the name from older links and does not invent a preview URL", async () => {
+    it("preserves legacy folder hints without forwarding region or tenant ID", async () => {
+        sandbox.stub(WebExtensionContext, 'websiteUrl').get(() => previewUrl);
         parameters.set('websitename', 'Original site');
-        expect(UriHandlerUtils.parseUriParameters(await desktopUri()).siteName).to.equal('Original site');
-
-        parameters.delete('websitepreviewurl');
+        parameters.set('websitepreviewurl', 'https://original.example.test/');
+        parameters.set('region', 'test');
+        parameters.set('tenantid', 'tenant-id');
         const query = new URLSearchParams((await desktopUri()).query);
 
         expect(query.getAll('websitename')).to.deep.equal(['Original site']);
-        expect(query.has('websitepreviewurl')).to.be.false;
+        expect(query.get('websitepreviewurl')).to.equal('https://original.example.test/');
+        expect(query.has('tenantid')).to.be.false;
+        expect(query.has('region')).to.be.false;
+    });
+
+    it("falls back to legacy organization and model fields without inventing a preview URL", async () => {
+        orgUrl = '';
+        schema = undefined;
+        sandbox.stub(WebExtensionContext, 'websiteUrl').get(() => '');
+        parameters.set('schema', 'PortalSchemaV1');
+        parameters.set('websitename', 'Original site');
+
+        expect(UriHandlerUtils.parseUriParameters(await desktopUri())).to.include({
+            orgUrl: 'https://example.crm.dynamics.com', modelVersion: 1, siteName: 'Original site', siteUrl: null,
+        });
     });
 });
