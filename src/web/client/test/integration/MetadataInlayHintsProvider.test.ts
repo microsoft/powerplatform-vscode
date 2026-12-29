@@ -208,17 +208,17 @@ describe('MetadataInlayHintsProvider on virtual and web workspaces', () => {
     });
 
     it('ignores powerplatform-vfs documents', async () => {
-        const statSpy = sandbox.spy(vscode.workspace.fs, 'stat');
+        const getText = sandbox.spy(() => `adx_entitypermission_webrole:\n- ${roleId}\nadx_scope: 756150002`);
         const portalsDocument = {
             uri: vscode.Uri.parse(`${PORTALS_URI_SCHEME}://site/table-permissions/Test.tablepermission.yml`),
             version: 1,
-            getText: () => `adx_entitypermission_webrole:\n- ${roleId}\nadx_scope: 756150002`,
+            getText,
             positionAt: () => new vscode.Position(0, 0)
         } as unknown as vscode.TextDocument;
 
         const hints = await provider.provideInlayHints(portalsDocument, all, cancellation.token);
         expect(hints).to.deep.equal([]);
-        expect(statSpy.called).to.equal(false);
+        expect(getText.called).to.equal(false);
     });
 });
 
