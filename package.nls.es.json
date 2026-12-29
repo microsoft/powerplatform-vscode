@@ -52,6 +52,7 @@
   "microsoft.powerplatform.pages.actionsHub.siteDetails.title": "Detalles del sitio",
   "microsoft.powerplatform.pages.actionsHub.switchEnvironment.title": "Cambiar entorno",
   "microsoft.powerplatform.pages.actionsHub.title": "Acciones de Power Pages",
+  "microsoft.powerplatform.pages.configuration.enableMetadataHints.description": "Show names, definition links, and table permission scope labels in local Power Pages YAML metadata files on VS Code Desktop.",
   "microsoft.powerplatform.pages.debugServerLogic.title": "Depurar el archivo lógico del servidor actual",
   "microsoft.powerplatform.pages.runServerLogic.title": "Ejecutar el archivo lógico del servidor actual",
   "pacCLI.authPanel.clearAuthProfile.title": "Borrar perfiles de autenticación",
