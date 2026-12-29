@@ -30,6 +30,10 @@
         <source xml:lang="en">AI assistant</source>
         <target state="translated">Yapay zeka yardımcısı</target>
       </trans-unit>
+      <trans-unit id="++CODE++7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7">
+        <source xml:lang="en">Account</source>
+        <target state="new">Account</target>
+      </trans-unit>
       <trans-unit id="++CODE++20e183e54ca33b94a25f921f68c75c4ec47212f2d94ee04e6fe4b564b96d2826">
         <source xml:lang="en">Accounts don't match, data may not load.</source>
         <target state="translated">Hesaplar eşleşmiyor, veriler yüklenmeyebilir.</target>
@@ -475,6 +479,10 @@ Kullanılabilir sorgular için CodeQL uzantı panelini kontrol edin.</target>
         <source xml:lang="en">Confirm</source>
         <target state="translated">Onayla</target>
       </trans-unit>
+      <trans-unit id="++CODE++2b5c3d26721ae9c350cf3009318b626f0fc8a90b4a2ac0ca8099c05aa849282e">
+        <source xml:lang="en">Contact</source>
+        <target state="new">Contact</target>
+      </trans-unit>
       <trans-unit id="++CODE++31fbef162594de01bab0cd525c51f74de7bcb15063029fa1a54b2cf5944c80d8">
         <source xml:lang="en">Continue</source>
         <target state="translated">Devam</target>
@@ -569,6 +577,10 @@ Kullanılabilir sorgular için CodeQL uzantı panelini kontrol edin.</target>
       <trans-unit id="++CODE++52587c2a224d685113316dc5961aec7749a46dded161bfe07c40b715ca61db29">
         <source xml:lang="en">Current site path not found. Please ensure you have a site folder open.</source>
         <target state="translated">Geçerli site yolu bulunamadı. Lütfen bir site klasörünüzün açık olduğundan emin olun.</target>
+      </trans-unit>
+      <trans-unit id="++CODE++494ca78f7374e46fb2de9ad9f2dbd4aaae89b50b2ca044177a1566a59e06627e">
+        <source xml:lang="en">Custom</source>
+        <target state="new">Custom</target>
       </trans-unit>
       <trans-unit id="++CODE++ec1f0e40eb1d8b21b1c3e73679727c461ad9922cea5648859e5446ded7f9c97f">
         <source xml:lang="en">Data Model:</source>
@@ -990,6 +1002,10 @@ Tür: {3}</target>
         <source xml:lang="en">GitHub Copilot CLI</source>
         <target state="translated">GitHub Copilot CLI</target>
       </trans-unit>
+      <trans-unit id="++CODE++a258b30f88c30650e73073d5bdde5cfcc6987100ae62d37789e5c46a0d85b7c6">
+        <source xml:lang="en">Global</source>
+        <target state="new">Global</target>
+      </trans-unit>
       <trans-unit id="++CODE++89897ae1567765f0180fbb840e4b280ba70c63f91e80834819dbdb1082e1abb4">
         <source xml:lang="en">Go to terminal</source>
         <target state="translated">Terminale git</target>
@@ -1058,7 +1074,7 @@ Tür: {3}</target>
       <trans-unit id="++CODE++44c32be7eaeff510789ac143ab01611a84ea214b176617e05b4b7223b5414802">
         <source xml:lang="en">Installing the Power Pages generator ({0})...</source>
         <note>{0} is the generator version or local package path.</note>
-        <target state="new">Installing the Power Pages generator ({0})...</target>
+        <target state="translated">Power Pages oluşturucu ({0}) yükleniyor...</target>
       </trans-unit>
       <trans-unit id="++CODE++f351355077e2d6b421620f76832f108d9b4d84f31c14857d802cd8db01e4d330">
         <source xml:lang="en">Instance url: {0}</source>
@@ -1299,6 +1315,10 @@ Kuruluş Kimliği: {3}</target>
         <source xml:lang="en">Open installation and reload options.</source>
         <target state="translated">Kurulum ve yeniden yükleme seçeneklerini açın.</target>
       </trans-unit>
+      <trans-unit id="++CODE++afa4ffc493f5d679a0014ff389a563845aa6341a349d95d44284e26386dff958">
+        <source xml:lang="en">Open metadata definition</source>
+        <target state="new">Open metadata definition</target>
+      </trans-unit>
       <trans-unit id="++CODE++87fe691d426d47ee588ac957e12a9936b94fe6d70fd9ef97c92f7af1671ed9a0">
         <source xml:lang="en">Opening in VS Code Desktop. If it doesn't open or shows an error, you may need to install VS Code or update the Power Platform extension.</source>
         <target state="translated">VS Code Desktop’ta açılıyor. Açılmazsa veya bir hata gösterirse, VS Code’u yüklemeniz veya Power Platform uzantısını güncelleştirmeniz gerekebilir.</target>
@@ -1351,6 +1371,10 @@ Kuruluş Kimliği: {3}</target>
       <trans-unit id="++CODE++1514b12ec249ca33bc0568c872840126e82cc964aaa7f028393674c17d554444">
         <source xml:lang="en">Page Template name cannot be empty.</source>
         <target state="translated">Sayfa Şablonu adı boş olamaz.</target>
+      </trans-unit>
+      <trans-unit id="++CODE++5f7953f7c9b6ba16602898e540795140db39847cf03fd10d32ef636cded0360e">
+        <source xml:lang="en">Parent</source>
+        <target state="new">Parent</target>
       </trans-unit>
       <trans-unit id="++CODE++116904ea5ee4dd82af7e3da21c5c14755024f98a1e619bdefc161e1d832dbdb2">
         <source xml:lang="en">Please enter a name for the content snippet.</source>
@@ -1640,6 +1664,10 @@ Kuruluş Kimliği: {3}</target>
         <source xml:lang="en">Selected folder</source>
         <target state="translated">Seçili klasör</target>
       </trans-unit>
+      <trans-unit id="++CODE++85bc0f95858d757232c2f3662d3edb11168ddbfb426bfc240b478dc444308c9b">
+        <source xml:lang="en">Self</source>
+        <target state="new">Self</target>
+      </trans-unit>
       <trans-unit id="++CODE++f460c321b3d56be39d9fae8946e759608e6b8f34c0378aaa91e2996b2bd8f2b5">
         <source xml:lang="en">Server Logic debugging requires an open workspace.</source>
         <target state="translated">Sunucu Mantığı hata ayıklaması için açık bir çalışma alanı gerektirir.</target>
@@ -1829,7 +1857,7 @@ Kuruluş Kimliği: {3}</target>
       </trans-unit>
       <trans-unit id="++CODE++bcad13840d72eb46d31f476deed5640b353763d1d3935ad2c987f1b5eaee3c2c">
         <source xml:lang="en">The Power Pages generator is ready.</source>
-        <target state="new">The Power Pages generator is ready.</target>
+        <target state="translated">Power Pages oluşturucu hazır.</target>
       </trans-unit>
       <trans-unit id="++CODE++3ed1f203bd6f7102d8c5dcf88fe4fb5327b54a1e88962adcddbf9a023bcf8875">
         <source xml:lang="en">The SARIF Viewer extension is recommended for viewing CodeQL results. Would you like to install it now?</source>
@@ -2174,7 +2202,7 @@ Kuruluş Kimliği: {3}</target>
       </trans-unit>
       <trans-unit id="++CODE++22932443ac4dda89e62923f41057524f30b3b5a32cf7087da0c6be7e108cadb2">
         <source xml:lang="en">Verifying the Power Pages generator installation...</source>
-        <target state="new">Verifying the Power Pages generator installation...</target>
+        <target state="translated">Power Pages oluşturucunun yüklemesi doğrulanıyor...</target>
       </trans-unit>
       <trans-unit id="++CODE++27ce43e2a226ec490d516062d0d927ef2c965197813f8d9ce06f2aeba4617057">
         <source xml:lang="en">View installation guide</source>
@@ -2285,15 +2313,15 @@ Kuruluş Kimliği: {3}</target>
       </trans-unit>
       <trans-unit id="++CODE++2e7af081db60d43eef140a147209d9b00e59f4a66fe8ec5d25e9657df2e6e6ed">
         <source xml:lang="en">npm finished, but the Yeoman executable is missing.</source>
-        <target state="new">npm finished, but the Yeoman executable is missing.</target>
+        <target state="translated">npm işlemi tamamlandı ancak Yeoman yürütülebilir dosyası bulunamadı.</target>
       </trans-unit>
       <trans-unit id="++CODE++cae721d8e315d677a128795b678cda4176efb5dd9f2ccb26ff09348e2dab285a">
         <source xml:lang="en">npm install failed with exit code {0}.</source>
-        <target state="new">npm install failed with exit code {0}.</target>
+        <target state="translated">npm install, çıkış kodu {0} ile başarısız oldu.</target>
       </trans-unit>
       <trans-unit id="++CODE++5d0d47c176ebb090fbb29cf4ef2972d71b13ce14dd601c1a3855afcd8d4628d5">
         <source xml:lang="en">npm install stopped with signal {0}.</source>
-        <target state="new">npm install stopped with signal {0}.</target>
+        <target state="translated">npm install, sinyal {0} ile durduruldu.</target>
       </trans-unit>
       <trans-unit id="++CODE++21c9bbf3ca8756722337933b27566345c8aa2794231295a3ede6204329456931">
         <source xml:lang="en">pac pcf init</source>
@@ -2712,6 +2740,10 @@ The second line should be '[TRANSLATION HERE](command:powerplatform-walkthrough.
       <trans-unit id="microsoft.powerplatform.pages.actionsHub.configuration.confirmDifferentWebsiteComparison.description">
         <source xml:lang="en">Show a confirmation dialog when comparing with a different website than the local site. Set to false to suppress this confirmation.</source>
         <target state="translated">Yerel siteden farklı bir web sitesiyle karşılaştırırken onay iletişim kutusu göster. Bu onayı durdurmak için false olarak ayarlayın.</target>
+      </trans-unit>
+      <trans-unit id="microsoft.powerplatform.pages.configuration.enableMetadataHints.description">
+        <source xml:lang="en">Show names, definition links, and table permission scope labels in local Power Pages YAML metadata files on VS Code Desktop.</source>
+        <target state="new">Show names, definition links, and table permission scope labels in local Power Pages YAML metadata files on VS Code Desktop.</target>
       </trans-unit>
       <trans-unit id="microsoft.powerplatform.pages.actionsHub.siteDetails.title">
         <source xml:lang="en">Site Details</source>

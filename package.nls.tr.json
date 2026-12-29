@@ -52,6 +52,7 @@
   "microsoft.powerplatform.pages.actionsHub.siteDetails.title": "Site Ayrıntıları",
   "microsoft.powerplatform.pages.actionsHub.switchEnvironment.title": "Ortamı Değiştir",
   "microsoft.powerplatform.pages.actionsHub.title": "Power Pages Eylemleri",
+  "microsoft.powerplatform.pages.configuration.enableMetadataHints.description": "Show names, definition links, and table permission scope labels in local Power Pages YAML metadata files on VS Code Desktop.",
   "microsoft.powerplatform.pages.debugServerLogic.title": "Geçerli Sunucu Mantığı Dosyasında Hata Ayıkla",
   "microsoft.powerplatform.pages.runServerLogic.title": "Geçerli Sunucu Mantığı Dosyasını Çalıştır",
   "pacCLI.authPanel.clearAuthProfile.title": "Kimlik Doğrulama Profillerini Temizle",
