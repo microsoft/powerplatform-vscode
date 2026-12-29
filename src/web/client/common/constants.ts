@@ -4,8 +4,10 @@
  */
 
 // Default and constants
+import { PORTALS_URI_SCHEME } from "../../../common/constants";
+
+export { PORTALS_URI_SCHEME };
 export const PORTAL_LANGUAGE_DEFAULT = "1033";
-export const PORTALS_URI_SCHEME = "powerplatform-vfs";
 export const DEFAULT_LANGUAGE_CODE = " ";
 export const NO_CONTENT = " ";
 export const EMPTY_FILE_NAME = "defaultfilename";

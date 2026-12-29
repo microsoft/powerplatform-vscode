@@ -56,3 +56,4 @@ export const APP_MODULES_FETCH_FAILED = 'AppModulesFetchFailed';
 export const GET_ALL_WEBSITES_FAILED = 'GetAllWebsitesFailed';
 export const WEBSITE_YML = 'website.yml';
 export const POWERPAGES_SITE_FOLDER = ".powerpages-site";
+export const PORTALS_URI_SCHEME = "powerplatform-vfs";

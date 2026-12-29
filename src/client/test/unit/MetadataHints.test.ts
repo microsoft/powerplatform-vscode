@@ -4,7 +4,7 @@
  */
 
 import { expect } from 'chai';
-import { getMetadataHints, readMetadataDefinitions } from '../../power-pages/MetadataHints';
+import { getMetadataHints, readMetadataDefinitions } from '../../../common/power-pages/MetadataHints';
 
 describe('Power Pages metadata hints', () => {
     const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';

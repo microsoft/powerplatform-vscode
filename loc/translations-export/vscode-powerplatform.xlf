@@ -2070,7 +2070,7 @@ The second line should be '[TRANSLATION HERE](command:powerplatform-walkthrough.
       <source xml:lang="en">Show a confirmation dialog when comparing with a different website than the local site. Set to false to suppress this confirmation.</source>
     </trans-unit>
     <trans-unit id="microsoft.powerplatform.pages.configuration.enableMetadataHints.description">
-      <source xml:lang="en">Show names, definition links, and table permission scope labels in local Power Pages YAML metadata files on VS Code Desktop.</source>
+      <source xml:lang="en">Show names, definition links, and table permission scope labels in Power Pages YAML metadata files.</source>
     </trans-unit>
     <trans-unit id="microsoft.powerplatform.pages.actionsHub.siteDetails.title">
       <source xml:lang="en">Site Details</source>

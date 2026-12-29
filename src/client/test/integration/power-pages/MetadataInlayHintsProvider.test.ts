@@ -9,7 +9,7 @@ import * as os from 'os';
 import * as path from 'path';
 import * as sinon from 'sinon';
 import * as vscode from 'vscode';
-import { initializeMetadataInlayHints, MetadataInlayHintsProvider } from '../../../power-pages/MetadataInlayHintsProvider';
+import { initializeMetadataInlayHints, MetadataInlayHintsProvider } from '../../../../common/power-pages/MetadataInlayHintsProvider';
 
 const createWatcher = () => {
     const created = new vscode.EventEmitter<vscode.Uri>();

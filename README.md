@@ -20,8 +20,8 @@ Installing this extension automatically provides the latest Power Platform CLI i
 
 ### Power Pages Development
 
-- **Metadata hints** - In local Power Pages YAML files on VS Code Desktop, inline hints show names next to resolved GUIDs and access types next to table permission scope values.
-  Use each name's definition link to open its local metadata file.
+- **Metadata hints** — In Power Pages YAML files in VS Code Desktop and VS Code for the Web, inline hints show names next to resolved GUIDs and access types next to table permission scope values.
+  Use each name's definition link to open its metadata file.
   Hints use the current site's metadata without changing your files or requiring sign-in.
   This includes SPA metadata in the `.powerpages-site` folder.
   To disable the feature, turn off **Power Platform > Pages: Enable Metadata Hints** (`powerPlatform.pages.enableMetadataHints`) in User or Workspace settings.

@@ -41,6 +41,8 @@ import { EnableServerLogicChanges } from "../../common/ecs-features/ecsFeatureGa
 import { setServerApiTelemetryContext } from "../../common/intellisense/ServerApiTelemetryContext";
 import { PPAPIService } from "../../common/services/PPAPIService";
 import { SiteVisibility } from "../../client/power-pages/actions-hub/models/SiteVisibility";
+import { WEBSITE_YML } from "../../common/constants";
+import { initializeMetadataInlayHints } from "../../common/power-pages/MetadataInlayHintsProvider";
 import { WebsiteDataModel } from "../../common/services/Constants";
 import { getDataverseWebsiteDetails, WebsiteEditingDetails } from "./services/websiteDetailsService";
 
@@ -51,6 +53,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     WebExtensionContext.setVscodeWorkspaceState(context.workspaceState);
 
     WebExtensionContext.telemetry.sendInfoTelemetry("activated");
+
+    const websiteWatcher = vscode.workspace.createFileSystemWatcher(`**/${WEBSITE_YML}`, false, true, false);
+    context.subscriptions.push(websiteWatcher);
+    initializeMetadataInlayHints(context, websiteWatcher);
 
     await authenticateUserInVSCode(); //Authentication for extension
 

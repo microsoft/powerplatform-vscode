@@ -23,7 +23,7 @@ import {
     shouldEnableDebugger,
 } from "../debugger";
 import { handleFileSystemCallbacks } from "./power-pages/fileSystemCallbacks";
-import { initializeMetadataInlayHints } from "./power-pages/MetadataInlayHintsProvider";
+import { initializeMetadataInlayHints } from "../common/power-pages/MetadataInlayHintsProvider";
 import { readUserSettings } from "./telemetry/localfileusersettings";
 import { initializeGenerator } from "./power-pages/create/CreateCommandWrapper";
 import { disposeDiagnostics } from "./power-pages/validationDiagnostics";
