@@ -40,19 +40,20 @@ const MAX_WEB_FILE_SIZE_IN_BYTES = 5 * 1024 * 1024;
 /**
  * Gets the content files that belong to a metadata file. For example, `Home.webpage.copy.html` belongs to
  * `Home.webpage.yml`, `theme.css` belongs to `theme.css.webfile.yml`, and `validate.js` belongs to
- * `validate.serverlogic.yml`.
+ * `validate.serverlogic.yml`. Names of files that belong together can differ in case, such as
+ * `search.webpage.summary.html` and `Search.webpage.yml`.
  */
 function getContentFiles(metadataFile: string, siblingFiles: readonly string[]): string[] {
     if (metadataFile.endsWith(WEB_FILE_METADATA_EXTENSION)) {
         const webFile = metadataFile.slice(0, -WEB_FILE_METADATA_EXTENSION.length);
         return siblingFiles.filter(file => file === webFile);
     }
-    const prefix = metadataFile.slice(0, -METADATA_EXTENSION.length + 1);
+    const prefix = metadataFile.slice(0, -METADATA_EXTENSION.length + 1).toLowerCase();
     const serverLogicFile = metadataFile.endsWith(SERVER_LOGIC_METADATA_EXTENSION)
         ? `${metadataFile.slice(0, -SERVER_LOGIC_METADATA_EXTENSION.length)}.js`
         : undefined;
     return siblingFiles.filter(file => file === serverLogicFile
-        || (file.startsWith(prefix) && CONTENT_EXTENSIONS.has(path.extname(file).toLowerCase())));
+        || (file.toLowerCase().startsWith(prefix) && CONTENT_EXTENSIONS.has(path.extname(file).toLowerCase())));
 }
 
 function getFileType(fileName: string): { type: MetadataRecordType; baseName: string } {

@@ -32,6 +32,7 @@ describe("readSiteMetadata", () => {
             "web-pages/home/Home.webpage.copy.html": "root copy",
             "web-pages/home/Home.en-US.webpage.yml": "adx_webpageid: localized\nadx_name: Home",
             "web-pages/home/Home.en-US.webpage.copy.html": "localized copy",
+            "web-pages/home/home.en-US.webpage.summary.html": "localized summary",
             "web-files/theme.css": "body {}",
             "web-files/theme.css.webfile.yml": "adx_webfileid: file\nadx_name: theme.css",
             "server-logics/validate/validate.js": "function get() {}",
@@ -43,9 +44,9 @@ describe("readSiteMetadata", () => {
 
         const { records, filesByRecordId, unreadableFiles } = await readSiteMetadata(siteFolder);
 
-        expect(records.map(({ type, name, contents }) => ({ type, name, contents }))).to.have.deep.members([
+        expect(records.map(({ type, name, contents }) => ({ type, name, contents: [...contents].sort() }))).to.have.deep.members([
             { type: "webPage", name: "Home", contents: ["root copy"] },
-            { type: "webPage", name: "Home", contents: ["localized copy"] },
+            { type: "webPage", name: "Home", contents: ["localized copy", "localized summary"] },
             { type: "webFile", name: "theme.css", contents: ["body {}"] },
             { type: "serverLogic", name: "validate", contents: ["function get() {}"] },
             { type: "siteMarker", name: "One", contents: [] },
