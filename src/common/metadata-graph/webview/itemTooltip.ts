@@ -13,7 +13,7 @@ const GAP = 8;
 const MODIFIER_KEYS = ["Control", "Shift", "Alt", "Meta"];
 
 /**
- * Describes an item when the pointer or keyboard focus stays on it. As WCAG 1.4.13 requires, people can hide the
+ * Describes an item, or names a button that only has an icon, when the pointer or keyboard focus stays on it. As WCAG 1.4.13 requires, people can hide the
  * tooltip with Escape, and it stays while the pointer is on it, so that its text can be read with a magnifier.
  * @see https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html
  */
@@ -45,7 +45,7 @@ export class ItemTooltip {
     }
 
     /**
-     * Shows tooltips for the items in a view. Items are the elements that have a node ID.
+     * Shows tooltips for the items in a view, which are the elements that have a node ID, and for icon buttons.
      */
     public attach(view: Element): void {
         view.addEventListener("pointermove", event => {
@@ -107,13 +107,17 @@ export class ItemTooltip {
 
     private show(owner: Element | undefined): void {
         const nodeId = owner?.getAttribute("data-node-id");
-        if (!owner?.isConnected || !nodeId) {
+        const tip = owner?.getAttribute("data-tip");
+        if (!owner?.isConnected || (!nodeId && !tip) || isLabelVisible(owner)) {
             return;
         }
-        this.element.replaceChildren(...this.createContent(nodeId));
+        this.element.replaceChildren(...nodeId ? this.createContent(nodeId) : [tip ?? ""]);
         this.element.hidden = false;
         this.owner = owner;
-        owner.setAttribute("aria-describedby", TOOLTIP_ID);
+        if (nodeId) {
+            // The tip of a button is also its name, so screen readers would read it twice.
+            owner.setAttribute("aria-describedby", TOOLTIP_ID);
+        }
         // In the graph, an item also includes its name, which can be much wider than its circle.
         this.moveBeside(owner.querySelector(":scope > .shape") ?? owner);
     }
@@ -131,8 +135,10 @@ export class ItemTooltip {
         const { left, right, top, bottom } = item.getBoundingClientRect();
         const { width, height } = this.element.getBoundingClientRect();
         const { clientWidth, clientHeight } = document.documentElement;
-        const fitsRight = right + GAP + width <= clientWidth;
-        const fitsLeft = left - GAP - width >= 0;
+        // The tip of a button goes below or above it. Beside it, the tip would cover the next button.
+        const isButton = item.hasAttribute("data-tip");
+        const fitsRight = !isButton && right + GAP + width <= clientWidth;
+        const fitsLeft = !isButton && left - GAP - width >= 0;
         let position = { x: fitsRight ? right + GAP : left - GAP - width, y: top };
         if (!fitsRight && !fitsLeft) {
             position = { x: left, y: bottom + GAP + height <= clientHeight ? bottom + GAP : top - GAP - height };
@@ -143,5 +149,10 @@ export class ItemTooltip {
 }
 
 function getItem(target: EventTarget | null | undefined): Element | undefined {
-    return target instanceof Element ? target.closest("[data-node-id]") ?? undefined : undefined;
+    return target instanceof Element ? target.closest("[data-node-id], [data-tip]") ?? undefined : undefined;
+}
+
+/** Checks whether a button shows its label. In a narrow window, it only shows its icon. */
+function isLabelVisible(owner: Element): boolean {
+    return (owner.querySelector(":scope > .label")?.getBoundingClientRect().width ?? 0) > 1;
 }

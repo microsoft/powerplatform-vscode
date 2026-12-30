@@ -5,9 +5,9 @@
 
 import { GraphHierarchy, HIERARCHY_PAGE_SIZE, IHierarchyItem } from "../graphHierarchy";
 import { IPoint } from "../graphLayout";
-import { html } from "./dom";
+import { html, scrollToCenter } from "./dom";
 import { HierarchyLinks, IHierarchyLink } from "./hierarchyLinks";
-import { createClickHandler, IItemView, IItemViewCallbacks } from "./itemView";
+import { createClickHandler, IDrawingView, IItemViewCallbacks } from "./itemView";
 
 export interface IHierarchyViewOptions extends IItemViewCallbacks {
     label: string;
@@ -16,7 +16,7 @@ export interface IHierarchyViewOptions extends IItemViewCallbacks {
     createCardContent(item: IHierarchyItem): Node[];
     /** Creates the content of a card that shows more of a long list. */
     createMoreContent(direction: MoreDirection, itemCount: number): Node[];
-    /** Called when there start or stop being too many lines to show the ones of items that aren't selected. */
+    /** Called when there start or stop being too many lines to show all of them. */
     onLinksLimited(isLimited: boolean): void;
 }
 
@@ -46,10 +46,10 @@ const MIN_SCALE = 0.2;
 const MAX_SCALE = 3;
 
 /**
- * Shows items as cards in a tree that grows from left to right, with lines between cards for the references that
+ * Shows items as cards in a tree that grows from left to right. Lines between cards show the references of an item that
  * the tree doesn't show. Cards use HTML instead of SVG so that people can scroll, and so that long names wrap.
  */
-export class HierarchyView implements IItemView {
+export class HierarchyView implements IDrawingView {
     public readonly element: HTMLElement;
 
     private readonly tree: HTMLUListElement;
@@ -58,6 +58,9 @@ export class HierarchyView implements IItemView {
     private readonly links: HierarchyLinks;
     private linksFrame: number | undefined;
     private areLinksLimited = false;
+    private showsAllLinks = false;
+    /** Item whose lines are shown because the pointer or keyboard focus is on it. */
+    private previewedId: string | undefined;
     private readonly expandedKeys = new Set<string>();
     /** Parts of long lists that are shown, by the key of the position above the list. */
     private readonly ranges = new Map<string, IRange>();
@@ -82,7 +85,14 @@ export class HierarchyView implements IItemView {
             }
         });
         this.tree.addEventListener("keydown", event => this.handleKeyDown(event));
-        this.tree.addEventListener("focusin", event => this.setActiveCard(this.getCard(event.target)?.key));
+        this.tree.addEventListener("focusin", event => {
+            const card = this.getCard(event.target);
+            this.setActiveCard(card?.key);
+            this.preview(card);
+        });
+        this.tree.addEventListener("focusout", () => this.preview(undefined));
+        this.tree.addEventListener("pointerover", event => this.preview(this.getCard(event.target)));
+        this.tree.addEventListener("pointerleave", () => this.preview(this.getCard(document.activeElement)));
         this.element.addEventListener("wheel", event => {
             // Browsers also report a pinch gesture as a wheel event with the Ctrl key.
             if (event.ctrlKey) {
@@ -119,6 +129,14 @@ export class HierarchyView implements IItemView {
         this.updateHighlight();
     }
 
+    /**
+     * Shows the lines of every item, or only the ones of the selected item and the item that people point at.
+     */
+    public setShowsAllLinks(showsAllLinks: boolean): void {
+        this.showsAllLinks = showsAllLinks;
+        this.scheduleLinks();
+    }
+
     public get activeElement(): HTMLElement | undefined {
         return this.activeKey ? this.cards.get(this.activeKey)?.card : undefined;
     }
@@ -150,7 +168,7 @@ export class HierarchyView implements IItemView {
         if (card) {
             this.setActiveCard(card.key);
             this.updateHighlight();
-            card.card.scrollIntoView({ block: "center", inline: "center" });
+            scrollToCenter(this.element, card.card);
         }
     }
 
@@ -349,6 +367,14 @@ export class HierarchyView implements IItemView {
         this.scheduleLinks();
     }
 
+    private preview(card: ICard | undefined): void {
+        const nodeId = card?.item?.node?.id;
+        if (nodeId !== this.previewedId) {
+            this.previewedId = nodeId;
+            this.scheduleLinks();
+        }
+    }
+
     /** Draws lines before the next frame, because several updates can happen at once. */
     private scheduleLinks(): void {
         this.linksFrame = this.linksFrame ?? requestAnimationFrame(() => {
@@ -358,8 +384,8 @@ export class HierarchyView implements IItemView {
     }
 
     /**
-     * Finds the lines to draw. The selected item's lines always have two ends: when an item is in a collapsed
-     * branch, its line ends at the closest card above it.
+     * Finds the lines to draw. The lines of the selected item and of the one that people point at always have two ends:
+     * when an item is in a collapsed branch, its line ends at the closest card above it.
      */
     private findLinks(): IHierarchyLink[] {
         const allLinks = this.hierarchy?.links ?? [];
@@ -372,13 +398,17 @@ export class HierarchyView implements IItemView {
         const links = new Map<string, IHierarchyLink>();
         const others: IHierarchyLink[] = [];
         for (const { source, target, kind } of allLinks) {
-            if (source === this.selectedId || target === this.selectedId) {
+            const isSelected = source === this.selectedId || target === this.selectedId;
+            if (isSelected || source === this.previewedId || target === this.previewedId) {
                 const sourceCard = this.findClosestCard(source);
                 const targetCard = this.findClosestCard(target);
                 if (sourceCard && targetCard && sourceCard !== targetCard) {
                     links.set(`${sourceCard.key}\n${targetCard.key}\n${kind}`,
                         { source: sourceCard.card, target: targetCard.card, kind, isHighlighted: true });
                 }
+                continue;
+            }
+            if (!this.showsAllLinks) {
                 continue;
             }
             const sourceCard = cardsByNodeId.get(source);

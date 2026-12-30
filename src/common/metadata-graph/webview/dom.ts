@@ -69,6 +69,20 @@ export function button(label: string, onClick: (event: MouseEvent) => void, attr
 }
 
 /**
+ * Scrolls a view so that an element is in its center. Centering it with Element.scrollIntoView would also scroll the
+ * element that VS Code puts around a webview, and the whole page would move up by a few pixels.
+ */
+export function scrollToCenter(view: Element, element: Element): void {
+    const viewBox = view.getBoundingClientRect();
+    const box = element.getBoundingClientRect();
+    view.scrollBy(
+        box.left + box.width / 2 - viewBox.left - viewBox.width / 2,
+        box.top + box.height / 2 - viewBox.top - viewBox.height / 2);
+    // In a narrow window, the page scrolls too, and the view can be outside the window.
+    element.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+/**
  * Fills in the placeholders of a localized string.
  */
 export function format(template: string, ...values: (string | number)[]): string {

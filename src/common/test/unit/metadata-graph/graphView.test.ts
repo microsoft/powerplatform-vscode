@@ -4,7 +4,7 @@
  */
 
 import { expect } from "chai";
-import { filterGraph, IGraphElements, IGraphFilter } from "../../../metadata-graph/graphFilter";
+import { filterGraph, IGraphElements, IGraphFilter, NodeState } from "../../../metadata-graph/graphFilter";
 import { findNodeInDirection, layoutGraph, wrapLabel } from "../../../metadata-graph/graphLayout";
 import { ReferenceKind } from "../../../metadata-graph/metadataGraphModel";
 import { MetadataNodeType } from "../../../metadata-graph/metadataTypes";
@@ -33,6 +33,17 @@ describe("filterGraph", () => {
         expect(filter({ hiddenKinds: new Set<ReferenceKind>(["content"]) })).to.deep.equal({
             nodes: ["site", "home", "template", "snippet", "about"], edgeCount: 3
         });
+    });
+
+    it("should show the items that are in any of the chosen states", () => {
+        const [site, home, template] = graph.nodes;
+        const nodes = [site, { ...home, unreferenced: true }, { ...template, missing: true }];
+        const getIds = (...states: NodeState[]) => filterGraph({ nodes, edges: graph.edges },
+            { hiddenTypes: new Set(), hiddenKinds: new Set(), states: new Set(states) }).nodes.map(node => node.id);
+
+        expect(getIds("unreferenced")).to.deep.equal(["home"]);
+        expect(getIds("unreferenced", "missing")).to.deep.equal(["home", "template"]);
+        expect(getIds()).to.deep.equal(["site", "home", "template"]);
     });
 
     it("should follow references in both directions up to the focus depth", () => {
