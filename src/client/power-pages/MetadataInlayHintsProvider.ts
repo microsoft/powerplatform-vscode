@@ -96,21 +96,19 @@ export class MetadataInlayHintsProvider implements vscode.InlayHintsProvider, vs
                     if (!range.contains(position) || !label) {
                         return [];
                     }
-                    let hint: vscode.InlayHint;
+                    const separator = new vscode.InlayHintLabelPart(' \u00b7 ');
+                    const labelPart = new vscode.InlayHintLabelPart(label);
                     if (definition) {
-                        const part = new vscode.InlayHintLabelPart(label);
                         // A label's location navigates through a language definition provider.
                         // PAC YAML has none, so open the indexed local file directly instead.
                         // https://code.visualstudio.com/api/references/vscode-api#InlayHintLabelPart
-                        part.command = {
+                        labelPart.command = {
                             title: vscode.l10n.t("Open metadata definition"),
                             command: 'vscode.open',
                             arguments: [definition.location.uri, { selection: definition.location.range }]
                         };
-                        hint = new vscode.InlayHint(position, [part]);
-                    } else {
-                        hint = new vscode.InlayHint(position, label);
                     }
+                    const hint = new vscode.InlayHint(position, [separator, labelPart]);
                     hint.paddingLeft = true;
                     return [hint];
                 });
