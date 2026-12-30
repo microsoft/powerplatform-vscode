@@ -20,6 +20,8 @@ interface MockVsCodeRuntime {
     externalOpens: string[];
     warningCalls: number;
     inputBoxCalls: number;
+    showQuickPick: sinon.SinonStub;
+    showErrorMessage: sinon.SinonStub;
     vscode: Record<string, unknown>;
 }
 
@@ -33,6 +35,8 @@ function createMockVsCodeRuntime(): MockVsCodeRuntime {
         externalOpens,
         warningCalls: 0,
         inputBoxCalls: 0,
+        showQuickPick: sinon.stub().resolves(undefined),
+        showErrorMessage: sinon.stub().resolves(undefined),
         vscode: {},
     };
 
@@ -189,7 +193,8 @@ function createMockVsCodeRuntime(): MockVsCodeRuntime {
             createStatusBarItem: () => ({ show: () => undefined, hide: () => undefined, dispose: () => undefined }),
             createTextEditorDecorationType: () => new Disposable(),
             showInformationMessage: async () => undefined,
-            showErrorMessage: async () => undefined,
+            showErrorMessage: runtime.showErrorMessage,
+            showQuickPick: runtime.showQuickPick,
             showWarningMessage: async () => {
                 runtime.warningCalls++;
                 return "Confirm";
@@ -487,6 +492,88 @@ describe("Panel Command Security and Activation Resilience (#1799, #1800, #1809)
             ...overrides,
         });
 
+        const selectEnvironment = "pacCLI.envAndSolutionsPanel.selectEnvironment";
+
+        const setupSelection = () => {
+            // eslint-disable-next-line @typescript-eslint/no-require-imports
+            const { EnvAndSolutionTreeView } = require("../../lib/EnvAndSolutionTreeView");
+            const authChanged = new (runtime.vscode.EventEmitter as new () => { event: unknown })();
+            const envList = sandbox.stub().resolves({ Status: "Success", Results: [createEnvironment()] });
+            const orgSelect = sandbox.stub().resolves({ Status: "Success" });
+            const view = new EnvAndSolutionTreeView(envList, sandbox.stub(), authChanged.event, { orgSelect });
+            const refresh = sandbox.spy();
+            view.onDidChangeTreeData(refresh);
+            return { view, envList, orgSelect, refresh, select: runtime.commands.get(selectEnvironment)! };
+        };
+
+        it("recovers a missing row during refresh using the selected URL, even for duplicate names", async () => {
+            const clock = sandbox.useFakeTimers({ shouldClearNativeTimers: true });
+            const { view, envList, select, orgSelect, refresh } = setupSelection();
+            const originalLoad = sinon.promise<{ Status: string; Results: OrgListOutput[] }>();
+            envList.onFirstCall().returns(originalLoad);
+            const loading = view.getChildren();
+            const target = createEnvironment({ EnvironmentUrl: "https://contoso-test.crm.dynamics.com/" });
+            envList.resolves({ Status: "Success", Results: [
+                createEnvironment(), createEnvironment({ EnvironmentUrl: "http://invalid.example.com" }), target,
+            ] });
+            runtime.showQuickPick.callsFake(async (items: { label: string; detail: string }[]) => items[1]);
+
+            await Promise.all([select(), select(), select()]);
+            expect(runtime.showQuickPick.calledOnce).to.be.true;
+            expect(runtime.showQuickPick.firstCall.args[0]).to.deep.equal([
+                { label: target.FriendlyName, detail: createEnvironment().EnvironmentUrl },
+                { label: target.FriendlyName, detail: target.EnvironmentUrl },
+            ]);
+            originalLoad.resolve({ Status: "Success", Results: [createEnvironment()] });
+            await loading;
+            expect(orgSelect.calledOnceWithExactly(target.EnvironmentUrl)).to.be.true;
+            await clock.tickAsync(200);
+            expect(refresh.calledOnce).to.be.true;
+            view.dispose();
+        });
+
+        it("does not select an environment on cancellation or when no usable URL is available", async () => {
+            const { view, envList, select, orgSelect } = setupSelection();
+            await select();
+            expect(runtime.showQuickPick.calledOnce).to.be.true;
+            expect(runtime.showErrorMessage.called).to.be.false;
+
+            envList.resolves({ Status: "Success", Results: [createEnvironment({ EnvironmentUrl: "" })] });
+            await select();
+            expect(runtime.showQuickPick.calledOnce).to.be.true;
+            expect(runtime.showErrorMessage.calledOnce).to.be.true;
+            expect(orgSelect.called).to.be.false;
+            view.dispose();
+        });
+
+        it("reports a failed environment lookup without prompting or dispatching a switch", async () => {
+            const { view, envList, select, orgSelect } = setupSelection();
+            envList.resolves({ Status: "Failure", Results: [createEnvironment()] });
+            await select();
+            expect(runtime.showErrorMessage.calledOnce).to.be.true;
+            expect(runtime.showQuickPick.called).to.be.false;
+            expect(orgSelect.called).to.be.false;
+            view.dispose();
+        });
+
+        it("reports resolved and rejected PAC failures without refreshing as if selection succeeded", async () => {
+            const clock = sandbox.useFakeTimers({ shouldClearNativeTimers: true });
+            const { view, select, orgSelect, refresh } = setupSelection();
+            const [row] = await view.getChildren();
+            orgSelect.onFirstCall().resolves({ Status: "Failure", Errors: ["private details"] });
+            orgSelect.onSecondCall().rejects(new Error("private details"));
+            runtime.showQuickPick.callsFake(async (items: unknown[]) => items[0]);
+
+            await select();
+            await select(row);
+            await clock.tickAsync(200);
+            expect(orgSelect.calledTwice).to.be.true;
+            expect(runtime.showErrorMessage.calledTwice).to.be.true;
+            expect(JSON.stringify(runtime.showErrorMessage.args)).not.to.contain("private details");
+            expect(refresh.called).to.be.false;
+            view.dispose();
+        });
+
         it("safely ignores invalid, forged, hostile, and cross-type arguments across all item commands", async () => {
             // eslint-disable-next-line @typescript-eslint/no-require-imports
             const { EnvAndSolutionTreeView } = require("../../lib/EnvAndSolutionTreeView");
@@ -564,6 +651,8 @@ describe("Panel Command Security and Activation Resilience (#1799, #1800, #1809)
 
             expect(proxyTrapTriggered).to.be.false;
             expect(pacWrapper.orgSelect.called).to.be.false;
+            // Only the missing argument can offer recovery, never a supplied invalid item.
+            expect(runtime.showQuickPick.calledOnce).to.be.true;
             expect(runtime.clipboardWrites).to.be.empty;
 
             view.dispose();
@@ -573,7 +662,7 @@ describe("Panel Command Security and Activation Resilience (#1799, #1800, #1809)
             // eslint-disable-next-line @typescript-eslint/no-require-imports
             const { EnvAndSolutionTreeView } = require("../../lib/EnvAndSolutionTreeView");
             const pacWrapper = {
-                orgSelect: sandbox.stub().resolves(),
+                orgSelect: sandbox.stub().resolves({ Status: "Success" }),
             };
             const authChanged = new (runtime.vscode.EventEmitter as new () => { event: unknown; dispose(): void })();
 
@@ -605,6 +694,7 @@ describe("Panel Command Security and Activation Resilience (#1799, #1800, #1809)
             await runtime.commands.get("pacCLI.envAndSolutionsPanel.copyVersionNumber")?.(solutionItem);
 
             expect(pacWrapper.orgSelect.calledOnceWithExactly("https://contoso-dev.crm.dynamics.com/")).to.be.true;
+            expect(runtime.showQuickPick.called).to.be.false;
             expect(runtime.clipboardWrites).to.deep.equal([
                 "Contoso Dev",
                 "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
