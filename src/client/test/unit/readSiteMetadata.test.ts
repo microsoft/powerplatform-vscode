@@ -61,14 +61,15 @@ describe("readSiteMetadata", () => {
         writeFiles({
             "web-files/logo.png": "image",
             "web-files/logo.png.webfile.yml": "adx_webfileid: image\nadx_name: logo.png",
-            "web-files/app.js": "x".repeat(1024 * 1024 + 1),
+            "web-files/app.js": "x".repeat(5 * 1024 * 1024 + 1),
             "web-files/app.js.webfile.yml": "adx_webfileid: app\nadx_name: app.js"
         });
 
-        const { records, unreadableFiles } = await readSiteMetadata(siteFolder);
+        const { records, unreadableFiles, hasLargeWebFiles } = await readSiteMetadata(siteFolder);
 
         expect(records.map(({ contents }) => contents)).to.deep.equal([[], []]);
         expect(unreadableFiles).to.deep.equal([]);
+        expect(hasLargeWebFiles).to.be.true;
     });
 
     it("should leave out the source code of single-page application sites", async () => {
@@ -90,8 +91,9 @@ describe("readSiteMetadata", () => {
             "lists/Broken.list.yml": "adx_name: \"not closed\n  : ["
         });
 
-        const { records, unreadableFiles } = await readSiteMetadata(siteFolder);
+        const { records, unreadableFiles, unreadableTypes } = await readSiteMetadata(siteFolder);
 
+        expect([...unreadableTypes]).to.deep.equal(["list"]);
         expect(records.map(({ name }) => name)).to.deep.equal(["Members"]);
         expect(unreadableFiles).to.deep.equal([path.join("lists", "Broken.list.yml")]);
     });

@@ -17,6 +17,10 @@ export interface ISiteMetadata {
     filesByRecordId: Map<string, string[]>;
     /** Paths of metadata files that couldn't be read, relative to the site folder. */
     unreadableFiles: string[];
+    /** Types of the metadata files that couldn't be read. */
+    unreadableTypes: Set<MetadataRecordType>;
+    /** True when a script or style sheet is too large to look for references in it. */
+    hasLargeWebFiles: boolean;
 }
 
 const METADATA_EXTENSION = ".yml";
@@ -30,8 +34,8 @@ const CONTENT_EXTENSIONS = new Set([".html", ".css", ".js", ".liquid", ".txt"]);
 const READ_BATCH_SIZE = 64;
 /** Web files that can refer to other web files. */
 const WEB_FILE_CODE_EXTENSIONS = new Set([".html", ".htm", ".css", ".js", ".mjs", ".json"]);
-/** Larger files are bundles and maps that take a long time to search. */
-const MAX_WEB_FILE_SIZE_IN_BYTES = 1024 * 1024;
+/** Larger than most app bundles. Searching much larger files takes too much time and memory. */
+const MAX_WEB_FILE_SIZE_IN_BYTES = 5 * 1024 * 1024;
 
 /**
  * Gets the content files that belong to a metadata file. For example, `Home.webpage.copy.html` belongs to
@@ -61,14 +65,16 @@ function getFileType(fileName: string): { type: MetadataRecordType; baseName: st
 
 /**
  * Reads a web file that can refer to other web files.
- * @returns The content, or nothing when the file is something else, such as an image.
+ * @returns The content, "tooLarge", or nothing when the file is something else, such as an image.
  */
-async function readWebFile(file: string): Promise<string[]> {
-    if (!WEB_FILE_CODE_EXTENSIONS.has(path.extname(file).toLowerCase())
-        || (await fs.promises.stat(file)).size > MAX_WEB_FILE_SIZE_IN_BYTES) {
-        return [];
+async function readWebFile(file: string): Promise<{ content: string } | "tooLarge" | undefined> {
+    if (!WEB_FILE_CODE_EXTENSIONS.has(path.extname(file).toLowerCase())) {
+        return undefined;
     }
-    return [await fs.promises.readFile(file, UTF8_ENCODING)];
+    if ((await fs.promises.stat(file)).size > MAX_WEB_FILE_SIZE_IN_BYTES) {
+        return "tooLarge";
+    }
+    return { content: await fs.promises.readFile(file, UTF8_ENCODING) };
 }
 
 /**
@@ -95,21 +101,30 @@ export async function readSiteMetadata(siteFolder: string): Promise<ISiteMetadat
     const records: IMetadataRecord[] = [];
     const filesByRecordId = new Map<string, string[]>();
     const unreadableFiles: string[] = [];
+    const unreadableTypes = new Set<MetadataRecordType>();
+    let hasLargeWebFiles = false;
 
     const readRecords = async (metadataFile: string): Promise<{ records: IMetadataRecord[]; files: string[] }> => {
         const { type, baseName } = getFileType(path.basename(metadataFile));
         const contentFiles = getContentFiles(metadataFile, filesByFolder.get(path.dirname(metadataFile)) ?? []);
-        const [metadata, ...contents] = (await Promise.all([
+        const readContent = async (file: string): Promise<string[]> => {
+            if (type !== "webFile") {
+                return [await fs.promises.readFile(file, UTF8_ENCODING)];
+            }
+            const webFile = await readWebFile(file);
+            hasLargeWebFiles = hasLargeWebFiles || webFile === "tooLarge";
+            return typeof webFile === "object" ? [webFile.content] : [];
+        };
+        const [metadata, ...contents] = await Promise.all([
             fs.promises.readFile(path.join(siteFolder, metadataFile), UTF8_ENCODING),
-            ...contentFiles.map(file => path.join(siteFolder, file)).map(file =>
-                type === "webFile" ? readWebFile(file) : fs.promises.readFile(file, UTF8_ENCODING))
-        ])).flat();
+            ...contentFiles.map(file => readContent(path.join(siteFolder, file)))
+        ]);
         const parsed: unknown = parse(metadata);
         const items = (Array.isArray(parsed) ? parsed : [parsed])
             .filter((item): item is Record<string, unknown> => item !== null && typeof item === "object");
         return {
             records: items.map((item, index) => createMetadataRecord(
-                type, item, { id: `${metadataFile}#${index}`, name: baseName }, contents)),
+                type, item, { id: `${metadataFile}#${index}`, name: baseName }, contents.flat())),
             files: [...contentFiles, metadataFile].map(file => path.join(siteFolder, file))
         };
     };
@@ -120,6 +135,7 @@ export async function readSiteMetadata(siteFolder: string): Promise<ISiteMetadat
         results.forEach((result, index) => {
             if (result.status === "rejected") {
                 unreadableFiles.push(batch[index]);
+                unreadableTypes.add(getFileType(path.basename(batch[index])).type);
                 return;
             }
             result.value.records.forEach(record => {
@@ -129,5 +145,5 @@ export async function readSiteMetadata(siteFolder: string): Promise<ISiteMetadat
         });
     }
 
-    return { records, filesByRecordId, unreadableFiles };
+    return { records, filesByRecordId, unreadableFiles, unreadableTypes, hasLargeWebFiles };
 }

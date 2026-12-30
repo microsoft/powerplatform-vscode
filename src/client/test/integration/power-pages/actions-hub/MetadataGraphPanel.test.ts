@@ -200,6 +200,33 @@ describe("MetadataGraphPanel", () => {
         expect(read.callCount).to.equal(2);
     });
 
+    it("should select an item of another site after its graph replaces the current one", async () => {
+        await MetadataGraphPanel.show(extensionUri, new TestSource(async () => result), telemetry);
+        await sendMessage({ type: "ready" });
+        const node = { ...result.graph.nodes[0], id: "other" };
+        const source = new TestSource(async () => ({
+            graph: { ...result.graph, siteName: "Fabrikam", nodes: [node] }, recordIdsByNodeId: new Map([["other", ["other"]]])
+        }));
+        await source.load();
+        postMessage.resetHistory();
+
+        await MetadataGraphPanel.show(extensionUri, source, telemetry, vscode.Uri.file("/site/other.html"));
+
+        expect(postMessage.args.map(([message]) => message.type)).to.deep.equal(["loading", "graph", "reveal"]);
+    });
+
+    it("should read metadata again when it changes while it's loading", async () => {
+        const read = sandbox.stub().resolves(result);
+        const source = new TestSource(read);
+        const show = MetadataGraphPanel.show(extensionUri, source, telemetry);
+        source.change();
+        await show;
+        await source.getCurrent();
+
+        expect(read.callCount).to.equal(2);
+        expect(getMessages("graph").map(({ isUpdate }) => isUpdate)).to.deep.equal([undefined, true]);
+    });
+
     it("should read metadata that changed, and keep the graph when that fails", async () => {
         const read = sandbox.stub().resolves(result);
         const source = new TestSource(read);
@@ -226,7 +253,10 @@ describe("MetadataGraphPanel", () => {
             const graph = {
                 ...result.graph,
                 nodes: [...result.graph.nodes, card],
-                edges: [{ source: "home", target: "card", kind: "content" as const, via: ["include"], location }]
+                edges: [
+                    { source: "home", target: "card", kind: "content" as const, via: ["include"], location },
+                    { source: "card", target: "home", kind: "content" as const, via: ["url"], location: { text: "not there anymore", line: 0 } }
+                ]
             };
             const recordIdsByNodeId = new Map([["home", ["home"]], ["card", ["card"]]]);
             await MetadataGraphPanel.show(extensionUri, new TestSource(async () => ({ graph, recordIdsByNodeId }), () => files), telemetry);
@@ -234,8 +264,11 @@ describe("MetadataGraphPanel", () => {
 
             await sendMessage({ type: "openReference", source: "home", target: "card" });
             openEditor({ document: { uri: files[1] } as vscode.TextDocument });
+            await sendMessage({ type: "openReference", source: "card", target: "home" });
+            openEditor({ document: { uri: files[1] } as vscode.TextDocument });
             openEditor(createEditor("/site/card.html"));
 
+            expect(executeCommand.secondCall.args.slice(1)).to.deep.equal([files[1], { viewColumn: vscode.ViewColumn.Two, selection: undefined }]);
             const [command, file, options] = executeCommand.firstCall.args;
             expect([command, file.toString()]).to.deep.equal(["vscode.open", files[1].toString()]);
             expect(options.selection.start).to.deep.include({ line: 2, character: 2 });

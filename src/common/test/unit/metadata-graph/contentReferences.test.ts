@@ -112,8 +112,9 @@ describe("findContentReferences", () => {
 
     it("should find files that a web file names in any way, but not Liquid", () => {
         const { urls } = finish(findWebFileReferences(
-            "@import 'base.css'; a { background: url(../img/bg.png) } const x = ['chunk-1.js', `/data.json`, 'https://a.b/c.js']; '{{ y }}'"));
+            "@import 'base.css'; a { background: url(../img/bg.png) } const x = ['chunk-1.js', `/data.json`, 'https://a.b/c.js']; '{{ y }}';"
+            + "t(\"Hello world\",\"logo.png\")"));
 
-        expect([...urls.keys()]).to.deep.equal(["../img/bg.png", "/data.json", "base.css", "chunk-1.js"]);
+        expect([...urls.keys()]).to.deep.equal(["../img/bg.png", "/data.json", "base.css", "chunk-1.js", "logo.png"]);
     });
 });

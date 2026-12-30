@@ -7,6 +7,7 @@ import * as path from "path";
 import * as vscode from "vscode";
 import { buildMetadataGraph } from "../../../../../common/metadata-graph/buildMetadataGraph";
 import { IMetadataGraphLoadResult, MetadataGraphSource } from "../../../../../common/metadata-graph/MetadataGraphSource";
+import { MetadataNodeType } from "../../../../../common/metadata-graph/metadataTypes";
 import { getWebsiteName } from "../../../../../common/utilities/WorkspaceInfoFinderUtil";
 import { Constants } from "../../Constants";
 import { readSiteMetadata } from "./readSiteMetadata";
@@ -41,9 +42,13 @@ class LocalMetadataGraphSource extends MetadataGraphSource {
 
     protected async read(): Promise<IMetadataGraphLoadResult> {
         const startTime = Date.now();
-        const { records, filesByRecordId, unreadableFiles } = await readSiteMetadata(this.siteFolder);
+        const { records, filesByRecordId, unreadableFiles, unreadableTypes, hasLargeWebFiles } = await readSiteMetadata(this.siteFolder);
         const siteName = getWebsiteName(this.siteFolder) || path.basename(this.siteFolder);
-        const result = await buildMetadataGraph(records, { siteName });
+        const result = await buildMetadataGraph(records, {
+            siteName,
+            unavailableTypes: unreadableTypes,
+            uncheckedTypes: new Set<MetadataNodeType>(hasLargeWebFiles ? ["webFile"] : [])
+        });
 
         this.filesByRecordId = filesByRecordId;
         this.recordIdsByFile = new Map();
@@ -70,8 +75,7 @@ class LocalMetadataGraphSource extends MetadataGraphSource {
     }
 
     protected getRecordIds(file: vscode.Uri): readonly string[] {
-        const relativePath = path.relative(vscode.Uri.file(this.siteFolder).fsPath, file.fsPath);
-        return file.scheme === "file" ? this.recordIdsByFile.get(path.join(this.siteFolder, relativePath)) ?? [] : [];
+        return file.scheme === "file" ? this.recordIdsByFile.get(file.fsPath) ?? [] : [];
     }
 
     public dispose(): void {
@@ -94,11 +98,13 @@ export class LocalMetadataGraphSources implements vscode.Disposable {
      * @param siteFolder Folder that contains `website.yml`.
      */
     public get(siteFolder: string): MetadataGraphSource {
-        let source = this.sources.get(siteFolder);
+        // On Windows, drive letters are uppercase in some paths, and VS Code makes them lowercase.
+        const folder = vscode.Uri.file(siteFolder).fsPath;
+        let source = this.sources.get(folder);
         if (!source) {
-            source = new LocalMetadataGraphSource(siteFolder);
+            source = new LocalMetadataGraphSource(folder);
             source.onDidChange(() => this.changed.fire());
-            this.sources.set(siteFolder, source);
+            this.sources.set(folder, source);
         }
         return source;
     }

@@ -22,12 +22,9 @@ const EDITABLE_TYPES: ReadonlySet<MetadataNodeType> = new Set<MetadataNodeType>(
     "webPage", "webTemplate", "contentSnippet", "webFile", "basicForm", "advancedFormStep", "list", "serverLogic"
 ]);
 
-/** Web files refer to each other in style sheets and scripts, which aren't part of the metadata from Dataverse. */
-const UNCHECKED_TYPES: ReadonlySet<MetadataNodeType> = new Set<MetadataNodeType>(["webFile"]);
-
 class DataverseMetadataGraphSource extends MetadataGraphSource {
     protected async read(): Promise<IMetadataGraphLoadResult> {
-        const { records, unavailableTypes } = await fetchSiteMetadata();
+        const { records, unavailableTypes, uncheckedTypes } = await fetchSiteMetadata();
         const { typeNames } = getMetadataGraphStrings();
         const unavailableTypeNames = METADATA_NODE_TYPES
             .filter(type => unavailableTypes.has(type))
@@ -36,7 +33,7 @@ class DataverseMetadataGraphSource extends MetadataGraphSource {
             ...await buildMetadataGraph(records, {
                 siteName: WebExtensionContext.websiteName,
                 unavailableTypes,
-                uncheckedTypes: UNCHECKED_TYPES,
+                uncheckedTypes,
                 canOpen: type => EDITABLE_TYPES.has(type)
             }),
             warning: unavailableTypeNames.length

@@ -119,8 +119,11 @@ const URL_LIST_ATTRIBUTE_PATTERN = /\b(?:srcset|imagesrcset)\s{0,20}=\s{0,20}(['
 const QUOTED_PATH_PATTERN = /(['"`])(~?\/(?!\/)[^'"`\s<>\\]{1,2048})\1/g;
 /** In Liquid, text that something is appended to is only the start of a path. */
 const PATH_START_PATTERN = /^\s*\|\s*append\b/;
-/** Text in a script that can be the name of a file. */
-const QUOTED_FILE_PATTERN = /(['"`])([^'"`\s<>\\]{1,300})\1/g;
+/**
+ * Text in a script that can be the name of a file. The match ends before the closing quote, because in minified code
+ * the quote that closes one text can be mistaken for the one that opens the next: `t("Hello world","logo.png")`.
+ */
+const QUOTED_FILE_PATTERN = /(['"`])([^'"`\s<>\\]{1,300})(?=\1)/g;
 const PATH_ONLY_PATTERN = /^\s*(~?\/(?!\/)[^\s<>"']{1,2048})\s*$/;
 const ROOT_PATH_PATTERN = /^~?\/(?!\/)/;
 /** URLs that lead outside the site, or that stay on the page. */

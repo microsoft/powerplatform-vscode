@@ -118,15 +118,16 @@ export class MetadataGraphPanel {
                 }
             );
             MetadataGraphPanel.current = new MetadataGraphPanel(panel, extensionUri, source, telemetry);
+        }
+        // Items can only be selected after the new metadata is there, so loading has to start first.
+        const load = file && isCurrent ? undefined : MetadataGraphPanel.current.load();
+        if (file) {
+            MetadataGraphPanel.current.reveal({ file, isRequested: true });
+        } else {
             // VS Code doesn't have an active text editor anymore once the panel has focus.
             MetadataGraphPanel.current.followEditor(activeEditor);
         }
-        if (file) {
-            MetadataGraphPanel.current.reveal({ file, isRequested: true });
-        }
-        if (!file || !isCurrent) {
-            await MetadataGraphPanel.current.load();
-        }
+        await load;
     }
 
     private setSource(source: MetadataGraphSource): void {
@@ -138,6 +139,7 @@ export class MetadataGraphPanel {
     private async load(): Promise<void> {
         const loadId = ++this.loadCount;
         const startTime = Date.now();
+        let isOutdated = false;
         this.isLoading = true;
         this.post({ type: "loading" });
         try {
@@ -154,6 +156,7 @@ export class MetadataGraphPanel {
                 unreferencedCount: String(result.graph.nodes.filter(node => node.unreferenced).length),
                 isPartial: String(result.warning !== undefined)
             });
+            isOutdated = this.source.isOutdated;
         } catch (error) {
             if (loadId !== this.loadCount) {
                 return;
@@ -163,6 +166,10 @@ export class MetadataGraphPanel {
         }
         this.isLoading = false;
         this.sendReveal();
+        if (isOutdated) {
+            // Files changed while they were read.
+            this.update();
+        }
     }
 
     /**
@@ -279,6 +286,7 @@ export class MetadataGraphPanel {
                 return;
             }
         }
+        this.referenceFile = this.getFiles(sourceId)[0]?.toString();
         await this.openFile(node, false);
     }
 

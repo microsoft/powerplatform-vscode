@@ -305,7 +305,11 @@ class MetadataGraphApp {
             return;
         }
         if (isRequested) {
-            this.goTo(nodeId);
+            if (isHidden || nodeId !== this.selectedId) {
+                // This also turns off the filters that hide the item.
+                this.applySelection(nodeId);
+            }
+            this.revealSelection();
         } else if (nodeId !== this.selectedId) {
             // People are working in the editor, so screen readers would announce items that they didn't ask for.
             this.applySelection(nodeId, false);
