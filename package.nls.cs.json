@@ -52,6 +52,7 @@
   "microsoft.powerplatform.pages.actionsHub.siteDetails.title": "Podrobnosti o webu",
   "microsoft.powerplatform.pages.actionsHub.switchEnvironment.title": "Změnit prostředí",
   "microsoft.powerplatform.pages.actionsHub.title": "Akce Power Pages",
+  "microsoft.powerplatform.pages.configuration.enableMetadataHints.description": "Show names, definition links, and table permission scope labels in local Power Pages YAML metadata files on VS Code Desktop.",
   "microsoft.powerplatform.pages.debugServerLogic.title": "Ladit aktuální souboru logiky serveru",
   "microsoft.powerplatform.pages.runServerLogic.title": "Spustit aktuální soubor logiky serveru",
   "pacCLI.authPanel.clearAuthProfile.title": "Vymazat ověřovací profily",
