@@ -3,13 +3,15 @@
  * Licensed under the MIT License. See License.txt in the project root for license information.
  */
 
+import { ContentLanguage } from "./contentComments";
 import {
     findContentReferences,
     findWebFileReferences,
     GUID_PATTERN,
     IContentReferences,
     INamedReference,
-    ITemplateInclude
+    ITemplateInclude,
+    removeComments
 } from "./contentReferences";
 import { createLocator } from "./contentLocation";
 import { LiquidValue } from "./liquidScope";
@@ -21,7 +23,7 @@ import {
     IReferenceLocation,
     ReferenceKind
 } from "./metadataGraphModel";
-import { IMetadataRecord } from "./metadataRecord";
+import { IMetadataContent, IMetadataRecord } from "./metadataRecord";
 import {
     isChildRecordType,
     METADATA_NODE_TYPES,
@@ -63,9 +65,10 @@ const MAX_PASSED_VALUE_READS = 2500;
 /** Address of the page that starts a single-page application. */
 const APP_ENTRY_URL = "/index.html";
 
-/** Columns that hold page, template, snippet, or script source. */
-const CONTENT_COLUMNS = new Set([
-    "copy", "summary", "source", "value", "customcss", "customjavascript", "registerstartupscript"
+/** Columns that hold page, template, snippet, or script source, and its language. */
+const CONTENT_COLUMNS: ReadonlyMap<string, ContentLanguage> = new Map<string, ContentLanguage>([
+    ["copy", "html"], ["summary", "html"], ["source", "html"], ["value", "html"],
+    ["customcss", "css"], ["customjavascript", "javascript"], ["registerstartupscript", "javascript"]
 ]);
 
 /** Lookups that nearly every record has. Drawing them would hide the references that matter. */
@@ -357,7 +360,7 @@ class MetadataGraphBuilder {
     /** Connects a style sheet, script, or HTML file to the files that it uses. */
     private *addWebFileReferences(record: IMetadataRecord): Steps<void> {
         for (const content of this.getWebFileContents(record)) {
-            const { urls, locate } = yield* findWebFileReferences(content);
+            const { urls, locate } = yield* findWebFileReferences(content.text, content.language);
             const url = this.getWebFileUrl(record);
             const folderUrl = url.slice(0, url.lastIndexOf("/") + 1);
             for (const [reference, position] of urls) {
@@ -394,7 +397,7 @@ class MetadataGraphBuilder {
 
     /**
      * Finds the names of unreferenced items in the content of other items. For example, a script can build the address
-     * of a file from its name.
+     * of a file from its name. Names in comments don't count.
      */
     private *findMentions(): Steps<IMetadataGraphMention[]> {
         const names = new NameFinder();
@@ -419,12 +422,16 @@ class MetadataGraphBuilder {
             yield;
             const source = this.nodeIdByRecordId.get(record.id);
             const contents = [
-                ...this.getContents(record).map(content => ({ content, finder: names })),
-                ...this.getWebFileContents(record).map(content => ({ content, finder: fileNames }))
+                ...this.getContents(record).map(content => ({ ...content, finder: names, hasLiquid: true })),
+                ...this.getWebFileContents(record).map(content => ({ ...content, finder: fileNames, hasLiquid: false }))
             ];
-            for (const { content, finder } of contents) {
-                const locate = createLocator(content);
-                for (const [target, position] of yield* finder.find(content)) {
+            for (const { text, language, finder, hasLiquid } of contents) {
+                // Most content has none of the names, so comments are only looked for when it has one.
+                if (!(yield* finder.find(text)).size) {
+                    continue;
+                }
+                const locate = createLocator(text);
+                for (const [target, position] of yield* finder.find(yield* removeComments(text, language, hasLiquid))) {
                     const key = `${source}|${target}`;
                     if (source && source !== target && !mentions.has(key)) {
                         mentions.set(key, { source, target, location: locate(position) });
@@ -436,7 +443,7 @@ class MetadataGraphBuilder {
     }
 
     /** Gets all the text of a record that can contain Liquid, HTML, CSS, or JavaScript. */
-    private getContents(record: IMetadataRecord): string[] {
+    private getContents(record: IMetadataRecord): IMetadataContent[] {
         const contents = record.type === "webFile" ? [] : [...record.contents];
         for (const [column, value] of Object.entries(record.fields)) {
             if (record.type === "siteSetting" && column === "value") {
@@ -445,26 +452,28 @@ class MetadataGraphBuilder {
             }
             const texts = collectText(value);
             if (CONTENT_COLUMNS.has(column) || texts.some(text => LIQUID_MARKUP_PATTERN.test(text))) {
-                contents.push(...texts);
+                contents.push(...texts.map(text => ({ text, language: CONTENT_COLUMNS.get(column) ?? "html" })));
             }
         }
         return contents;
     }
 
     /** Gets the text of a web file. Power Pages serves it as it is, so it can't contain Liquid. */
-    private getWebFileContents(record: IMetadataRecord): readonly string[] {
+    private getWebFileContents(record: IMetadataRecord): readonly IMetadataContent[] {
         return record.type === "webFile" ? record.contents : [];
     }
 
     /** Finds the references in content. Keeps the result, because templates can be included many times. */
-    private *getContentReferences(content: string, variables?: ReadonlyMap<string, readonly LiquidValue[]>): Steps<IContentReferences> {
-        const key = JSON.stringify([...variables ?? []]);
-        const resultsByVariables = this.referencesByContent.get(content) ?? new Map<string, IContentReferences>();
+    private *getContentReferences(
+        { text, language }: IMetadataContent, variables?: ReadonlyMap<string, readonly LiquidValue[]>
+    ): Steps<IContentReferences> {
+        const key = JSON.stringify([language, ...variables ?? []]);
+        const resultsByVariables = this.referencesByContent.get(text) ?? new Map<string, IContentReferences>();
         let references = resultsByVariables.get(key);
         if (!references) {
-            references = yield* findContentReferences(content, variables);
+            references = yield* findContentReferences(text, language, variables);
             this.passedValueReadCount += variables ? 1 : 0;
-            this.referencesByContent.set(content, resultsByVariables.set(key, references));
+            this.referencesByContent.set(text, resultsByVariables.set(key, references));
         }
         return references;
     }

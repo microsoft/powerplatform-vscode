@@ -7,7 +7,8 @@ import * as fs from "fs";
 import * as path from "path";
 import { glob } from "glob";
 import { parse } from "yaml";
-import { createMetadataRecord, IMetadataRecord } from "../../../../../common/metadata-graph/metadataRecord";
+import { getContentLanguage } from "../../../../../common/metadata-graph/contentComments";
+import { createMetadataRecord, IMetadataContent, IMetadataRecord } from "../../../../../common/metadata-graph/metadataRecord";
 import { getTypeForFileSuffix, MetadataRecordType } from "../../../../../common/metadata-graph/metadataTypes";
 import { UTF8_ENCODING } from "../../../../../common/constants";
 
@@ -64,18 +65,22 @@ function getFileType(fileName: string): { type: MetadataRecordType; baseName: st
     };
 }
 
+async function readContentFile(file: string): Promise<IMetadataContent> {
+    return { text: await fs.promises.readFile(file, UTF8_ENCODING), language: getContentLanguage(file) };
+}
+
 /**
  * Reads a web file that can refer to other web files.
  * @returns The content, "tooLarge", or nothing when the file is something else, such as an image.
  */
-async function readWebFile(file: string): Promise<{ content: string } | "tooLarge" | undefined> {
+async function readWebFile(file: string): Promise<IMetadataContent | "tooLarge" | undefined> {
     if (!WEB_FILE_CODE_EXTENSIONS.has(path.extname(file).toLowerCase())) {
         return undefined;
     }
     if ((await fs.promises.stat(file)).size > MAX_WEB_FILE_SIZE_IN_BYTES) {
         return "tooLarge";
     }
-    return { content: await fs.promises.readFile(file, UTF8_ENCODING) };
+    return readContentFile(file);
 }
 
 /**
@@ -108,13 +113,13 @@ export async function readSiteMetadata(siteFolder: string): Promise<ISiteMetadat
     const readRecords = async (metadataFile: string): Promise<{ records: IMetadataRecord[]; files: string[] }> => {
         const { type, baseName } = getFileType(path.basename(metadataFile));
         const contentFiles = getContentFiles(metadataFile, filesByFolder.get(path.dirname(metadataFile)) ?? []);
-        const readContent = async (file: string): Promise<string[]> => {
+        const readContent = async (file: string): Promise<IMetadataContent[]> => {
             if (type !== "webFile") {
-                return [await fs.promises.readFile(file, UTF8_ENCODING)];
+                return [await readContentFile(file)];
             }
             const webFile = await readWebFile(file);
             hasLargeWebFiles = hasLargeWebFiles || webFile === "tooLarge";
-            return typeof webFile === "object" ? [webFile.content] : [];
+            return typeof webFile === "object" ? [webFile] : [];
         };
         const [metadata, ...contents] = await Promise.all([
             fs.promises.readFile(path.join(siteFolder, metadataFile), UTF8_ENCODING),

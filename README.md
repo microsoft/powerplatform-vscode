@@ -30,7 +30,7 @@ Installing this extension automatically provides the latest Power Platform CLI i
 - **Actions Hub** — A centralized tree view for managing Power Pages sites: download, upload, preview, and open sites in Power Pages Studio.
 - **Site Metadata Graph** - Explore how the pages, templates, snippets, and other metadata in your site are connected, including references in Liquid, in an interactive, keyboard-accessible panel. **Connections** shows one item between the items that reference it and the items that it references, with the code behind each reference and the pages that a change can affect. **Hierarchy**, **Graph**, and **List** show the whole site. Double-click an item to open its file. Available in the Actions Hub on desktop and in Power Pages Actions in VS Code for the Web.
   The graph follows the file that's open in the editor, and shows the line of code that makes each reference.
-  Select **Unreferenced** below the graph to find templates, snippets, forms, and files that nothing in the site refers to.
+  Select **Unreferenced** below the graph to find templates, snippets, forms, and files that nothing in the site refers to. Comments don't count.
   Above an item's content, the editor shows how many other items refer to it. To hide this, turn off **Power Platform > Pages: Enable Reference Counts** (`powerPlatform.pages.enableReferenceCounts`).
   In VS Code for the Web, the counts appear after you open the graph, and web files aren't checked for references.
 - **Site Comparison** — Compare local site files against the cloud environment with a full metadata diff view (tree or list), including HTML report generation and import/export.

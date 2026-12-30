@@ -5,6 +5,7 @@
 
 import { TagToken, Tokenizer, TokenKind } from "liquidjs";
 import type { OutputToken } from "liquidjs/dist/tokens";
+import { blankRanges, ContentLanguage, createRangeCheck, findComments, IContentRange } from "./contentComments";
 import { createLocator, findLastAtMost } from "./contentLocation";
 import { combine, LiquidScope, LiquidValue, LiquidVariables } from "./liquidScope";
 import { IReferenceLocation } from "./metadataGraphModel";
@@ -39,7 +40,7 @@ export interface IContentReferences {
      * and relative URLs in HTML attributes and CSS.
      */
     urls: ReadonlyMap<string, number>;
-    /** Lowercase IDs outside Liquid comments, and the first position of each one. */
+    /** Lowercase IDs, and the first position of each one. */
     ids: ReadonlyMap<string, number>;
     includes: ITemplateInclude[];
     /** Variables that the content uses, but that it doesn't give a known value. */
@@ -57,6 +58,8 @@ interface ILiquidPart {
     source: string;
     /** Position in the content. */
     start: number;
+    /** True when the part is in an HTML, CSS, or JavaScript comment. Power Pages runs Liquid there too. */
+    isInComment?: boolean;
 }
 
 const OBJECT_TYPES: Readonly<Record<string, MetadataNodeType>> = {
@@ -89,12 +92,19 @@ const INCLUDE_KEY_TYPES: Readonly<Record<string, MetadataNodeType>> = {
 };
 
 const TEMPLATE_TAGS = ["include", "extends"];
-const IGNORED_BLOCK_TAGS = ["comment", "raw"];
+/** Tags that only add content where they are. In a comment, visitors don't see it. Other tags also change what's after the comment. */
+const CONTENT_TAGS = ["include", "editable", "entityform", "webform"];
+const COMMENT_TAG = "comment";
+/** Name of a tag that's a comment by itself: `{% # Text %}`. */
+const INLINE_COMMENT_TAG = "#";
+const IGNORED_BLOCK_TAGS = [COMMENT_TAG, "raw"];
 
 /** Characters that stand for Liquid outputs and tags while HTML, CSS, and scripts are searched for URLs. */
 const OUTPUT_START = "\uE000";
 const OUTPUT_END = "\uE001";
 const TAG_MARK = "\uE002";
+/** Stands for each character of Liquid while comments are searched for, because Liquid can contain quotes. */
+const LIQUID_CHARACTER = "\uE003";
 /** Stands for text that isn't known, so that a URL that contains it doesn't match anything. */
 const UNKNOWN_TEXT = "\uFFFD";
 
@@ -207,7 +217,8 @@ function splitLiquid(content: string): ILiquidPart[] {
     }
 }
 
-function removeIgnoredBlocks(parts: ILiquidPart[]): ILiquidPart[] {
+/** Leaves out comments and blocks that Liquid doesn't run. */
+function removeIgnoredBlocks(parts: readonly ILiquidPart[], blockTags = IGNORED_BLOCK_TAGS): ILiquidPart[] {
     let openBlock: string | undefined;
     return parts.filter(part => {
         if (openBlock) {
@@ -216,12 +227,59 @@ function removeIgnoredBlocks(parts: ILiquidPart[]): ILiquidPart[] {
             }
             return false;
         }
-        if (IGNORED_BLOCK_TAGS.includes(part.name)) {
+        if (blockTags.includes(part.name)) {
             openBlock = part.name;
             return false;
         }
-        return true;
+        return part.name !== INLINE_COMMENT_TAG;
     });
+}
+
+/** Finds HTML, CSS, and JavaScript comments in the text around Liquid. */
+function* findCommentsAroundLiquid(content: string, parts: readonly ILiquidPart[], language: ContentLanguage): Steps<IContentRange[]> {
+    const pieces: string[] = [];
+    let position = 0;
+    for (const { kind, source, start } of parts) {
+        if (kind === "text") {
+            pieces.push(LIQUID_CHARACTER.repeat(start - position), source);
+            position = start + source.length;
+        }
+    }
+    pieces.push(LIQUID_CHARACTER.repeat(content.length - position));
+    return yield* findComments(pieces.join(""), language);
+}
+
+/** Splits content into the text and Liquid that have an effect. The text of comments is replaced with spaces. */
+function* readActiveParts(content: string, language: ContentLanguage): Steps<ILiquidPart[]> {
+    const parts = removeIgnoredBlocks(splitLiquid(content));
+    const comments = yield* findCommentsAroundLiquid(content, parts, language);
+    if (!comments.length) {
+        return parts;
+    }
+    const isInComment = createRangeCheck(comments);
+    const text = blankRanges(content, comments);
+    return parts.map(part => part.kind === "text"
+        ? { ...part, source: text.slice(part.start, part.start + part.source.length) }
+        : { ...part, isInComment: isInComment(part.start) });
+}
+
+/**
+ * Replaces every comment in some content with spaces, so that everything else keeps its position.
+ * @param content Source of a page, template, snippet, or script, or a web file.
+ * @param language Language of the content.
+ * @param hasLiquid False for web files. Power Pages serves them as they are, so braces in them aren't Liquid.
+ */
+export function* removeComments(content: string, language: ContentLanguage, hasLiquid: boolean): Steps<string> {
+    if (!hasLiquid) {
+        return blankRanges(content, yield* findComments(content, language));
+    }
+    const parts = splitLiquid(content);
+    const activeParts = removeIgnoredBlocks(parts, [COMMENT_TAG]);
+    const comments = yield* findCommentsAroundLiquid(content, activeParts, language);
+    const text = blankRanges(content, comments);
+    const activeStarts = new Set(activeParts.map(({ start }) => start));
+    return parts.map(({ source, start }) =>
+        activeStarts.has(start) ? text.slice(start, start + source.length) : " ".repeat(source.length)).join("");
 }
 
 function readParameter(expression: string, parameter: string): { quoted?: string; unquoted?: string } | undefined {
@@ -247,15 +305,19 @@ function evaluateCapture(parts: readonly ILiquidPart[], start: number, scope: Li
 
 /**
  * Finds references to other site metadata in Liquid, HTML, CSS, and JavaScript content. Names and URLs that
- * Liquid builds are included when they don't depend on the visitor or on data.
+ * Liquid builds are included when they don't depend on the visitor or on data. Comments are ignored.
  * @param content Source of a page, template, snippet, or script.
+ * @param language Language of the content.
  * @param variables Values that an including template provides.
  * @returns Steps that find references by name, URLs, IDs, and included templates.
  */
-export function* findContentReferences(content: string, variables?: LiquidVariables): Steps<IContentReferences> {
-    const parts = removeIgnoredBlocks(splitLiquid(content));
+export function* findContentReferences(
+    content: string, language: ContentLanguage, variables?: LiquidVariables
+): Steps<IContentReferences> {
+    const parts = yield* readActiveParts(content, language);
+    const isHidden = ({ kind, name, isInComment }: ILiquidPart) => isInComment && (kind === "output" || CONTENT_TAGS.includes(name));
     const scope = new LiquidScope(variables);
-    const activeText = new JoinedText(parts.map(({ source, start }) => ({ text: source, start })));
+    const activeText = new JoinedText(parts.filter(part => !isHidden(part)).map(({ source, start }) => ({ text: source, start })));
     const named: INamedReference[] = [];
     const urls = new Map<string, number>();
     const ids = new Map<string, number>();
@@ -282,10 +344,11 @@ export function* findContentReferences(content: string, variables?: LiquidVariab
         }
     });
 
-    for (const [index, { kind, name, expression, start }] of parts.entries()) {
+    for (const [index, part] of parts.entries()) {
         yield;
+        const { kind, name, expression, start } = part;
         position = start;
-        if (kind === "text") {
+        if (kind === "text" || isHidden(part)) {
             continue;
         }
         let isEvaluated = false;
@@ -391,14 +454,17 @@ export function* findContentReferences(content: string, variables?: LiquidVariab
 
 /**
  * Finds the files and pages that the code of a web file can refer to. Power Pages serves web files as they are, so
- * braces in them aren't Liquid. Scripts can name a file in many ways, so any text in quotes is included.
+ * braces in them aren't Liquid. Scripts can name a file in many ways, so any text in quotes is included. Comments are
+ * ignored.
  * @param content Style sheet, script, or HTML file.
+ * @param language Language of the file.
  * @returns Steps that find URLs, and the first position of each one.
  */
-export function* findWebFileReferences(content: string): Steps<Pick<IContentReferences, "urls" | "locate">> {
+export function* findWebFileReferences(content: string, language: ContentLanguage): Steps<Pick<IContentReferences, "urls" | "locate">> {
     const urls = new Map<string, number>();
-    yield* findUrls([{ kind: "text", name: "", expression: "", source: content, start: 0 }], new Map(), urls);
-    for (const match of content.matchAll(QUOTED_FILE_PATTERN)) {
+    const source = yield* removeComments(content, language, false);
+    yield* findUrls([{ kind: "text", name: "", expression: "", source, start: 0 }], new Map(), urls);
+    for (const match of source.matchAll(QUOTED_FILE_PATTERN)) {
         yield;
         if (match[2].includes(".") && !OTHER_URL_PATTERN.test(match[2])) {
             addFirst(urls, match[2], match.index);

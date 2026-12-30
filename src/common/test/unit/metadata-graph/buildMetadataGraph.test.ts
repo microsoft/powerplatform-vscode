@@ -5,13 +5,14 @@
 
 import { expect } from "chai";
 import { buildMetadataGraph, IMetadataGraphOptions, IMetadataGraphResult } from "../../../metadata-graph/buildMetadataGraph";
+import { ContentLanguage, getContentLanguage } from "../../../metadata-graph/contentComments";
 import { createMetadataRecord, IMetadataRecord } from "../../../metadata-graph/metadataRecord";
 import { MetadataNodeType, MetadataRecordType } from "../../../metadata-graph/metadataTypes";
 
 describe("buildMetadataGraph", () => {
     const id = (value: number) => `00000000-0000-0000-0000-${String(value).padStart(12, "0")}`;
-    const record = (type: MetadataRecordType, fields: Record<string, unknown>, contents: string[] = []): IMetadataRecord =>
-        createMetadataRecord(type, fields, { id: JSON.stringify(fields), name: "unnamed" }, contents);
+    const record = (type: MetadataRecordType, fields: Record<string, unknown>, contents: string[] = [], language: ContentLanguage = "html"): IMetadataRecord =>
+        createMetadataRecord(type, fields, { id: JSON.stringify(fields), name: "unnamed" }, contents.map(text => ({ text, language })));
     const build = (records: IMetadataRecord[], options: Partial<IMetadataGraphOptions> = {}) =>
         buildMetadataGraph(records, { siteName: "Contoso", ...options });
     const describeEdges = ({ graph }: IMetadataGraphResult) => {
@@ -202,7 +203,7 @@ describe("buildMetadataGraph", () => {
         const template = (value: number, name: string, source: string, fields = {}) =>
             record("webTemplate", { adx_webtemplateid: id(value), adx_name: name, ...fields }, [source]);
         const file = (value: number, url: string, ...contents: string[]) =>
-            record("webFile", { adx_webfileid: id(value), adx_name: url.split("/").pop(), adx_partialurl: url, adx_parentpageid: id(1) }, contents);
+            record("webFile", { adx_webfileid: id(value), adx_name: url.split("/").pop(), adx_partialurl: url, adx_parentpageid: id(1) }, contents, getContentLanguage(url));
         const getUnreferencedNames = ({ graph }: IMetadataGraphResult) =>
             graph.nodes.filter(node => node.unreferenced).map(node => node.name);
         const describeMentions = ({ graph }: IMetadataGraphResult) => {
@@ -276,23 +277,38 @@ describe("buildMetadataGraph", () => {
             expect(getUnreferencedNames(withoutFileContent)).to.deep.equal(["A"]);
         });
 
-        it("should find where the names of unreferenced items are mentioned", async () => {
+        it("should find where the names of unreferenced items are mentioned, but not in comments", async () => {
             const result = await build([
                 home,
                 template(2, "Sale banner", ""),
                 template(3, "Card", ""),
-                template(4, "Layout", "{% comment %}{% include 'Sale banner' %}{% endcomment %}\n<p>Card</p>"),
+                template(4, "Layout", "{% comment %}{% include 'Sale banner' %}{% endcomment %}<!-- Sale banner -->\n<p>Card</p>"),
                 template(5, "Menu", "my Sale banner-2\nconst name = 'Card';"),
-                file(6, "badge-1.png"),
-                file(7, "app.js", "// badge-1.png, my-badge-1.png\nconst text = 'Card';"),
-                record("siteSetting", { adx_sitesettingid: id(8), adx_name: "Secret", adx_value: "Sale banner" })
+                template(6, "Offers", "{% comment %}Sale banner{% endcomment %}\n<p>Sale banner {{ page.title }}</p>"),
+                file(7, "badge-1.png"),
+                file(8, "badge-2.png"),
+                file(9, "app.js", "// badge-1.png, badge-2.png\nconst text = 'Card';\nconst badges = 'my-badge-1.png badge-1.png'.split(' ');"),
+                record("siteSetting", { adx_sitesettingid: id(10), adx_name: "Secret", adx_value: "Sale banner" }),
+                record("webPage", { adx_webpageid: id(11), adx_name: "About", adx_customjavascript: "/* 'Card' */", adx_customcss: "/* 'Card' */" })
             ]);
 
             expect(describeMentions(result)).to.deep.equal([
-                "Layout -> Sale banner ({% comment %}{% include 'Sale banner' %}{% endcomment %})",
                 "Menu -> Card (const name = 'Card';)",
-                "app.js -> badge-1.png (// badge-1.png, my-badge-1.png)"
+                "Offers -> Sale banner (<p>Sale banner {{ page.title }}</p>)",
+                "app.js -> badge-1.png (const badges = 'my-badge-1.png badge-1.png'.split(' ');)"
             ]);
+        });
+
+        it("should mark a file that's only used in comments", async () => {
+            const result = await build([
+                home,
+                template(2, "Layout", "<!-- <img src='/old.png'> --><img src='/new.png'>"),
+                record("pageTemplate", { adx_pagetemplateid: id(3), adx_name: "Default", adx_webtemplateid: id(2), adx_isdefault: true }),
+                file(4, "old.png"),
+                file(5, "new.png")
+            ]);
+
+            expect(getUnreferencedNames(result)).to.deep.equal(["old.png"]);
         });
     });
 });

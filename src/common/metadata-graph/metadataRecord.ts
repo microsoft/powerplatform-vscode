@@ -3,7 +3,14 @@
  * Licensed under the MIT License. See License.txt in the project root for license information.
  */
 
+import { ContentLanguage } from "./contentComments";
 import { getIdColumn, MetadataRecordType } from "./metadataTypes";
+
+/** Source of a page, template, snippet, or file. */
+export interface IMetadataContent {
+    text: string;
+    language: ContentLanguage;
+}
 
 /**
  * A site metadata record in a form that doesn't depend on where it was read from.
@@ -14,8 +21,8 @@ export interface IMetadataRecord {
     name: string;
     /** Column values, keyed by column name without a publisher prefix. */
     fields: Record<string, unknown>;
-    /** Text of the content files that belong to the record. */
-    contents: string[];
+    /** Content files that belong to the record. */
+    contents: IMetadataContent[];
 }
 
 const LOOKUP_VALUE_PATTERN = /^_(.+)_value$/;
@@ -48,14 +55,14 @@ function getText(value: unknown): string | undefined {
  * @param type Metadata type.
  * @param rawFields Column values from a YAML file or a Dataverse response.
  * @param defaults Values to use when the columns don't contain an ID or a name.
- * @param contents Text of the content files that belong to the record.
+ * @param contents Content files that belong to the record.
  * @returns The normalized record.
  */
 export function createMetadataRecord(
     type: MetadataRecordType,
     rawFields: Record<string, unknown>,
     defaults: { id: string; name: string },
-    contents: string[] = []
+    contents: IMetadataContent[] = []
 ): IMetadataRecord {
     const fields = normalizeFields(rawFields);
     const idColumn = getIdColumn(type);

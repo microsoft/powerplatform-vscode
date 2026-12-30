@@ -44,11 +44,11 @@ describe("readSiteMetadata", () => {
 
         const { records, filesByRecordId, unreadableFiles } = await readSiteMetadata(siteFolder);
 
-        expect(records.map(({ type, name, contents }) => ({ type, name, contents: [...contents].sort() }))).to.have.deep.members([
-            { type: "webPage", name: "Home", contents: ["root copy"] },
-            { type: "webPage", name: "Home", contents: ["localized copy", "localized summary"] },
-            { type: "webFile", name: "theme.css", contents: ["body {}"] },
-            { type: "serverLogic", name: "validate", contents: ["function get() {}"] },
+        expect(records.map(({ type, name, contents }) => ({ type, name, contents: contents.map(({ text, language }) => `${language}: ${text}`).sort() }))).to.have.deep.members([
+            { type: "webPage", name: "Home", contents: ["html: root copy"] },
+            { type: "webPage", name: "Home", contents: ["html: localized copy", "html: localized summary"] },
+            { type: "webFile", name: "theme.css", contents: ["css: body {}"] },
+            { type: "serverLogic", name: "validate", contents: ["javascript: function get() {}"] },
             { type: "siteMarker", name: "One", contents: [] },
             { type: "siteMarker", name: "Two", contents: [] },
             { type: "other", name: "Members only", contents: [] }
