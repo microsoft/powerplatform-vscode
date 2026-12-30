@@ -39,6 +39,16 @@ export function orderFiles<T>(files: readonly T[], getPath: (file: T) => string)
 }
 
 /**
+ * Checks whether a file has the main content of an item. An item can have several of them, such as one for each language.
+ * @param file File to check.
+ * @param files Files that belong to the item.
+ * @param getPath Gets the path of a file, with forward slashes.
+ */
+export function isMainFile<T>(file: T, files: readonly T[], getPath: (file: T) => string): boolean {
+    return getRank(getPath(file)) === Math.min(...files.map(other => getRank(getPath(other))));
+}
+
+/**
  * Finds where a record starts in a YAML file that lists several records, such as `sitesetting.yml`.
  * @param text Content of the file.
  * @param recordIds Lowercase IDs of the records to look for.

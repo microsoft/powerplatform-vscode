@@ -6,7 +6,7 @@
 import { expect } from "chai";
 import { buildMetadataGraph, IMetadataGraphOptions, IMetadataGraphResult } from "../../../metadata-graph/buildMetadataGraph";
 import { createMetadataRecord, IMetadataRecord } from "../../../metadata-graph/metadataRecord";
-import { MetadataRecordType } from "../../../metadata-graph/metadataTypes";
+import { MetadataNodeType, MetadataRecordType } from "../../../metadata-graph/metadataTypes";
 
 describe("buildMetadataGraph", () => {
     const id = (value: number) => `00000000-0000-0000-0000-${String(value).padStart(12, "0")}`;
@@ -195,5 +195,104 @@ describe("buildMetadataGraph", () => {
 
         expect(graph.nodes.map(node => node.name)).to.deep.equal(["ClientSecret"]);
         expect(JSON.stringify(graph)).not.to.include("hunter2");
+    });
+
+    describe("usage", () => {
+        const home = record("webPage", { adx_webpageid: id(1), adx_name: "Home", adx_partialurl: "/" });
+        const template = (value: number, name: string, source: string, fields = {}) =>
+            record("webTemplate", { adx_webtemplateid: id(value), adx_name: name, ...fields }, [source]);
+        const file = (value: number, url: string, ...contents: string[]) =>
+            record("webFile", { adx_webfileid: id(value), adx_name: url.split("/").pop(), adx_partialurl: url, adx_parentpageid: id(1) }, contents);
+        const getUnreferencedNames = ({ graph }: IMetadataGraphResult) =>
+            graph.nodes.filter(node => node.unreferenced).map(node => node.name);
+        const describeMentions = ({ graph }: IMetadataGraphResult) => {
+            const names = new Map(graph.nodes.map(node => [node.id, node.name]));
+            return graph.mentions.map(({ source, target, location }) => `${names.get(source)} -> ${names.get(target)} (${location.text})`);
+        };
+
+        it("should locate the code that makes each reference", async () => {
+            const { graph } = await build([
+                template(1, "Page", "<main>\n  {% include 'Card' title: 'Hours' %}\n</main>"),
+                template(2, "Card", "{{ snippets[title] }}"),
+                record("contentSnippet", { adx_contentsnippetid: id(3), adx_name: "Hours" }),
+                record("pageTemplate", { adx_pagetemplateid: id(4), adx_name: "Default", adx_webtemplateid: id(1) })
+            ]);
+
+            const include = { text: "{% include 'Card' title: 'Hours' %}", line: 1 };
+            expect(graph.edges.map(({ source, target, location }) => [source, target, location])).to.have.deep.members([
+                [id(1), id(2), include],
+                // The page chooses the snippet, so the location is in the page and not in the template that shows it.
+                [id(1), id(3), include],
+                [id(4), id(1), undefined]
+            ]);
+        });
+
+        it("should mark items that nothing refers to, unless Power Pages uses them by itself", async () => {
+            const result = await build([
+                home,
+                template(2, "Used", ""),
+                template(3, "Unused", "{% include 'Used' %}{% include 'Unused' %}"),
+                record("contentSnippet", { adx_contentsnippetid: id(4), adx_name: "Account/SignIn/PageTitle" }),
+                record("contentSnippet", { adx_contentsnippetid: id(5), adx_name: "Old offer" }),
+                record("pageTemplate", { adx_pagetemplateid: id(6), adx_name: "Default", adx_isdefault: true }),
+                record("pageTemplate", { adx_pagetemplateid: id(7), adx_name: "Old", adx_isdefault: false }),
+                record("siteSetting", { adx_sitesettingid: id(8), adx_name: "Search/Enabled" }),
+                file(9, "custom.css"),
+                file(10, "old.png")
+            ]);
+
+            expect(getUnreferencedNames(result)).to.deep.equal(["Old", "Unused", "Old offer", "old.png"]);
+        });
+
+        it("should mark style sheets in apps, because Power Pages doesn't add them to the page", async () => {
+            const result = await build([home, file(2, "index.html", "<link href='/assets/new.css'>"), file(3, "assets/new.css"), file(4, "assets/old.css")]);
+
+            expect(getUnreferencedNames(result)).to.deep.equal(["old.css"]);
+        });
+
+        it("should connect web files that refer to each other from their own folder or the root of the site", async () => {
+            const result = await build([
+                home,
+                file(2, "assets/app.js", "import('./page.js');\nload(['assets/late.js'])"),
+                file(3, "assets/page.js", "const image = '../img/a.png'; const text = '{% include \"Card\" %}';"),
+                file(4, "assets/late.js"),
+                file(5, "img/a.png")
+            ]);
+
+            expect(describeEdges(result).filter(edge => edge.includes("(content"))).to.deep.equal([
+                "webFile:app.js -> webFile:page.js (content: url)",
+                "webFile:app.js -> webFile:late.js (content: url)",
+                "webFile:page.js -> webFile:a.png (content: url)"
+            ]);
+        });
+
+        it("should not mark anything when references might be missing", async () => {
+            const records = [home, template(2, "A", ""), file(3, "a.png")];
+
+            const incomplete = await build(records, { unavailableTypes: new Set<MetadataRecordType>(["webPage"]) });
+            const withoutFileContent = await build(records, { uncheckedTypes: new Set<MetadataNodeType>(["webFile"]) });
+
+            expect([getUnreferencedNames(incomplete), incomplete.graph.checkedTypes]).to.deep.equal([[], []]);
+            expect(getUnreferencedNames(withoutFileContent)).to.deep.equal(["A"]);
+        });
+
+        it("should find where the names of unreferenced items are mentioned", async () => {
+            const result = await build([
+                home,
+                template(2, "Sale banner", ""),
+                template(3, "Card", ""),
+                template(4, "Layout", "{% comment %}{% include 'Sale banner' %}{% endcomment %}\n<p>Card</p>"),
+                template(5, "Menu", "my Sale banner-2\nconst name = 'Card';"),
+                file(6, "badge-1.png"),
+                file(7, "app.js", "// badge-1.png, my-badge-1.png\nconst text = 'Card';"),
+                record("siteSetting", { adx_sitesettingid: id(8), adx_name: "Secret", adx_value: "Sale banner" })
+            ]);
+
+            expect(describeMentions(result)).to.deep.equal([
+                "Layout -> Sale banner ({% comment %}{% include 'Sale banner' %}{% endcomment %})",
+                "Menu -> Card (const name = 'Card';)",
+                "app.js -> badge-1.png (// badge-1.png, my-badge-1.png)"
+            ]);
+        });
     });
 });

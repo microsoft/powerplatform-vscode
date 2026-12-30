@@ -35,6 +35,7 @@ export const Constants = {
     },
     Commands: {
         SHOW_METADATA_GRAPH: "microsoft.powerplatform.pages.actionsHub.showMetadataGraph",
+        SHOW_FILE_IN_METADATA_GRAPH: "microsoft.powerplatform.pages.actionsHub.showFileInMetadataGraph",
         METADATA_DIFF_OPEN_FILE: "microsoft.powerplatform.pages.actionsHub.metadataDiff.openFile",
         METADATA_DIFF_OPEN_ALL: "microsoft.powerplatform.pages.actionsHub.metadataDiff.openAll",
         METADATA_DIFF_CLEAR: "microsoft.powerplatform.pages.actionsHub.metadataDiff.clear",

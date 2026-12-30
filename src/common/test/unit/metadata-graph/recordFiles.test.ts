@@ -4,7 +4,8 @@
  */
 
 import { expect } from "chai";
-import { findRecordOffset, orderFiles } from "../../../metadata-graph/recordFiles";
+import { findLocation } from "../../../metadata-graph/contentLocation";
+import { findRecordOffset, isMainFile, orderFiles } from "../../../metadata-graph/recordFiles";
 
 describe("orderFiles", () => {
     const cases: [description: string, files: string[], expectedFirst: string][] = [
@@ -50,5 +51,23 @@ describe("findRecordOffset", () => {
 
         expect(findRecordOffset(permission, ["ccc"])).to.equal(undefined);
         expect(findRecordOffset(list, ["unknown"])).to.equal(undefined);
+    });
+});
+
+describe("isMainFile", () => {
+    it("should accept every language of the content, but not its styles or metadata", () => {
+        const files = ["Home.en-US.webpage.copy.html", "Home.fr-FR.webpage.copy.html", "Home.en-US.webpage.custom_css.css", "Home.webpage.yml"];
+
+        expect(files.filter(file => isMainFile(file, files, path => path))).to.deep.equal(files.slice(0, 2));
+    });
+});
+
+describe("findLocation", () => {
+    it("should find the code that's closest to where it was", () => {
+        const text = "{% include 'Card' %}";
+        const content = [text, "", "<p>", `  ${text}`, "</p>", "", "", text].join("\n");
+
+        expect(findLocation(content, { text, line: 4 })).to.deep.equal({ offset: content.indexOf(`  ${text}`) + 2, distance: 1 });
+        expect(findLocation("<p>", { text, line: 4 })).to.be.undefined;
     });
 });

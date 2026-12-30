@@ -28,6 +28,10 @@ const SOURCE_FILE_METADATA_EXTENSION = ".sourcefile.yml";
 const IGNORED_METADATA_SUFFIXES = [MANIFEST_SUFFIX, SOURCE_FILE_METADATA_EXTENSION];
 const CONTENT_EXTENSIONS = new Set([".html", ".css", ".js", ".liquid", ".txt"]);
 const READ_BATCH_SIZE = 64;
+/** Web files that can refer to other web files. */
+const WEB_FILE_CODE_EXTENSIONS = new Set([".html", ".htm", ".css", ".js", ".mjs", ".json"]);
+/** Larger files are bundles and maps that take a long time to search. */
+const MAX_WEB_FILE_SIZE_IN_BYTES = 1024 * 1024;
 
 /**
  * Gets the content files that belong to a metadata file. For example, `Home.webpage.copy.html` belongs to
@@ -53,6 +57,18 @@ function getFileType(fileName: string): { type: MetadataRecordType; baseName: st
         type: getTypeForFileSuffix(segments[segments.length - 1]),
         baseName: segments.slice(0, -1).join(".") || segments[0]
     };
+}
+
+/**
+ * Reads a web file that can refer to other web files.
+ * @returns The content, or nothing when the file is something else, such as an image.
+ */
+async function readWebFile(file: string): Promise<string[]> {
+    if (!WEB_FILE_CODE_EXTENSIONS.has(path.extname(file).toLowerCase())
+        || (await fs.promises.stat(file)).size > MAX_WEB_FILE_SIZE_IN_BYTES) {
+        return [];
+    }
+    return [await fs.promises.readFile(file, UTF8_ENCODING)];
 }
 
 /**
@@ -83,10 +99,11 @@ export async function readSiteMetadata(siteFolder: string): Promise<ISiteMetadat
     const readRecords = async (metadataFile: string): Promise<{ records: IMetadataRecord[]; files: string[] }> => {
         const { type, baseName } = getFileType(path.basename(metadataFile));
         const contentFiles = getContentFiles(metadataFile, filesByFolder.get(path.dirname(metadataFile)) ?? []);
-        // Power Pages serves web files without processing them, so they don't contain Liquid references.
-        const readableFiles = type === "webFile" ? [] : contentFiles;
-        const [metadata, ...contents] = await Promise.all([metadataFile, ...readableFiles].map(file =>
-            fs.promises.readFile(path.join(siteFolder, file), UTF8_ENCODING)));
+        const [metadata, ...contents] = (await Promise.all([
+            fs.promises.readFile(path.join(siteFolder, metadataFile), UTF8_ENCODING),
+            ...contentFiles.map(file => path.join(siteFolder, file)).map(file =>
+                type === "webFile" ? readWebFile(file) : fs.promises.readFile(file, UTF8_ENCODING))
+        ])).flat();
         const parsed: unknown = parse(metadata);
         const items = (Array.isArray(parsed) ? parsed : [parsed])
             .filter((item): item is Record<string, unknown> => item !== null && typeof item === "object");

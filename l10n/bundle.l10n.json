@@ -10,13 +10,13 @@
   "Fetching website details ...": "Fetching website details ...",
   "Unable to fetch website details": "Unable to fetch website details",
   "Multiple websites found. Please select one.": "Multiple websites found. Please select one.",
-  "Microsoft wants your feedback": "Microsoft wants your feedback",
   "Some site metadata couldn't be loaded, so the graph is incomplete. Affected types: {0}. Select Refresh to try again./{0} is a list of site metadata types, such as Web page, Page template": {
     "message": "Some site metadata couldn't be loaded, so the graph is incomplete. Affected types: {0}. Select Refresh to try again.",
     "comment": [
       "{0} is a list of site metadata types, such as Web page, Page template"
     ]
   },
+  "Microsoft wants your feedback": "Microsoft wants your feedback",
   "Preview site": "Preview site",
   "Open in Power Pages studio": "Open in Power Pages studio",
   "Open in VS Code Desktop": "Open in VS Code Desktop",
@@ -100,6 +100,7 @@
     ]
   },
   "Refresh": "Refresh",
+  "Follow the open file": "Follow the open file",
   "Search by name": "Search by name",
   "Press Enter to go to the next match.": "Press Enter to go to the next match.",
   "View": "View",
@@ -145,6 +146,12 @@
   "Item types": "Item types",
   "Show all": "Show all",
   "Hide all": "Hide all",
+  "Only show unreferenced items ({0})/{0} is a number. Unreferenced items are items that no other item refers to.": {
+    "message": "Only show unreferenced items ({0})",
+    "comment": [
+      "{0} is a number. Unreferenced items are items that no other item refers to."
+    ]
+  },
   "Reference types": "Reference types",
   "Configuration (solid line)": "Configuration (solid line)",
   "Content (dashed line)": "Content (dashed line)",
@@ -171,6 +178,19 @@
       "{0} is a number. Heading for the items that refer to the selected item."
     ]
   },
+  "Open the file at: {0}/{0} is a line of code": {
+    "message": "Open the file at: {0}",
+    "comment": [
+      "{0} is a line of code"
+    ]
+  },
+  "Mentioned in ({0})/{0} is a number. Heading for the items that have the name of the selected item in their content.": {
+    "message": "Mentioned in ({0})",
+    "comment": [
+      "{0} is a number. Heading for the items that have the name of the selected item in their content."
+    ]
+  },
+  "These items have the name in their content, but it might not be a reference.": "These items have the name in their content, but it might not be a reference.",
   "None": "None",
   "URL: {0}/{0} is the address of a web page or web file, such as /about-us": {
     "message": "URL: {0}",
@@ -191,6 +211,7 @@
     ]
   },
   "Site content references this item, but it isn't in the site metadata. Check the name, or add the item.": "Site content references this item, but it isn't in the site metadata. Check the name, or add the item.",
+  "No references found. Power Pages, a script, or another app might still use this item, so check before you delete it.": "No references found. Power Pages, a script, or another app might still use this item, so check before you delete it.",
   "{0} (not found)/{0} is an item type, such as Web template": {
     "message": "{0} (not found)",
     "comment": [
@@ -208,6 +229,7 @@
   "Select an item to highlight its connections. To open its file, double-click the item, or hold Ctrl (Cmd on macOS) and select it. With a keyboard, use the arrow keys to move between nearby items, and Page Up and Page Down to move through all items. Press Space to select an item, or Enter to open its file. Use + and - to zoom, and 0 to fit the graph to the window.": "Select an item to highlight its connections. To open its file, double-click the item, or hold Ctrl (Cmd on macOS) and select it. With a keyboard, use the arrow keys to move between nearby items, and Page Up and Page Down to move through all items. Press Space to select an item, or Enter to open its file. Use + and - to zoom, and 0 to fit the graph to the window.",
   "Select an item to see its details. To open its file, double-click the item, or hold Ctrl (Cmd on macOS) and select it. With a keyboard, press Space to select an item, or Enter to open its file.": "Select an item to see its details. To open its file, double-click the item, or hold Ctrl (Cmd on macOS) and select it. With a keyboard, press Space to select an item, or Enter to open its file.",
   "No items to show. Select more item types in the legend.": "No items to show. Select more item types in the legend.",
+  "No unreferenced items to show. Select more item types in the legend, or show all items.": "No unreferenced items to show. Select more item types in the legend, or show all items.",
   "No site metadata was found.": "No site metadata was found.",
   "Name": "Name",
   "Type": "Type",
@@ -237,6 +259,15 @@
       "{0} describes the selected item"
     ]
   },
+  "No references found": "No references found",
+  "Referenced by 1 item": "Referenced by 1 item",
+  "Referenced by {0} items/{0} is a number that's larger than 1. Shown above the content of a site metadata item, such as a web template.": {
+    "message": "Referenced by {0} items",
+    "comment": [
+      "{0} is a number that's larger than 1. Shown above the content of a site metadata item, such as a web template."
+    ]
+  },
+  "Show in the site metadata graph": "Show in the site metadata graph",
   "The site metadata couldn't be loaded.": "The site metadata couldn't be loaded.",
   "No file is available for {0}. If the site is still loading, wait a moment, and then try again./{0} is the name of a site metadata item, such as a web page": {
     "message": "No file is available for {0}. If the site is still loading, wait a moment, and then try again.",
@@ -508,9 +539,6 @@
   "Upload changes": "Upload changes",
   "The preview shown is for published changes. Please publish any pending changes to see them in the preview.": "The preview shown is for published changes. Please publish any pending changes to see them in the preview.",
   "Please login to preview the site.": "Please login to preview the site.",
-  "Enter the name of the web template": "Enter the name of the web template",
-  "Please enter a name for the web template.": "Please enter a name for the web template.",
-  "A webtemplate with the same name already exists. Please enter a different name.": "A webtemplate with the same name already exists. Please enter a different name.",
   "No page templates found": "No page templates found",
   "No webpages found": "No webpages found",
   "The selected parent page has an invalid ID. Check the webpage YAML file and try again.": "The selected parent page has an invalid ID. Check the webpage YAML file and try again.",
@@ -532,6 +560,9 @@
     ]
   },
   "Webfile(s) added successfully": "Webfile(s) added successfully",
+  "Enter the name of the web template": "Enter the name of the web template",
+  "Please enter a name for the web template.": "Please enter a name for the web template.",
+  "A webtemplate with the same name already exists. Please enter a different name.": "A webtemplate with the same name already exists. Please enter a different name.",
   "Page Template name cannot be empty.": "Page Template name cannot be empty.",
   "The selected web template has an invalid ID. Check the web template YAML file and try again.": "The selected web template has an invalid ID. Check the web template YAML file and try again.",
   "New Page Template": "New Page Template",

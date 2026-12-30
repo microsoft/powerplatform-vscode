@@ -3,9 +3,24 @@
  * Licensed under the MIT License. See License.txt in the project root for license information.
  */
 
-import { findContentReferences, IContentReferences, INamedReference, ITemplateInclude } from "./contentReferences";
+import {
+    findContentReferences,
+    findWebFileReferences,
+    GUID_PATTERN,
+    IContentReferences,
+    INamedReference,
+    ITemplateInclude
+} from "./contentReferences";
+import { createLocator } from "./contentLocation";
 import { LiquidValue } from "./liquidScope";
-import { IMetadataGraph, IMetadataGraphEdge, IMetadataGraphNode, ReferenceKind } from "./metadataGraphModel";
+import {
+    IMetadataGraph,
+    IMetadataGraphEdge,
+    IMetadataGraphMention,
+    IMetadataGraphNode,
+    IReferenceLocation,
+    ReferenceKind
+} from "./metadataGraphModel";
 import { IMetadataRecord } from "./metadataRecord";
 import {
     isChildRecordType,
@@ -14,7 +29,9 @@ import {
     MetadataRecordType,
     PARENT_TYPE_BY_CHILD_TYPE
 } from "./metadataTypes";
+import { NameFinder } from "./nameMentions";
 import { runInSlices, Steps } from "./timeSlicing";
+import { isBuiltInName, REFERENCED_TYPES } from "./unreferencedItems";
 
 export interface IMetadataGraphOptions {
     /** Name to use when the records don't include the website. */
@@ -23,6 +40,11 @@ export interface IMetadataGraphOptions {
     unavailableTypes?: ReadonlySet<MetadataRecordType>;
     /** Decides whether nodes of a type have files that can be opened. Defaults to all types. */
     canOpen?: (type: MetadataNodeType) => boolean;
+    /**
+     * Types to leave out when looking for unreferenced items. Web files refer to each other in style sheets and scripts,
+     * so they can't be checked without their content.
+     */
+    uncheckedTypes?: ReadonlySet<MetadataNodeType>;
 }
 
 export interface IMetadataGraphResult {
@@ -31,7 +53,6 @@ export interface IMetadataGraphResult {
     recordIdsByNodeId: Map<string, string[]>;
 }
 
-const GUID_PATTERN = /[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/gi;
 const LIQUID_MARKUP_PATTERN = /\{[{%]/;
 /** Sites with several languages can start their URLs with one, such as `/en-US/about`. */
 const LANGUAGE_PREFIX_PATTERN = /^\/[a-z]{2,3}-[a-z]{2,4}(?=\/|$)/;
@@ -39,6 +60,8 @@ const LANGUAGE_PREFIX_PATTERN = /^\/[a-z]{2,3}-[a-z]{2,4}(?=\/|$)/;
 const MAX_INCLUDE_DEPTH = 5;
 /** Limits the time that following values takes on very large sites, because each one means reading a template again. */
 const MAX_PASSED_VALUE_READS = 2500;
+/** Address of the page that starts a single-page application. */
+const APP_ENTRY_URL = "/index.html";
 
 /** Columns that hold page, template, snippet, or script source. */
 const CONTENT_COLUMNS = new Set([
@@ -91,6 +114,8 @@ interface IPassedInclude {
     include: ITemplateInclude;
     /** Templates that lead to this one. */
     parentIds: readonly string[];
+    /** Gets where the record's own content includes the first of these templates. */
+    locate: () => IReferenceLocation;
 }
 
 function joinUrl(...segments: string[]): string {
@@ -164,6 +189,9 @@ class MetadataGraphBuilder {
             }
             yield* this.addPassedReferences(passedInclude);
         }
+        const checkedTypes = this.options.unavailableTypes?.size ? [] : REFERENCED_TYPES.filter(type => !this.options.uncheckedTypes?.has(type));
+        yield* this.markUnreferencedNodes(checkedTypes);
+        const mentions = yield* this.findMentions();
 
         const recordIdsByNodeId = new Map<string, string[]>();
         this.nodeIdByRecordId.forEach((nodeId, recordId) => {
@@ -182,7 +210,9 @@ class MetadataGraphBuilder {
             || first.id.localeCompare(second.id));
 
         return {
-            graph: { siteName: website?.name ?? this.options.siteName, nodes, edges: [...this.edges.values()] },
+            graph: {
+                siteName: website?.name ?? this.options.siteName, nodes, edges: [...this.edges.values()], mentions, checkedTypes
+            },
             recordIdsByNodeId
         };
     }
@@ -254,12 +284,14 @@ class MetadataGraphBuilder {
         }
         for (const record of this.records.values()) {
             yield;
-            const partialUrl = record.type === "webFile" ? record.fields.partialurl : undefined;
-            if (typeof partialUrl === "string") {
-                const parentUrl = this.getPageUrl(findIds(record.fields.parentpageid)[0]);
-                this.addUrl(record, joinUrl(parentUrl, partialUrl));
+            if (record.type === "webFile" && typeof record.fields.partialurl === "string") {
+                this.addUrl(record, this.getWebFileUrl(record));
             }
         }
+    }
+
+    private getWebFileUrl(record: IMetadataRecord): string {
+        return joinUrl(this.getPageUrl(findIds(record.fields.parentpageid)[0]), String(record.fields.partialurl ?? ""));
     }
 
     private addUrl(record: IMetadataRecord, url: string): void {
@@ -313,16 +345,99 @@ class MetadataGraphBuilder {
 
         for (const content of this.getContents(record)) {
             const references = yield* this.getContentReferences(content);
-            this.addContentReferences(record, references);
-            findIds(references.activeText).forEach(id =>
-                this.addReferenceById(record, this.recordIdByFlowId.get(id) ?? id, "content", "id"));
-            references.includes.forEach(include => this.passedIncludes.push({ record, include, parentIds: [] }));
+            this.addContentReferences(record, references, references.locate);
+            references.ids.forEach((position, id) => this.addReferenceById(
+                record, this.recordIdByFlowId.get(id) ?? id, "content", "id", () => references.locate(position)));
+            references.includes.forEach(include => this.passedIncludes.push(
+                { record, include, parentIds: [], locate: () => references.locate(include.position) }));
         }
+        yield* this.addWebFileReferences(record);
+    }
+
+    /** Connects a style sheet, script, or HTML file to the files that it uses. */
+    private *addWebFileReferences(record: IMetadataRecord): Steps<void> {
+        for (const content of this.getWebFileContents(record)) {
+            const { urls, locate } = yield* findWebFileReferences(content);
+            const url = this.getWebFileUrl(record);
+            const folderUrl = url.slice(0, url.lastIndexOf("/") + 1);
+            for (const [reference, position] of urls) {
+                yield;
+                // Scripts are loaded by pages, so their paths can start at the root of the site instead of their own folder.
+                const targetId = this.findUrlTarget(reference, folderUrl) ?? this.findUrlTarget(reference, "/");
+                if (targetId) {
+                    this.addReferenceById(record, targetId, "content", "url", () => locate(position));
+                }
+            }
+        }
+    }
+
+    /** Marks items that nothing refers to, unless Power Pages uses them by itself. */
+    private *markUnreferencedNodes(checkedTypes: readonly MetadataNodeType[]): Steps<void> {
+        const targetIds = new Set([...this.edges.values()].map(edge => edge.target));
+        const isApp = this.records.get(this.recordIdByUrl.get(APP_ENTRY_URL) ?? "")?.type === "webFile";
+        for (const node of this.nodes.values()) {
+            yield;
+            if (node.missing || targetIds.has(node.id) || !checkedTypes.includes(node.type)) {
+                continue;
+            }
+            const record = this.records.get(node.id);
+            const url = String(record?.fields.partialurl ?? "").toLowerCase();
+            // Power Pages adds every style sheet to the page that it belongs to and to the pages below it, but not in apps.
+            const isStyleSheet = node.type === "webFile" && url.endsWith(".css") && !isApp;
+            // Power Pages selects the default page template for new pages.
+            const isDefault = node.type === "pageTemplate" && record?.fields.isdefault === true;
+            if (!isStyleSheet && !isDefault && !isBuiltInName(node.type, node.name) && !isBuiltInName(node.type, url)) {
+                node.unreferenced = true;
+            }
+        }
+    }
+
+    /**
+     * Finds the names of unreferenced items in the content of other items. For example, a script can build the address
+     * of a file from its name.
+     */
+    private *findMentions(): Steps<IMetadataGraphMention[]> {
+        const names = new NameFinder();
+        // Web files can only use other web files. Other names in them are more likely text that visitors see.
+        const fileNames = new NameFinder();
+        for (const { id, name, type, unreferenced } of this.nodes.values()) {
+            // Only pages choose page templates, so their names in content are something else.
+            if (!unreferenced || type === "pageTemplate") {
+                continue;
+            }
+            // The end of a file's address can be different from its name.
+            for (const text of new Set([name, String(this.records.get(id)?.fields.partialurl ?? name)])) {
+                names.add(id, text);
+                if (type === "webFile") {
+                    fileNames.add(id, text);
+                }
+            }
+        }
+
+        const mentions = new Map<string, IMetadataGraphMention>();
+        for (const record of this.records.values()) {
+            yield;
+            const source = this.nodeIdByRecordId.get(record.id);
+            const contents = [
+                ...this.getContents(record).map(content => ({ content, finder: names })),
+                ...this.getWebFileContents(record).map(content => ({ content, finder: fileNames }))
+            ];
+            for (const { content, finder } of contents) {
+                const locate = createLocator(content);
+                for (const [target, position] of yield* finder.find(content)) {
+                    const key = `${source}|${target}`;
+                    if (source && source !== target && !mentions.has(key)) {
+                        mentions.set(key, { source, target, location: locate(position) });
+                    }
+                }
+            }
+        }
+        return [...mentions.values()];
     }
 
     /** Gets all the text of a record that can contain Liquid, HTML, CSS, or JavaScript. */
     private getContents(record: IMetadataRecord): string[] {
-        const contents = [...record.contents];
+        const contents = record.type === "webFile" ? [] : [...record.contents];
         for (const [column, value] of Object.entries(record.fields)) {
             if (record.type === "siteSetting" && column === "value") {
                 // Setting values can be secrets, so nothing in the graph is derived from them.
@@ -334,6 +449,11 @@ class MetadataGraphBuilder {
             }
         }
         return contents;
+    }
+
+    /** Gets the text of a web file. Power Pages serves it as it is, so it can't contain Liquid. */
+    private getWebFileContents(record: IMetadataRecord): readonly string[] {
+        return record.type === "webFile" ? record.contents : [];
     }
 
     /** Finds the references in content. Keeps the result, because templates can be included many times. */
@@ -349,24 +469,32 @@ class MetadataGraphBuilder {
         return references;
     }
 
-    private addContentReferences(record: IMetadataRecord, { named, urls }: Pick<IContentReferences, "named" | "urls">): void {
-        named.forEach(reference => this.addNamedReference(record, reference));
+    private addContentReferences(
+        record: IMetadataRecord,
+        { named, urls }: Pick<IContentReferences, "named" | "urls">,
+        locate: (position: number) => IReferenceLocation
+    ): void {
+        named.forEach(reference => this.addNamedReference(record, reference, () => locate(reference.position)));
         const pageUrl = record.type === "webPage" ? this.getPageUrl(this.getRootPageId(record) ?? record.id) : undefined;
-        for (const url of urls) {
-            const path = getUrlPath(url, pageUrl);
-            const targetId = path && (this.recordIdByUrl.get(path)
-                ?? this.recordIdByUrl.get(joinUrl(path.replace(LANGUAGE_PREFIX_PATTERN, ""))));
+        for (const [url, position] of urls) {
+            const targetId = this.findUrlTarget(url, pageUrl);
             if (targetId) {
-                this.addReferenceById(record, targetId, "content", "url");
+                this.addReferenceById(record, targetId, "content", "url", () => locate(position));
             }
         }
+    }
+
+    /** Finds the page or web file that a URL points to. */
+    private findUrlTarget(url: string, baseUrl: string | undefined): string | undefined {
+        const path = getUrlPath(url, baseUrl);
+        return path && (this.recordIdByUrl.get(path) ?? this.recordIdByUrl.get(joinUrl(path.replace(LANGUAGE_PREFIX_PATTERN, ""))));
     }
 
     /**
      * Connects a record to the items that it chooses for an included template. For example, a page that has
      * `{% include 'Card' title: 'Hours' %}` refers to the snippet "Hours" when the template Card has `{{ snippets[title] }}`.
      */
-    private *addPassedReferences({ record, include, parentIds }: IPassedInclude): Steps<void> {
+    private *addPassedReferences({ record, include, parentIds, locate }: IPassedInclude): Steps<void> {
         const template = this.findTemplate(include.template);
         if (!template || parentIds.includes(template.id) || parentIds.length === MAX_INCLUDE_DEPTH) {
             return;
@@ -384,8 +512,8 @@ class MetadataGraphBuilder {
             const all = yield* this.getContentReferences(content, variables);
             this.addContentReferences(record, {
                 named: all.named.filter(reference => !ownNames.has(getReferenceKey(reference))),
-                urls: all.urls.filter(url => !own.urls.includes(url))
-            });
+                urls: new Map([...all.urls].filter(([url]) => !own.urls.has(url)))
+            }, locate);
             for (const inner of all.includes) {
                 const ownVariables = own.includes.find(candidate => candidate.template === inner.template)?.variables;
                 const isPassed = ([name, values]: [string, readonly LiquidValue[]]) =>
@@ -393,7 +521,8 @@ class MetadataGraphBuilder {
                 this.passedIncludes.push({
                     record,
                     include: { ...inner, variables: new Map([...inner.variables].filter(isPassed)) },
-                    parentIds: [...parentIds, template.id]
+                    parentIds: [...parentIds, template.id],
+                    locate
                 });
             }
         }
@@ -430,7 +559,7 @@ class MetadataGraphBuilder {
         return unknownNames;
     }
 
-    private addNamedReference(record: IMetadataRecord, reference: INamedReference): void {
+    private addNamedReference(record: IMetadataRecord, reference: INamedReference, locate: () => IReferenceLocation): void {
         const { type, name, via, certain } = reference;
         const nameKey = getNameKey(type, name);
         let targetId = this.nodeIdByRecordId.get(name.trim().toLowerCase()) ?? this.nodeIdByName.get(nameKey);
@@ -443,21 +572,34 @@ class MetadataGraphBuilder {
             this.addNode({ id: targetId, type, name: name.trim(), missing: true });
             this.nodeIdByName.set(nameKey, targetId);
         }
-        this.addEdge(this.nodeIdByRecordId.get(record.id), targetId, "content", via);
+        this.addEdge(this.nodeIdByRecordId.get(record.id), targetId, "content", via, locate);
     }
 
-    private addReferenceById(record: IMetadataRecord, targetId: string, kind: ReferenceKind, via: string): void {
-        this.addEdge(this.nodeIdByRecordId.get(record.id), this.nodeIdByRecordId.get(targetId), kind, via);
+    private addReferenceById(
+        record: IMetadataRecord,
+        targetId: string,
+        kind: ReferenceKind,
+        via: string,
+        locate?: () => IReferenceLocation
+    ): void {
+        this.addEdge(this.nodeIdByRecordId.get(record.id), this.nodeIdByRecordId.get(targetId), kind, via, locate);
     }
 
-    private addEdge(source: string | undefined, target: string | undefined, kind: ReferenceKind, via: string): void {
+    /** @param locate Finds the reference in content. Only used for the first reference between two items. */
+    private addEdge(
+        source: string | undefined,
+        target: string | undefined,
+        kind: ReferenceKind,
+        via: string,
+        locate?: () => IReferenceLocation
+    ): void {
         if (!source || !target || source === target) {
             return;
         }
         const key = `${source}|${target}|${kind}`;
         const edge = this.edges.get(key);
         if (!edge) {
-            this.edges.set(key, { source, target, kind, via: [via] });
+            this.edges.set(key, { source, target, kind, via: [via], location: locate?.() });
         } else if (!edge.via.includes(via)) {
             edge.via.push(via);
         }

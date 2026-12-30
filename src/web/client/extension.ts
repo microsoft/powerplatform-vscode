@@ -26,8 +26,7 @@ import {
 import { IEntityInfo } from "./common/interfaces";
 import { webExtensionTelemetryEventNames } from "../../common/OneDSLoggerTelemetry/web/client/webExtensionTelemetryEvents";
 import { PowerPagesNavigationProvider } from "./webViews/powerPagesNavigationProvider";
-import { PowerPagesNavigationConstants } from "./webViews/constants/powerPagesNavigationConstants";
-import { showMetadataGraph } from "./webViews/metadataGraph";
+import { registerMetadataGraph } from "./webViews/metadataGraph";
 import * as Constants from "./common/constants"
 import { oneDSLoggerWrapper } from "../../common/OneDSLoggerTelemetry/oneDSLoggerWrapper";
 import { GeoNames } from "../../common/OneDSLoggerTelemetry/telemetryConstants";
@@ -281,7 +280,7 @@ export function powerPagesNavigation() {
     vscode.commands.registerCommand('powerpages.powerPagesFileExplorer.powerPagesRuntimePreview', () => powerPagesNavigationProvider.previewPowerPageSite());
     vscode.commands.registerCommand('powerpages.powerPagesFileExplorer.backToStudio', () => powerPagesNavigationProvider.backToStudio());
     vscode.commands.registerCommand('powerpages.powerPagesFileExplorer.openInDesktop', () => powerPagesNavigationProvider.openInDesktop());
-    vscode.commands.registerCommand(PowerPagesNavigationConstants.commands.SHOW_METADATA_GRAPH, showMetadataGraph);
+    registerMetadataGraph();
     WebExtensionContext.telemetry.sendInfoTelemetry(webExtensionTelemetryEventNames.WEB_EXTENSION_POWER_PAGES_WEB_VIEW_REGISTERED);
 }
 

@@ -46,7 +46,7 @@ describe("readSiteMetadata", () => {
         expect(records.map(({ type, name, contents }) => ({ type, name, contents }))).to.have.deep.members([
             { type: "webPage", name: "Home", contents: ["root copy"] },
             { type: "webPage", name: "Home", contents: ["localized copy"] },
-            { type: "webFile", name: "theme.css", contents: [] },
+            { type: "webFile", name: "theme.css", contents: ["body {}"] },
             { type: "serverLogic", name: "validate", contents: ["function get() {}"] },
             { type: "siteMarker", name: "One", contents: [] },
             { type: "siteMarker", name: "Two", contents: [] },
@@ -54,6 +54,20 @@ describe("readSiteMetadata", () => {
         ]);
         expect(filesByRecordId.get("file")).to.deep.equal(
             ["theme.css", "theme.css.webfile.yml"].map(file => path.join(siteFolder, "web-files", file)));
+        expect(unreadableFiles).to.deep.equal([]);
+    });
+
+    it("should not read web files that are images or very large", async () => {
+        writeFiles({
+            "web-files/logo.png": "image",
+            "web-files/logo.png.webfile.yml": "adx_webfileid: image\nadx_name: logo.png",
+            "web-files/app.js": "x".repeat(1024 * 1024 + 1),
+            "web-files/app.js.webfile.yml": "adx_webfileid: app\nadx_name: app.js"
+        });
+
+        const { records, unreadableFiles } = await readSiteMetadata(siteFolder);
+
+        expect(records.map(({ contents }) => contents)).to.deep.equal([[], []]);
         expect(unreadableFiles).to.deep.equal([]);
     });
 
