@@ -69,6 +69,7 @@ function copyNonEmptyText(value: unknown): void {
 export class EnvAndSolutionTreeView implements vscode.TreeDataProvider<EnvOrSolutionTreeItem>, vscode.Disposable {
     private readonly _disposables: vscode.Disposable[] = [];
     private _refreshTimeout?: NodeJS.Timeout;
+    private _pickingEnvironment = false;
     private _onDidChangeTreeData: vscode.EventEmitter<EnvOrSolutionTreeItem | undefined | void> = new vscode.EventEmitter<EnvOrSolutionTreeItem | undefined | void>();
     readonly onDidChangeTreeData: vscode.Event<EnvOrSolutionTreeItem | undefined | void> = this._onDidChangeTreeData.event;
 
@@ -140,6 +141,43 @@ export class EnvAndSolutionTreeView implements vscode.TreeDataProvider<EnvOrSolu
         }
     }
 
+    /**
+     * A refresh can invalidate the tree handle before VS Code dispatches the command.
+     * https://github.com/microsoft/vscode/blob/69047191fc427f2f92828279aae1d90d8eeda7ab/src/vs/workbench/api/common/extHostTreeViews.ts#L518-L520
+     * @returns The explicitly chosen URL, never a guess based on a stale label.
+     */
+    private async pickEnvironmentUrl(): Promise<string | undefined> {
+        // Repeated clicks while the list loads must not open competing pickers.
+        if (this._pickingEnvironment) {
+            return undefined;
+        }
+
+        this._pickingEnvironment = true;
+        try {
+            const output = await this.envDataSource();
+            if (output?.Status !== "Success" || !Array.isArray(output.Results)) {
+                void vscode.window.showErrorMessage(vscode.l10n.t("Couldn't load environments. Refresh the list and try again."));
+                return undefined;
+            }
+
+            const choices = output.Results
+                .filter(env => isSafeHttpsUrl(env.EnvironmentUrl))
+                .map(env => ({ label: env.FriendlyName, detail: env.EnvironmentUrl }));
+            if (!choices.length) {
+                void vscode.window.showErrorMessage(vscode.l10n.t("No environments are available to select."));
+                return undefined;
+            }
+
+            const choice = await vscode.window.showQuickPick(choices, {
+                placeHolder: vscode.l10n.t("Select an environment"),
+                matchOnDetail: true,
+            });
+            return choice?.detail;
+        } finally {
+            this._pickingEnvironment = false;
+        }
+    }
+
     private registerPanel(pacWrapper: PacWrapper): vscode.Disposable[] {
         return [
             vscode.window.registerTreeDataProvider("pacCLI.envAndSolutionsPanel", this),
@@ -166,12 +204,25 @@ export class EnvAndSolutionTreeView implements vscode.TreeDataProvider<EnvOrSolu
                 copyNonEmptyText(model.EnvironmentUrl);
             }),
             vscode.commands.registerCommand("pacCLI.envAndSolutionsPanel.selectEnvironment", async (item?: unknown) => {
-                const model = getEnvironmentModel(item);
-                if (!model || !isSafeHttpsUrl(model.EnvironmentUrl)) {
-                    return;
+                try {
+                    const url = item === undefined
+                        ? await this.pickEnvironmentUrl()
+                        : getEnvironmentModel(item)?.EnvironmentUrl;
+                    if (!isSafeHttpsUrl(url)) {
+                        return;
+                    }
+
+                    const result = await pacWrapper.orgSelect(url);
+                    if (result?.Status === "Success") {
+                        this.delayRefresh();
+                        return;
+                    }
+                } catch (error) {
+                    // PAC can reject or return a failure result. Don't expose raw CLI output.
+                    const reason = error instanceof Error ? error.name : 'UnknownError';
+                    oneDSLoggerWrapper.getLogger()?.traceError('EnvAndSolutionSelectEnvironmentFailed', reason, new Error(reason));
                 }
-                await pacWrapper.orgSelect(model.EnvironmentUrl);
-                this.delayRefresh();
+                void vscode.window.showErrorMessage(vscode.l10n.t("Couldn't switch environments. Refresh the list and try again."));
             }),
             vscode.commands.registerCommand("pacCLI.envAndSolutionsPanel.copyOrganizationId", (item?: unknown) => {
                 const model = getEnvironmentModel(item);

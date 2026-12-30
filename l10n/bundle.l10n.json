@@ -902,6 +902,9 @@
   "npm finished, but the Yeoman executable is missing.": "npm finished, but the Yeoman executable is missing.",
   "npm install stopped with signal {0}.": "npm install stopped with signal {0}.",
   "npm install failed with exit code {0}.": "npm install failed with exit code {0}.",
+  "Couldn't load environments. Refresh the list and try again.": "Couldn't load environments. Refresh the list and try again.",
+  "No environments are available to select.": "No environments are available to select.",
+  "Couldn't switch environments. Refresh the list and try again.": "Couldn't switch environments. Refresh the list and try again.",
   "Managed": "Managed",
   "Unmanaged": "Unmanaged",
   "Display Name: {0}\nUnique Name: {1}\nVersion: {2}\nType: {3}/This is a multi-line tooltipThe {0} represents Solution's Friendly / Display nameThe {1} represents Solution's unique nameThe {2} represents Solution's Version numberThe {3} represents Solution's Type (Managed or Unmanaged), but that test is localized separately.": {
