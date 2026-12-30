@@ -57,7 +57,7 @@ import { generateHtmlReport } from "./handlers/metadata-diff/GenerateHtmlReportH
 import { exportMetadataDiff } from "./handlers/metadata-diff/ExportMetadataDiffHandler";
 import { importMetadataDiff } from "./handlers/metadata-diff/ImportMetadataDiffHandler";
 import { resyncMetadataDiff } from "./handlers/metadata-diff/ResyncMetadataDiffHandler";
-import { showMetadataGraph } from "./handlers/metadata-graph/ShowMetadataGraphHandler";
+import { registerMetadataGraph } from "./handlers/metadata-graph/ShowMetadataGraphHandler";
 
 export class ActionsHubTreeDataProvider implements vscode.TreeDataProvider<ActionsHubTreeItem> {
     private readonly _disposables: vscode.Disposable[] = [];
@@ -371,9 +371,7 @@ export class ActionsHubTreeDataProvider implements vscode.TreeDataProvider<Actio
         }
 
         if (ActionsHub.isMetadataGraphEnabled()) {
-            commands.push(
-                vscode.commands.registerCommand(Constants.Commands.SHOW_METADATA_GRAPH, showMetadataGraph(this._context.extensionUri))
-            );
+            commands.push(...registerMetadataGraph(this._context.extensionUri));
         }
 
         if (ActionsHub.isMetadataDiffEnabled()) {

@@ -4,7 +4,7 @@
  */
 
 import { expect } from "chai";
-import { findContentReferences } from "../../../metadata-graph/contentReferences";
+import { findContentReferences, findWebFileReferences } from "../../../metadata-graph/contentReferences";
 import { finish } from "./finish";
 
 describe("findContentReferences", () => {
@@ -68,7 +68,7 @@ describe("findContentReferences", () => {
             "<img src='~/logo.svg'><a href=\"/files/guide.pdf?v=2\">x</a><i style=\"background:url(/bg.png)\"></i>"
             + "<img src=\"https://contoso.com/a.png\"><img src='//cdn/b.png'><a href='#top'>y</a>"));
 
-        expect(urls).to.deep.equal(["~/logo.svg", "/files/guide.pdf?v=2", "/bg.png"]);
+        expect([...urls.keys()]).to.deep.equal(["~/logo.svg", "/files/guide.pdf?v=2", "/bg.png"]);
     });
 
     const urlCases: [description: string, content: string, expected: string[]][] = [
@@ -80,6 +80,8 @@ describe("findContentReferences", () => {
             "{% assign p = sitemap['/about/'] %}<script>fetch(`/a.json`)</script><style>@import '/b.css';</style><img srcset='/c.png 1x, /d.png 2x'>",
             ["/about/", "/c.png", "/d.png", "/a.json", "/b.css"]],
         ["relative URLs in attributes, and unquoted attributes", "<img src='a.svg'><a href=/b>x</a>", ["a.svg", "/b"]],
+        ["quoted URLs with spaces or character references in CSS",
+            "<i style=\"background:url('/a b.png')\"></i><i style=\"background:url(&quot;/c.png&quot;)\"></i>", ["/a b.png", "/c.png"]],
         ["content that's only a path", " ~/logo.svg\n", ["~/logo.svg"]],
         ["nothing for parts that aren't known, other sites, and separators",
             "<img src='{{ page.image }}/a.svg'><a href='mailto:a@b.c'>x</a><img src='https://{{ x }}/b.svg'>{% assign p = 'a/b' | split: '/' %}", []]
@@ -87,7 +89,32 @@ describe("findContentReferences", () => {
 
     urlCases.forEach(([description, content, expected]) => {
         it(`should find URLs from ${description}`, () => {
-            expect(finish(findContentReferences(content)).urls).to.deep.equal(expected);
+            expect([...finish(findContentReferences(content)).urls.keys()]).to.deep.equal(expected);
         });
+    });
+
+    it("should locate references in the original content", () => {
+        const { named, urls, ids, locate } = finish(findContentReferences([
+            "{% comment %} {% include 'Old' %} {% endcomment %}",
+            "{% assign logo = '/logo.svg' %}",
+            "<img alt='{{ page.title }}' src='{{ logo }}'>",
+            `<p>${"x".repeat(500)}</p>{% include 'Card' %}${"y".repeat(500)}`,
+            "<script>load('AAAAAAAA-0000-0000-0000-000000000001')</script>"
+        ].join("\r\n")));
+
+        expect(locate(named[0].position)).to.deep.equal({
+            line: 3, text: `${"x".repeat(16)}</p>{% include 'Card' %}${"y".repeat(80)}`
+        });
+        expect([...urls].map(([url, position]) => [url, locate(position)])).to.deep.equal(
+            [["/logo.svg", { line: 1, text: "{% assign logo = '/logo.svg' %}" }]]);
+        expect([...ids].map(([id, position]) => [id, locate(position).line])).to.deep.equal([["aaaaaaaa-0000-0000-0000-000000000001", 4]]);
+    });
+
+    it("should find files that a web file names in any way, but not Liquid", () => {
+        const { urls } = finish(findWebFileReferences(
+            "@import 'base.css'; a { background: url(../img/bg.png) } const x = ['chunk-1.js', `/data.json`, 'https://a.b/c.js']; '{{ y }}';"
+            + "t(\"Hello world\",\"logo.png\")"));
+
+        expect([...urls.keys()]).to.deep.equal(["../img/bg.png", "/data.json", "base.css", "chunk-1.js", "logo.png"]);
     });
 });

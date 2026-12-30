@@ -733,6 +733,12 @@
           "default": true,
           "scope": "window"
         },
+        "powerPlatform.pages.enableReferenceCounts": {
+          "type": "boolean",
+          "description": "%microsoft.powerplatform.pages.configuration.enableReferenceCounts.description%",
+          "default": true,
+          "scope": "window"
+        },
         "powerPlatform.pages.downloadSiteFolder": {
           "type": "string",
           "description": "%microsoft.powerplatform.pages.actionsHub.configuration.downloadSite.description%",

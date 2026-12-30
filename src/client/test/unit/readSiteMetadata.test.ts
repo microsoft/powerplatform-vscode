@@ -32,6 +32,7 @@ describe("readSiteMetadata", () => {
             "web-pages/home/Home.webpage.copy.html": "root copy",
             "web-pages/home/Home.en-US.webpage.yml": "adx_webpageid: localized\nadx_name: Home",
             "web-pages/home/Home.en-US.webpage.copy.html": "localized copy",
+            "web-pages/home/home.en-US.webpage.summary.html": "localized summary",
             "web-files/theme.css": "body {}",
             "web-files/theme.css.webfile.yml": "adx_webfileid: file\nadx_name: theme.css",
             "server-logics/validate/validate.js": "function get() {}",
@@ -43,10 +44,10 @@ describe("readSiteMetadata", () => {
 
         const { records, filesByRecordId, unreadableFiles } = await readSiteMetadata(siteFolder);
 
-        expect(records.map(({ type, name, contents }) => ({ type, name, contents }))).to.have.deep.members([
+        expect(records.map(({ type, name, contents }) => ({ type, name, contents: [...contents].sort() }))).to.have.deep.members([
             { type: "webPage", name: "Home", contents: ["root copy"] },
-            { type: "webPage", name: "Home", contents: ["localized copy"] },
-            { type: "webFile", name: "theme.css", contents: [] },
+            { type: "webPage", name: "Home", contents: ["localized copy", "localized summary"] },
+            { type: "webFile", name: "theme.css", contents: ["body {}"] },
             { type: "serverLogic", name: "validate", contents: ["function get() {}"] },
             { type: "siteMarker", name: "One", contents: [] },
             { type: "siteMarker", name: "Two", contents: [] },
@@ -55,6 +56,21 @@ describe("readSiteMetadata", () => {
         expect(filesByRecordId.get("file")).to.deep.equal(
             ["theme.css", "theme.css.webfile.yml"].map(file => path.join(siteFolder, "web-files", file)));
         expect(unreadableFiles).to.deep.equal([]);
+    });
+
+    it("should not read web files that are images or very large", async () => {
+        writeFiles({
+            "web-files/logo.png": "image",
+            "web-files/logo.png.webfile.yml": "adx_webfileid: image\nadx_name: logo.png",
+            "web-files/app.js": "x".repeat(5 * 1024 * 1024 + 1),
+            "web-files/app.js.webfile.yml": "adx_webfileid: app\nadx_name: app.js"
+        });
+
+        const { records, unreadableFiles, hasLargeWebFiles } = await readSiteMetadata(siteFolder);
+
+        expect(records.map(({ contents }) => contents)).to.deep.equal([[], []]);
+        expect(unreadableFiles).to.deep.equal([]);
+        expect(hasLargeWebFiles).to.be.true;
     });
 
     it("should leave out the source code of single-page application sites", async () => {
@@ -76,8 +92,9 @@ describe("readSiteMetadata", () => {
             "lists/Broken.list.yml": "adx_name: \"not closed\n  : ["
         });
 
-        const { records, unreadableFiles } = await readSiteMetadata(siteFolder);
+        const { records, unreadableFiles, unreadableTypes } = await readSiteMetadata(siteFolder);
 
+        expect([...unreadableTypes]).to.deep.equal(["list"]);
         expect(records.map(({ name }) => name)).to.deep.equal(["Members"]);
         expect(unreadableFiles).to.deep.equal([path.join("lists", "Broken.list.yml")]);
     });

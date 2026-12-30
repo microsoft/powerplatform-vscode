@@ -4,7 +4,7 @@
  */
 
 import { createMetadataRecord, IMetadataRecord } from "../../../common/metadata-graph/metadataRecord";
-import { getTypeForComponentType, MetadataRecordType } from "../../../common/metadata-graph/metadataTypes";
+import { getTypeForComponentType, MetadataNodeType, MetadataRecordType } from "../../../common/metadata-graph/metadataTypes";
 import { getCommonHeadersForDataverse } from "../../../common/services/AuthenticationProvider";
 import { ODATA_NEXT_LINK } from "../common/constants";
 import { isPortalVersionV2 } from "../utilities/commonUtil";
@@ -15,6 +15,8 @@ export interface IDataverseSiteMetadata {
     records: IMetadataRecord[];
     /** Types that couldn't be loaded. */
     unavailableTypes: Set<MetadataRecordType>;
+    /** Types that can be referenced in data that isn't requested, so items without references can't be found. */
+    uncheckedTypes: Set<MetadataNodeType>;
 }
 
 type DataverseRow = Record<string, unknown>;
@@ -45,7 +47,7 @@ const STANDARD_MODEL_QUERIES: readonly IStandardModelQuery[] = [
             + "_adx_pagetemplateid_value,_adx_parentpageid_value,_adx_rootwebpageid_value,_adx_entityform_value,"
             + "_adx_entitylist_value,_adx_webform_value,_adx_navigation_value,_adx_image_value"
     },
-    { type: "pageTemplate", entitySet: "adx_pagetemplates", select: "adx_pagetemplateid,adx_name,_adx_webtemplateid_value" },
+    { type: "pageTemplate", entitySet: "adx_pagetemplates", select: "adx_pagetemplateid,adx_name,adx_isdefault,_adx_webtemplateid_value" },
     { type: "webTemplate", entitySet: "adx_webtemplates", select: "adx_webtemplateid,adx_name,adx_source" },
     { type: "contentSnippet", entitySet: "adx_contentsnippets", select: "adx_contentsnippetid,adx_name,adx_value" },
     { type: "webFile", entitySet: "adx_webfiles", select: "adx_webfileid,adx_name,adx_partialurl,_adx_parentpageid_value" },
@@ -156,7 +158,9 @@ async function fetchEnhancedModelMetadata(): Promise<IDataverseSiteMetadata> {
             ...components.map(component => createComponentRecord(
                 getTypeForComponentType(Number(component.powerpagecomponenttype)), component.powerpagecomponentid, component))
         ],
-        unavailableTypes: new Set(roleAssignments || hasRolesInContent(components) ? [] : ["webRole"])
+        unavailableTypes: new Set(roleAssignments || hasRolesInContent(components) ? [] : ["webRole"]),
+        // Web files refer to each other in style sheets and scripts, which are stored outside this table.
+        uncheckedTypes: new Set(["webFile"])
     };
 }
 
@@ -193,7 +197,8 @@ async function fetchStandardModelMetadata(): Promise<IDataverseSiteMetadata> {
     if (unavailableTypes.size === STANDARD_MODEL_QUERIES.length) {
         throw new Error("Every site metadata request failed.");
     }
-    return { records, unavailableTypes };
+    // Subgrids can open basic forms, and that's in basic form metadata, which isn't requested.
+    return { records, unavailableTypes, uncheckedTypes: new Set(["webFile", "basicForm"]) };
 }
 
 /**

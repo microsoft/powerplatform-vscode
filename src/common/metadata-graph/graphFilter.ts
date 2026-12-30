@@ -14,6 +14,8 @@ export interface IGraphElements {
 export interface IGraphFilter {
     hiddenTypes: ReadonlySet<MetadataNodeType>;
     hiddenKinds: ReadonlySet<ReferenceKind>;
+    /** True to only show items that nothing refers to. */
+    unreferencedOnly?: boolean;
     /** Limits the graph to items around one node. */
     focus?: {
         nodeId: string;
@@ -44,11 +46,11 @@ function findNearbyIds(edges: readonly IMetadataGraphEdge[], nodeId: string, dep
 /**
  * Gets the part of a graph that matches a filter.
  * @param graph Nodes and edges to filter.
- * @param filter Hidden types and reference kinds, and an optional node to focus on.
+ * @param filter Hidden types and reference kinds, and optional limits.
  * @returns Visible nodes, and the edges between them.
  */
 export function filterGraph(graph: IGraphElements, filter: IGraphFilter): IGraphElements {
-    let nodes = graph.nodes.filter(node => !filter.hiddenTypes.has(node.type));
+    let nodes = graph.nodes.filter(node => !filter.hiddenTypes.has(node.type) && (!filter.unreferencedOnly || node.unreferenced));
     let visibleIds = new Set(nodes.map(node => node.id));
     let edges = graph.edges.filter(edge =>
         !filter.hiddenKinds.has(edge.kind) && visibleIds.has(edge.source) && visibleIds.has(edge.target));

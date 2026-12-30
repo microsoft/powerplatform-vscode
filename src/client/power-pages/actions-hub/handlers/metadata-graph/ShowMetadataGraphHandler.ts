@@ -7,39 +7,22 @@ import * as path from "path";
 import * as vscode from "vscode";
 import { glob } from "glob";
 import { WEBSITE_YML } from "../../../../../common/constants";
-import { buildMetadataGraph } from "../../../../../common/metadata-graph/buildMetadataGraph";
-import { IMetadataGraphLoadResult, IMetadataGraphSource, MetadataGraphPanel } from "../../../../../common/metadata-graph/MetadataGraphPanel";
+import { IMetadataGraphTelemetry, MetadataGraphPanel } from "../../../../../common/metadata-graph/MetadataGraphPanel";
+import { ReferenceCodeLensProvider } from "../../../../../common/metadata-graph/ReferenceCodeLensProvider";
 import { checkWorkspaceTrust } from "../../../../../common/metadata-graph/workspaceTrust";
 import { findWebsiteYmlFolder, getWebsiteName } from "../../../../../common/utilities/WorkspaceInfoFinderUtil";
 import { Constants } from "../../Constants";
 import { traceError, traceInfo } from "../../TelemetryHelper";
-import { readSiteMetadata } from "./readSiteMetadata";
+import { LocalMetadataGraphSources } from "./LocalMetadataGraphSource";
 
-/**
- * Supplies the metadata of a site that was downloaded to a local folder.
- */
-class LocalMetadataGraphSource implements IMetadataGraphSource {
-    private filesByRecordId = new Map<string, string[]>();
+const TELEMETRY: IMetadataGraphTelemetry = {
+    loaded: properties => traceInfo(Constants.EventNames.ACTIONS_HUB_METADATA_GRAPH_LOADED, properties),
+    failed: error => traceError(Constants.EventNames.ACTIONS_HUB_METADATA_GRAPH_FAILED, error),
+    fileOpened: properties => traceInfo(Constants.EventNames.ACTIONS_HUB_METADATA_GRAPH_FILE_OPENED, properties)
+};
 
-    constructor(private readonly siteFolder: string) { }
-
-    public async load(): Promise<IMetadataGraphLoadResult> {
-        const { records, filesByRecordId, unreadableFiles } = await readSiteMetadata(this.siteFolder);
-        this.filesByRecordId = filesByRecordId;
-        const siteName = getWebsiteName(this.siteFolder) || path.basename(this.siteFolder);
-        return {
-            ...await buildMetadataGraph(records, { siteName }),
-            warning: unreadableFiles.length
-                ? Constants.StringFunctions.METADATA_GRAPH_UNREADABLE_FILES(unreadableFiles)
-                : undefined
-        };
-    }
-
-    public getFiles(recordIds: readonly string[]): vscode.Uri[] {
-        const files = new Set(recordIds.flatMap(recordId => this.filesByRecordId.get(recordId) ?? []));
-        return [...files].map(file => vscode.Uri.file(file));
-    }
-}
+/** Files that can have the main content of an item. */
+const CONTENT_FILE_PATTERN = "**/*.{html,css,js,liquid,txt,json,yml}";
 
 /**
  * Finds the sites in the open folders. Also finds the site when a folder inside it is open.
@@ -87,9 +70,10 @@ async function selectSiteFolder(siteFolders: readonly string[]): Promise<string 
 /**
  * Creates the command that opens the metadata graph for a site in the workspace.
  * @param extensionUri Location of the extension.
+ * @param sources Metadata of the sites in the workspace.
  * @returns Command handler.
  */
-export const showMetadataGraph = (extensionUri: vscode.Uri) => async (): Promise<void> => {
+export const showMetadataGraph = (extensionUri: vscode.Uri, sources: LocalMetadataGraphSources) => async (): Promise<void> => {
     traceInfo(Constants.EventNames.ACTIONS_HUB_METADATA_GRAPH_CALLED, { methodName: showMetadataGraph.name });
 
     try {
@@ -112,13 +96,52 @@ export const showMetadataGraph = (extensionUri: vscode.Uri) => async (): Promise
             return;
         }
 
-        await MetadataGraphPanel.show(extensionUri, new LocalMetadataGraphSource(siteFolder), {
-            loaded: properties => traceInfo(Constants.EventNames.ACTIONS_HUB_METADATA_GRAPH_LOADED, properties),
-            failed: error => traceError(Constants.EventNames.ACTIONS_HUB_METADATA_GRAPH_FAILED, error),
-            fileOpened: properties => traceInfo(Constants.EventNames.ACTIONS_HUB_METADATA_GRAPH_FILE_OPENED, properties)
-        });
+        await MetadataGraphPanel.show(extensionUri, sources.get(siteFolder), TELEMETRY);
     } catch (error) {
         traceError(Constants.EventNames.ACTIONS_HUB_METADATA_GRAPH_FAILED, error as Error, { methodName: showMetadataGraph.name });
         await vscode.window.showErrorMessage(Constants.Strings.METADATA_GRAPH_FAILED);
     }
 };
+
+/** Finds the site that a file in the workspace belongs to. */
+function findSiteFolder(file: vscode.Uri): string | undefined {
+    const isInWorkspace = file.scheme === "file" && vscode.workspace.getWorkspaceFolder(file) !== undefined;
+    return isInWorkspace ? findWebsiteYmlFolder(path.dirname(file.fsPath)) ?? undefined : undefined;
+}
+
+/**
+ * Creates the command that shows the item of a file in the metadata graph.
+ * @param extensionUri Location of the extension.
+ * @param sources Metadata of the sites in the workspace.
+ * @returns Command handler.
+ */
+export const showFileInMetadataGraph = (extensionUri: vscode.Uri, sources: LocalMetadataGraphSources) => async (file: vscode.Uri): Promise<void> => {
+    traceInfo(Constants.EventNames.ACTIONS_HUB_METADATA_GRAPH_CALLED, { methodName: showFileInMetadataGraph.name });
+    const siteFolder = findSiteFolder(file);
+    if (siteFolder && await checkWorkspaceTrust()) {
+        await MetadataGraphPanel.show(extensionUri, sources.get(siteFolder), TELEMETRY, file);
+    }
+};
+
+/**
+ * Adds the metadata graph's commands, and the number of references above the content of each item.
+ * @param extensionUri Location of the extension.
+ */
+export function registerMetadataGraph(extensionUri: vscode.Uri): vscode.Disposable[] {
+    const sources = new LocalMetadataGraphSources();
+    const codeLensProvider = new ReferenceCodeLensProvider({
+        getSource: file => {
+            const siteFolder = findSiteFolder(file);
+            return siteFolder ? sources.get(siteFolder) : undefined;
+        },
+        onDidChange: sources.onDidChange,
+        command: Constants.Commands.SHOW_FILE_IN_METADATA_GRAPH
+    });
+    return [
+        sources,
+        codeLensProvider,
+        vscode.languages.registerCodeLensProvider({ scheme: "file", pattern: CONTENT_FILE_PATTERN }, codeLensProvider),
+        vscode.commands.registerCommand(Constants.Commands.SHOW_METADATA_GRAPH, showMetadataGraph(extensionUri, sources)),
+        vscode.commands.registerCommand(Constants.Commands.SHOW_FILE_IN_METADATA_GRAPH, showFileInMetadataGraph(extensionUri, sources))
+    ];
+}

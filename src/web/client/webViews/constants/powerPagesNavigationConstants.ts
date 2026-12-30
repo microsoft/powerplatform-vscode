@@ -12,7 +12,8 @@ export const PowerPagesNavigationConstants = {
         RUNTIME_PREVIEW: 'powerpages.powerPagesFileExplorer.powerPagesRuntimePreview',
         BACK_TO_STUDIO: 'powerpages.powerPagesFileExplorer.backToStudio',
         OPEN_IN_DESKTOP: 'powerpages.powerPagesFileExplorer.openInDesktop',
-        SHOW_METADATA_GRAPH: 'powerpages.powerPagesFileExplorer.showMetadataGraph'
+        SHOW_METADATA_GRAPH: 'powerpages.powerPagesFileExplorer.showMetadataGraph',
+        SHOW_FILE_IN_METADATA_GRAPH: 'powerpages.powerPagesFileExplorer.showFileInMetadataGraph'
     },
     icons: {
         PREVIEW_SITE: 'previewSite.svg',

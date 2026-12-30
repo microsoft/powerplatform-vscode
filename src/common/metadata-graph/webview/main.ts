@@ -9,6 +9,7 @@ import { Direction, getDegrees, IPoint, layoutGraph } from "../graphLayout";
 import {
     IMetadataGraph,
     IMetadataGraphNode,
+    IReferenceLocation,
     MetadataGraphHostMessage,
     MetadataGraphWebviewMessage,
     ReferenceKind
@@ -31,6 +32,10 @@ interface IViewState {
     viewMode: ViewMode;
     hiddenTypes: MetadataNodeType[];
     hiddenKinds: ReferenceKind[];
+    unreferencedOnly: boolean;
+    /** Hidden types that were shown to find their unreferenced items. */
+    typesToHideAgain: MetadataNodeType[];
+    followsEditor: boolean;
     /** Number of references to follow from the selected item. 0 shows every item. */
     depth: number;
     query: string;
@@ -44,6 +49,7 @@ interface IRelatedItem {
     node: IMetadataGraphNode;
     /** Columns, Liquid tags, or attributes that make the reference. */
     via: string[];
+    location?: IReferenceLocation;
 }
 
 interface IReferenceCounts {
@@ -51,7 +57,7 @@ interface IReferenceCounts {
     incoming: number;
 }
 
-const EMPTY_GRAPH: IMetadataGraph = { siteName: "", nodes: [], edges: [] };
+const EMPTY_GRAPH: IMetadataGraph = { siteName: "", nodes: [], edges: [], mentions: [], checkedTypes: [] };
 const HELP_ID = "view-help";
 const HIERARCHY_MODES: readonly HierarchyMode[] = ["structure", "usage"];
 const DEFAULT_HIERARCHY_MODE: HierarchyMode = "usage";
@@ -63,10 +69,17 @@ const REFERENCES_PAGE_SIZE = 200;
 /** Number of items of each type to name in a tooltip. */
 const MAX_TOOLTIP_NAMES = 3;
 
+/** Describes what the views draw, to find out whether they have to be drawn again. */
+function getStructure({ nodes, edges }: IMetadataGraph): string {
+    return JSON.stringify([nodes, edges.map(({ source, target, kind }) => [source, target, kind])]);
+}
+
 class MetadataGraphApp {
     private readonly vscode = acquireVsCodeApi<IViewState>();
     private readonly hiddenTypes = new Set<MetadataNodeType>();
     private readonly hiddenKinds = new Set<ReferenceKind>();
+    private readonly typesToHideAgain = new Set<MetadataNodeType>();
+    private unreferencedOnly = false;
     private readonly nodesById = new Map<string, IMetadataGraphNode>();
     private readonly countsById = new Map<string, IReferenceCounts>();
     private graph = EMPTY_GRAPH;
@@ -77,7 +90,7 @@ class MetadataGraphApp {
     private pendingDraw: { shouldFit: boolean; shouldReveal: boolean } | undefined;
     /** Part of the list that's shown. */
     private listRange = { start: 0, end: LIST_PAGE_SIZE };
-    private readonly referenceLimits = { source: REFERENCES_PAGE_SIZE, target: REFERENCES_PAGE_SIZE };
+    private readonly referenceLimits = { source: REFERENCES_PAGE_SIZE, target: REFERENCES_PAGE_SIZE, mention: REFERENCES_PAGE_SIZE };
     private viewMode: ViewMode = "hierarchy";
     private hierarchyMode: HierarchyMode = DEFAULT_HIERARCHY_MODE;
     private depth = 0;
@@ -106,6 +119,10 @@ class MetadataGraphApp {
     private readonly tooltip = new ItemTooltip(nodeId => this.createTooltipContent(nodeId));
     private readonly help = html("p", { id: HELP_ID, class: "help" });
     private readonly list = html("div", { class: "list" });
+    private readonly followInput = html("input", { type: "checkbox", checked: true });
+    private readonly unreferencedInput = html("input", { type: "checkbox" });
+    private readonly unreferencedLabel = html("span", {});
+    private readonly unreferencedOption = html("label", { class: "option" }, this.unreferencedInput, this.unreferencedLabel);
     private readonly typeOptions = html("div", { class: "options" });
     private readonly details = html("section", { class: "panel details", "aria-labelledby": "details-heading" });
     private readonly depthSelect = html("select", { id: "depth" },
@@ -175,7 +192,8 @@ class MetadataGraphApp {
                     this.hierarchyGroup,
                     this.zoomGroup,
                     this.panGroup,
-                    button(strings.refresh, () => this.post({ type: "refresh" }))),
+                    button(strings.refresh, () => this.post({ type: "refresh" })),
+                    html("label", { class: "option" }, this.followInput, html("span", {}, strings.followEditor))),
                 this.summary,
                 this.status,
                 this.warning),
@@ -187,6 +205,18 @@ class MetadataGraphApp {
         this.depthSelect.addEventListener("change", () => {
             this.depth = Number(this.depthSelect.value);
             this.updateView(true);
+        });
+        this.followInput.addEventListener("change", () => this.saveState());
+        this.unreferencedInput.addEventListener("change", () => {
+            this.setUnreferencedOnly(this.unreferencedInput.checked);
+            this.updateView(false);
+            if (this.unreferencedOnly) {
+                // The items are in groups by type. Without this, people would have to open every group to see them.
+                const { keys } = this.createHierarchy().getAllExpandableKeys();
+                this.hierarchyView.setExpandedKeys([...this.hierarchyView.getExpandedKeys(), ...keys]);
+                this.updateView(false);
+            }
+            this.announce(this.summary.textContent ?? "");
         });
         this.arrangeSelect.addEventListener("change", () => {
             this.hierarchyMode = this.arrangeSelect.value as HierarchyMode;
@@ -256,13 +286,52 @@ class MetadataGraphApp {
                 this.workspace.removeAttribute("aria-busy");
                 this.warning.textContent = message.warning ?? "";
                 this.warning.hidden = !message.warning;
-                this.setGraph(message.graph);
+                this.setGraph(message.graph, message.isUpdate);
+                break;
+            case "reveal":
+                this.revealFromEditor(message.nodeId, message.isRequested);
                 break;
         }
     }
 
-    private setGraph(graph: IMetadataGraph): void {
+    /**
+     * Selects the item of a file in the editor.
+     * @param isRequested False when the file was only opened, and nobody asked to see its item.
+     */
+    private revealFromEditor(nodeId: string, isRequested: boolean): void {
+        const node = this.nodesById.get(nodeId);
+        const isHidden = node && (this.hiddenTypes.has(node.type) || (this.unreferencedOnly && !node.unreferenced));
+        if (!node || (!isRequested && (!this.followInput.checked || isHidden))) {
+            return;
+        }
+        if (isRequested) {
+            if (isHidden || nodeId !== this.selectedId) {
+                // This also turns off the filters that hide the item.
+                this.applySelection(nodeId);
+            }
+            this.revealSelection();
+        } else if (nodeId !== this.selectedId) {
+            // People are working in the editor, so screen readers would announce items that they didn't ask for.
+            this.applySelection(nodeId, false);
+            // In a narrow window, the whole page scrolls, and moving to the item would hide the details below it.
+            const { scrollX, scrollY } = window;
+            this.revealSelection();
+            window.scrollTo(scrollX, scrollY);
+        }
+    }
+
+    /**
+     * @param isUpdate True when files changed while people are using the graph.
+     */
+    private setGraph(graph: IMetadataGraph, isUpdate = false): void {
         const isSameSite = this.graph.nodes.length > 0 && this.graph.siteName === graph.siteName;
+        const isSilent = isUpdate && isSameSite;
+        if (isSilent && getStructure(this.graph) === getStructure(graph)) {
+            // Only the code around some references changed.
+            this.graph = graph;
+            this.renderDetails();
+            return;
+        }
         this.graph = graph;
         this.nodesById.clear();
         this.countsById.clear();
@@ -285,6 +354,7 @@ class MetadataGraphApp {
         this.fullPositions = undefined;
         this.resetPages();
         this.applyViewMode();
+        this.renderUnreferencedOption();
         this.renderTypeOptions();
         this.renderDetails();
         this.updateView(!isSameSite);
@@ -294,7 +364,9 @@ class MetadataGraphApp {
         if (!graph.nodes.length) {
             this.showMessage(this.strings.noMetadata);
         }
-        this.announce(this.summary.textContent ?? "");
+        if (!isSilent) {
+            this.announce(this.summary.textContent ?? "");
+        }
     }
 
     private groupReferences(): Map<string, { outgoing: Set<string>; incoming: Set<string> }> {
@@ -312,9 +384,13 @@ class MetadataGraphApp {
         const isSameSite = state?.siteName === siteName;
         this.hiddenTypes.clear();
         this.hiddenKinds.clear();
+        this.typesToHideAgain.clear();
+        this.unreferencedOnly = isSameSite && state?.unreferencedOnly === true;
+        this.followInput.checked = state?.followsEditor ?? true;
         (state && isSameSite ? state.hiddenTypes : DEFAULT_HIDDEN_TYPES).forEach(type => this.hiddenTypes.add(type));
         if (state && isSameSite) {
             state.hiddenKinds.forEach(kind => this.hiddenKinds.add(kind));
+            state.typesToHideAgain.forEach(type => this.typesToHideAgain.add(type));
         }
         this.viewMode = state?.viewMode ?? "hierarchy";
         this.hierarchyMode = state?.hierarchyMode ?? DEFAULT_HIERARCHY_MODE;
@@ -341,6 +417,9 @@ class MetadataGraphApp {
             viewMode: this.viewMode,
             hiddenTypes: [...this.hiddenTypes],
             hiddenKinds: [...this.hiddenKinds],
+            unreferencedOnly: this.unreferencedOnly,
+            typesToHideAgain: [...this.typesToHideAgain],
+            followsEditor: this.followInput.checked,
             depth: this.depth,
             query: this.query,
             selectedId: this.selectedId,
@@ -364,6 +443,7 @@ class MetadataGraphApp {
         this.visible = filterGraph(this.graph, {
             hiddenTypes: this.hiddenTypes,
             hiddenKinds: this.hiddenKinds,
+            unreferencedOnly: this.unreferencedOnly,
             focus: this.selectedId && this.isLimitedByDepth ? { nodeId: this.selectedId, depth: this.depth } : undefined
         });
         this.hideMessage();
@@ -381,7 +461,7 @@ class MetadataGraphApp {
         this.renderList();
         this.renderSummary();
         if (!this.visible.nodes.length) {
-            this.showMessage(this.strings.noItems);
+            this.showMessage(this.unreferencedOnly ? this.strings.noUnreferencedItems : this.strings.noItems);
         }
         this.saveState();
     }
@@ -452,8 +532,13 @@ class MetadataGraphApp {
 
     private resetPages(): void {
         this.listRange = { start: 0, end: LIST_PAGE_SIZE };
+        this.resetReferenceLimits();
+    }
+
+    private resetReferenceLimits(): void {
         this.referenceLimits.source = REFERENCES_PAGE_SIZE;
         this.referenceLimits.target = REFERENCES_PAGE_SIZE;
+        this.referenceLimits.mention = REFERENCES_PAGE_SIZE;
     }
 
     private renderSummary(): void {
@@ -506,12 +591,15 @@ class MetadataGraphApp {
         }
     }
 
-    private applySelection(nodeId: string | undefined): void {
+    private applySelection(nodeId: string | undefined, shouldAnnounce = true): void {
         this.selectedId = nodeId;
-        this.referenceLimits.source = REFERENCES_PAGE_SIZE;
-        this.referenceLimits.target = REFERENCES_PAGE_SIZE;
+        this.resetReferenceLimits();
         const node = nodeId ? this.nodesById.get(nodeId) : undefined;
+        if (node && this.unreferencedOnly && !node.unreferenced) {
+            this.setUnreferencedOnly(false);
+        }
         if (node && this.hiddenTypes.delete(node.type)) {
+            this.typesToHideAgain.delete(node.type);
             this.renderTypeOptions();
         }
         this.renderDetails();
@@ -522,7 +610,9 @@ class MetadataGraphApp {
             this.renderList();
             this.saveState();
         }
-        this.announce(node ? format(this.strings.selected, this.describeNode(node)) : this.strings.detailsEmpty);
+        if (shouldAnnounce) {
+            this.announce(node ? format(this.strings.selected, this.describeNode(node)) : this.strings.detailsEmpty);
+        }
     }
 
     /**
@@ -659,6 +749,7 @@ class MetadataGraphApp {
         };
         const setAllTypes = (isVisible: boolean) => {
             METADATA_NODE_TYPES.forEach(type => isVisible ? this.hiddenTypes.delete(type) : this.hiddenTypes.add(type));
+            this.typesToHideAgain.clear();
             this.renderTypeOptions();
             this.updateView(false);
             this.announce(this.summary.textContent ?? "");
@@ -666,6 +757,7 @@ class MetadataGraphApp {
 
         return html("section", { class: "panel legend", "aria-labelledby": "legend-heading" },
             html("h2", { id: "legend-heading", tabindex: -1 }, this.strings.legend),
+            this.unreferencedOption,
             html("fieldset", {},
                 html("legend", {}, this.strings.itemTypes),
                 html("div", { class: "group" },
@@ -689,12 +781,43 @@ class MetadataGraphApp {
         this.announce(this.summary.textContent ?? "");
     }
 
+    /**
+     * Turns the filter for unreferenced items on or off. Web files are hidden at first, but they're often what people
+     * look for, so types that have unreferenced items are shown for as long as the filter is on.
+     */
+    private setUnreferencedOnly(isOn: boolean): void {
+        this.unreferencedOnly = isOn;
+        if (isOn) {
+            for (const { type, unreferenced } of this.graph.nodes) {
+                if (unreferenced && this.hiddenTypes.delete(type)) {
+                    this.typesToHideAgain.add(type);
+                }
+            }
+        } else {
+            this.typesToHideAgain.forEach(type => this.hiddenTypes.add(type));
+            this.typesToHideAgain.clear();
+        }
+        this.renderUnreferencedOption();
+        this.renderTypeOptions();
+    }
+
+    private renderUnreferencedOption(): void {
+        const count = this.graph.nodes.filter(node => node.unreferenced).length;
+        this.unreferencedOption.hidden = !this.graph.checkedTypes.length;
+        this.unreferencedOnly = this.unreferencedOnly && this.graph.checkedTypes.length > 0;
+        this.unreferencedInput.checked = this.unreferencedOnly;
+        this.unreferencedLabel.textContent = format(this.strings.unreferencedOnly, count);
+    }
+
     private renderTypeOptions(): void {
         const counts = new Map<MetadataNodeType, number>();
         this.graph.nodes.forEach(node => counts.set(node.type, (counts.get(node.type) ?? 0) + 1));
         this.typeOptions.replaceChildren(...METADATA_NODE_TYPES.filter(type => counts.has(type)).map(type => {
             const input = html("input", { type: "checkbox", checked: !this.hiddenTypes.has(type), "data-focus-key": `type-${type}` });
-            input.addEventListener("change", () => this.toggle(this.hiddenTypes, type, input.checked));
+            input.addEventListener("change", () => {
+                this.typesToHideAgain.delete(type);
+                this.toggle(this.hiddenTypes, type, input.checked);
+            });
             return html("label", { class: "option" }, input, this.createSwatch(type),
                 html("span", {}, `${this.strings.typeNames[type]} (${counts.get(type)})`));
         }));
@@ -719,6 +842,9 @@ class MetadataGraphApp {
         if (node.missing) {
             children.push(html("p", { class: "warning" }, this.strings.notFoundDescription));
         }
+        if (node.unreferenced) {
+            children.push(html("p", { class: "warning" }, this.strings.unreferencedDescription));
+        }
         const actions = html("div", { class: "group" });
         if (node.canOpen) {
             actions.append(
@@ -732,6 +858,7 @@ class MetadataGraphApp {
         children.push(
             actions,
             this.depthField,
+            ...this.createReferenceList(node.id, "mention", this.strings.mentionedIn),
             ...this.createReferenceList(node.id, "source", this.strings.references),
             ...this.createReferenceList(node.id, "target", this.strings.referencedBy));
         this.details.replaceChildren(...children);
@@ -744,12 +871,25 @@ class MetadataGraphApp {
      */
     private getRelatedItems(nodeId: string, ownEnd: "source" | "target"): IRelatedItem[] {
         const otherEnd = ownEnd === "source" ? "target" : "source";
-        const viaByNodeId = new Map<string, string[]>();
+        const itemsByNodeId = new Map<string, Omit<IRelatedItem, "node">>();
         for (const edge of this.graph.edges.filter(candidate => candidate[ownEnd] === nodeId)) {
-            viaByNodeId.set(edge[otherEnd], [...viaByNodeId.get(edge[otherEnd]) ?? [], ...edge.via]);
+            const item = itemsByNodeId.get(edge[otherEnd]);
+            itemsByNodeId.set(edge[otherEnd], { via: [...item?.via ?? [], ...edge.via], location: item?.location ?? edge.location });
         }
-        return this.graph.nodes.filter(node => viaByNodeId.has(node.id))
-            .map(node => ({ node, via: viaByNodeId.get(node.id) ?? [] }));
+        return this.addNodes(itemsByNodeId);
+    }
+
+    private addNodes(itemsByNodeId: ReadonlyMap<string, Omit<IRelatedItem, "node">>): IRelatedItem[] {
+        return this.graph.nodes.flatMap(node => {
+            const item = itemsByNodeId.get(node.id);
+            return item ? [{ node, ...item }] : [];
+        });
+    }
+
+    /** Finds the items that have the name of an unreferenced item in their content. */
+    private getMentions(nodeId: string): IRelatedItem[] {
+        return this.addNodes(new Map(this.graph.mentions.filter(({ target }) => target === nodeId)
+            .map(({ source, location }) => [source, { via: [], location }])));
     }
 
     /**
@@ -770,10 +910,14 @@ class MetadataGraphApp {
         if (node.missing) {
             content.push(html("p", {}, this.strings.notFoundDescription));
         }
+        if (node.unreferenced) {
+            content.push(html("p", {}, this.strings.unreferencedDescription));
+        }
         return [
             ...content,
             ...this.createTooltipReferences(this.getRelatedItems(nodeId, "source"), this.strings.references),
-            ...this.createTooltipReferences(this.getRelatedItems(nodeId, "target"), this.strings.referencedBy)
+            ...this.createTooltipReferences(this.getRelatedItems(nodeId, "target"), this.strings.referencedBy),
+            ...this.createTooltipReferences(this.getMentions(nodeId), this.strings.mentionedIn)
         ];
     }
 
@@ -793,12 +937,15 @@ class MetadataGraphApp {
 
     private createReferenceList(
         nodeId: string,
-        ownEnd: "source" | "target",
+        ownEnd: "source" | "target" | "mention",
         heading: string
     ): Node[] {
-        const relatedItems = this.getRelatedItems(nodeId, ownEnd);
+        const relatedItems = ownEnd === "mention" ? this.getMentions(nodeId) : this.getRelatedItems(nodeId, ownEnd);
+        if (ownEnd === "mention" && !relatedItems.length) {
+            return [];
+        }
         const limit = this.referenceLimits[ownEnd];
-        const items = relatedItems.slice(0, limit).map(({ node, via }) =>
+        const items = relatedItems.slice(0, limit).map(({ node, via, location }) =>
             html("li", {},
                 this.createSwatch(node.type, node.missing),
                 html("div", {},
@@ -806,10 +953,13 @@ class MetadataGraphApp {
                         this.goTo(node.id);
                         this.focusDetails();
                     }, { class: "link", "data-focus-key": `reference-${node.id}` }),
-                    html("div", { class: "secondary" },
-                        `${this.getTypeName(node)} · `, html("code", {}, via.join(", "))))));
+                    html("div", { class: "secondary" }, ...via.length
+                        ? [`${this.getTypeName(node)} · `, html("code", {}, via.join(", "))]
+                        : [this.getTypeName(node)]),
+                    ...location ? [this.createLocationButton(location, ownEnd === "source" ? nodeId : node.id, ownEnd === "source" ? node.id : nodeId)] : [])));
         const content: Node[] = [
             html("h3", {}, format(heading, relatedItems.length)),
+            ...ownEnd === "mention" ? [html("p", { class: "secondary" }, this.strings.mentionDescription)] : [],
             items.length ? html("ul", { "data-list": ownEnd }, ...items) : html("p", { class: "secondary" }, this.strings.none)
         ];
         if (relatedItems.length > limit) {
@@ -820,6 +970,21 @@ class MetadataGraphApp {
             }));
         }
         return content;
+    }
+
+    /**
+     * Shows the code that makes a reference. The code opens the file that it's in, if there is one.
+     */
+    private createLocationButton({ text }: IReferenceLocation, source: string, target: string): HTMLElement {
+        const code = html("code", {}, text);
+        if (!this.nodesById.get(source)?.canOpen) {
+            return html("div", { class: "location" }, code);
+        }
+        const label = format(this.strings.openReference, text);
+        const element = button("", () => this.post({ type: "openReference", source, target }),
+            { class: "location", "aria-label": label, title: label, "data-focus-key": `location-${source}-${target}` });
+        element.append(code);
+        return element;
     }
 
     /** Keeps keyboard focus in the details panel after its content is replaced. */

@@ -355,6 +355,38 @@ code {
     overflow-wrap: anywhere;
 }
 
+.location {
+    display: block;
+    max-width: 100%;
+    margin-top: 2px;
+    padding: 3px 6px;
+    text-align: start;
+    color: var(--vscode-editor-foreground);
+    background: var(--vscode-textCodeBlock-background, var(--vscode-editor-background));
+    border: 1px solid var(--vscode-contrastBorder, transparent);
+    border-radius: 2px;
+}
+
+button.location {
+    border-color: var(--vscode-contrastBorder, var(--edge));
+}
+
+button.location:hover {
+    background: var(--vscode-list-hoverBackground, var(--vscode-editor-background));
+}
+
+/* Long lines are cut off. The file has the rest. */
+.location code {
+    /* VS Code gives code in webviews a box of its own. */
+    padding: 0;
+    color: inherit;
+    background: none;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+}
+
 .canvas {
     position: relative;
     display: flex;
