@@ -67,6 +67,20 @@ body.vscode-high-contrast {
     --edge-highlighted: var(--vscode-focusBorder);
 }
 
+/*
+ * Buttons that are on. Some themes, such as Dark 2026, have a gray for this that's hard to tell apart from the
+ * background, so only high-contrast themes use their own color.
+ */
+body {
+    --selected-border: var(--edge-highlighted);
+    --selected-background: color-mix(in srgb, var(--edge-highlighted) 25%, transparent);
+}
+
+body.vscode-high-contrast {
+    --selected-border: var(--vscode-inputOption-activeBorder, var(--vscode-focusBorder));
+    --selected-background: transparent;
+}
+
 .type-website { --node-color: var(--website); }
 .type-webPage { --node-color: var(--web-page); }
 .type-pageTemplate { --node-color: var(--page-template); }
@@ -260,9 +274,9 @@ body.vscode-high-contrast :is(.icon-button, .quick-filter, .segments button, .it
 
 button[aria-pressed="true"],
 button[aria-pressed="true"]:hover {
-    color: var(--vscode-inputOption-activeForeground, inherit);
-    background: var(--vscode-inputOption-activeBackground, transparent);
-    border-color: var(--vscode-inputOption-activeBorder, var(--edge-highlighted));
+    color: inherit;
+    background: var(--selected-background);
+    border-color: var(--selected-border);
 }
 
 button[aria-disabled="true"] {
