@@ -32,7 +32,7 @@
       </trans-unit>
       <trans-unit id="++CODE++7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7">
         <source xml:lang="en">Account</source>
-        <target state="new">Account</target>
+        <target state="translated">거래처</target>
       </trans-unit>
       <trans-unit id="++CODE++20e183e54ca33b94a25f921f68c75c4ec47212f2d94ee04e6fe4b564b96d2826">
         <source xml:lang="en">Accounts don't match, data may not load.</source>
@@ -481,7 +481,7 @@ CodeQL 확장 패널에서 사용 가능한 쿼리를 확인합니다.</target>
       </trans-unit>
       <trans-unit id="++CODE++2b5c3d26721ae9c350cf3009318b626f0fc8a90b4a2ac0ca8099c05aa849282e">
         <source xml:lang="en">Contact</source>
-        <target state="new">Contact</target>
+        <target state="translated">연락처</target>
       </trans-unit>
       <trans-unit id="++CODE++31fbef162594de01bab0cd525c51f74de7bcb15063029fa1a54b2cf5944c80d8">
         <source xml:lang="en">Continue</source>
@@ -522,6 +522,14 @@ CodeQL 확장 패널에서 사용 가능한 쿼리를 확인합니다.</target>
       <trans-unit id="++CODE++084ed1b36f088548f3e1d435f64b8c8ba356dd5de007f66df5775be34918913a">
         <source xml:lang="en">Couldn't download the site. Check the Power Platform Tools: PAC CLI output for details.</source>
         <target state="translated">사이트를 다운로드할 수 없습니다. 자세한 내용은 Power Platform 도구: PAC CLI 출력을 확인하세요.</target>
+      </trans-unit>
+      <trans-unit id="++CODE++aa855771684f5bdd1147a52a7efbf0e2ea1c34aac7510387243fdea9444f38ff">
+        <source xml:lang="en">Couldn't load environments. Refresh the list and try again.</source>
+        <target state="new">Couldn't load environments. Refresh the list and try again.</target>
+      </trans-unit>
+      <trans-unit id="++CODE++f87e56753992f3dfe56d095f54a15d6a96a59175992cd184dd8655ef2925231a">
+        <source xml:lang="en">Couldn't switch environments. Refresh the list and try again.</source>
+        <target state="new">Couldn't switch environments. Refresh the list and try again.</target>
       </trans-unit>
       <trans-unit id="++CODE++ff00a78f2baf3706b528696e70919c4b123a4b8c7461ec1dd221b14b55e1adce">
         <source xml:lang="en">Couldn't upload the site. Check the Power Platform Tools: PAC CLI output for details.</source>
@@ -580,7 +588,7 @@ CodeQL 확장 패널에서 사용 가능한 쿼리를 확인합니다.</target>
       </trans-unit>
       <trans-unit id="++CODE++494ca78f7374e46fb2de9ad9f2dbd4aaae89b50b2ca044177a1566a59e06627e">
         <source xml:lang="en">Custom</source>
-        <target state="new">Custom</target>
+        <target state="translated">사용자 지정</target>
       </trans-unit>
       <trans-unit id="++CODE++ec1f0e40eb1d8b21b1c3e73679727c461ad9922cea5648859e5446ded7f9c97f">
         <source xml:lang="en">Data Model:</source>
@@ -1004,7 +1012,7 @@ The {3} represents Solution's Type (Managed or Unmanaged), but that test is loca
       </trans-unit>
       <trans-unit id="++CODE++a258b30f88c30650e73073d5bdde5cfcc6987100ae62d37789e5c46a0d85b7c6">
         <source xml:lang="en">Global</source>
-        <target state="new">Global</target>
+        <target state="translated">전역</target>
       </trans-unit>
       <trans-unit id="++CODE++89897ae1567765f0180fbb840e4b280ba70c63f91e80834819dbdb1082e1abb4">
         <source xml:lang="en">Go to terminal</source>
@@ -1206,6 +1214,10 @@ URL: {1}
         <source xml:lang="en">No differences found between the remote site and your local workspace.</source>
         <target state="translated">원격 사이트와 로컬 작업 영역 간에 차이가 없습니다.</target>
       </trans-unit>
+      <trans-unit id="++CODE++2a685d67ff75a7b4ceca0a15b0c8c4a16bdcc50794e7ca8ad619d89c44c80b93">
+        <source xml:lang="en">No environments are available to select.</source>
+        <target state="new">No environments are available to select.</target>
+      </trans-unit>
       <trans-unit id="++CODE++80266a1ea7e6671d65c98a0624c254f5b9acfacddd05d69524b7f034eeba3268">
         <source xml:lang="en">No environments found</source>
         <target state="translated">환경 찾을 수 없음</target>
@@ -1317,7 +1329,7 @@ URL: {1}
       </trans-unit>
       <trans-unit id="++CODE++afa4ffc493f5d679a0014ff389a563845aa6341a349d95d44284e26386dff958">
         <source xml:lang="en">Open metadata definition</source>
-        <target state="new">Open metadata definition</target>
+        <target state="translated">메타데이터 정의 열기</target>
       </trans-unit>
       <trans-unit id="++CODE++87fe691d426d47ee588ac957e12a9936b94fe6d70fd9ef97c92f7af1671ed9a0">
         <source xml:lang="en">Opening in VS Code Desktop. If it doesn't open or shows an error, you may need to install VS Code or update the Power Platform extension.</source>
@@ -1374,7 +1386,7 @@ URL: {1}
       </trans-unit>
       <trans-unit id="++CODE++5f7953f7c9b6ba16602898e540795140db39847cf03fd10d32ef636cded0360e">
         <source xml:lang="en">Parent</source>
-        <target state="new">Parent</target>
+        <target state="translated">상위</target>
       </trans-unit>
       <trans-unit id="++CODE++116904ea5ee4dd82af7e3da21c5c14755024f98a1e619bdefc161e1d832dbdb2">
         <source xml:lang="en">Please enter a name for the content snippet.</source>
@@ -1666,7 +1678,7 @@ URL: {1}
       </trans-unit>
       <trans-unit id="++CODE++85bc0f95858d757232c2f3662d3edb11168ddbfb426bfc240b478dc444308c9b">
         <source xml:lang="en">Self</source>
-        <target state="new">Self</target>
+        <target state="translated">자체</target>
       </trans-unit>
       <trans-unit id="++CODE++f460c321b3d56be39d9fae8946e759608e6b8f34c0378aaa91e2996b2bd8f2b5">
         <source xml:lang="en">Server Logic debugging requires an open workspace.</source>
@@ -2743,7 +2755,7 @@ The second line should be '[TRANSLATION HERE](command:powerplatform-walkthrough.
       </trans-unit>
       <trans-unit id="microsoft.powerplatform.pages.configuration.enableMetadataHints.description">
         <source xml:lang="en">Show names, definition links, and table permission scope labels in local Power Pages YAML metadata files on VS Code Desktop.</source>
-        <target state="new">Show names, definition links, and table permission scope labels in local Power Pages YAML metadata files on VS Code Desktop.</target>
+        <target state="translated">VS Code 데스크톱의 로컬 Power Pages YAML 메타데이터 파일에 이름, 정의 링크 및 테이블 권한 범위 레이블을 표시합니다.</target>
       </trans-unit>
       <trans-unit id="microsoft.powerplatform.pages.actionsHub.siteDetails.title">
         <source xml:lang="en">Site Details</source>
