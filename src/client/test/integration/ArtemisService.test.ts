@@ -46,6 +46,31 @@ describe("Artemis service endpoint selection", () => {
     });
 
     for (const stamp of [
+        ServiceEndpointCategory.PREPROD,
+        ServiceEndpointCategory.GCC,
+        ServiceEndpointCategory.HIGH,
+        ServiceEndpointCategory.MOONCAKE,
+        ServiceEndpointCategory.DOD,
+    ]) {
+        it(`prefers ${stamp} when TEST also resolves`, async () => {
+            successfulStamps = [ServiceEndpointCategory.TEST, stamp];
+
+            const result = await ArtemisService.getArtemisResponse(orgId);
+
+            expect(result?.stamp).to.equal(stamp);
+            expect(result?.response.environment).to.equal(stamp);
+        });
+    }
+
+    it("preserves non-TEST discovery priority when TEST also resolves", async () => {
+        successfulStamps = [ServiceEndpointCategory.TEST, ServiceEndpointCategory.PREPROD, ServiceEndpointCategory.GCC];
+
+        const result = await ArtemisService.getArtemisResponse(orgId);
+
+        expect(result?.stamp).to.equal(ServiceEndpointCategory.PREPROD);
+    });
+
+    for (const stamp of [
         ServiceEndpointCategory.PROD,
         ServiceEndpointCategory.TEST,
         ServiceEndpointCategory.PREPROD,
