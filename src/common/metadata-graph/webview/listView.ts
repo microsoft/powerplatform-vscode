@@ -116,7 +116,8 @@ export class ListView implements IItemView {
         const isSelected = node.id === this.selectedId;
         const name = html("button", {
             type: "button", class: "item-button", "data-focus-key": `item-${node.id}`, "aria-current": isSelected ? "true" : undefined
-        }, this.content.createGlyph(node.type), html("span", { class: "item-text item-name" }, node.name));
+        }, this.content.createGlyph(node.type), html("span", { class: "item-text" },
+            html("span", { class: "item-name" }, node.name), " ", ...this.content.createBadges(node)));
         name.addEventListener("click", event => this.handleClick(event, node.id));
         name.addEventListener("keydown", event => {
             if (event.key === "Enter") {
@@ -126,7 +127,7 @@ export class ListView implements IItemView {
             }
         });
         return html("tr", { class: isSelected ? "selected" : undefined, "aria-rowindex": index + 2 },
-            html("th", { scope: "row" }, html("div", { class: "name-cell" }, name, ...this.content.createBadges(node))),
+            html("th", { scope: "row" }, name),
             html("td", {}, strings.typeNames[node.type]),
             html("td", { class: "number" }, String(counts.outgoing)),
             html("td", { class: "number" }, String(counts.incoming)));

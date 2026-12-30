@@ -969,20 +969,14 @@ thead th {
     background: var(--hover-background);
 }
 
-.name-cell {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0 8px;
-}
-
-.name-cell .item-button {
+tbody .item-button {
     width: auto;
 }
 
-/* Below the name when there's no space next to it. */
-.name-cell .badge {
-    margin-block: 3px;
+/* In a narrow window, the label wraps below the name. */
+tbody .badge {
+    display: inline-block;
+    margin-block: 2px;
 }
 
 tbody tr:hover {
