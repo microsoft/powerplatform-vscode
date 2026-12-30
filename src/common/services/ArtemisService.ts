@@ -11,7 +11,7 @@ import { VSCODE_EXTENSION_ARTEMIS_FETCH_FAILED } from "./TelemetryConstants";
 
 export class ArtemisService {
     /**
-     * Fetches organization routing information, preferring PROD when TEST also resolves.
+     * Fetches organization routing information, using TEST only when no other deployment resolves.
      * @param orgId Organization ID.
      * @returns Routing information, or null when no endpoint succeeds.
      */
@@ -23,13 +23,14 @@ export class ArtemisService {
             return null;
         }
 
-        // TEST wildcard routing can also resolve PROD organizations, so prefer PROD when both succeed.
+        // TEST wildcard routing can resolve organizations in other deployments.
+        // Retain the PROD override, then prefer the first non-TEST response.
         const prodResponse = artemisResponses.find(result => result.stamp === ServiceEndpointCategory.PROD);
         if (prodResponse && artemisResponses.some(result => result.stamp === ServiceEndpointCategory.TEST)) {
             return prodResponse;
         }
 
-        return artemisResponses[0];
+        return artemisResponses.find(result => result.stamp !== ServiceEndpointCategory.TEST) ?? artemisResponses[0];
     }
 
     static async fetchIslandInfo(endpointDetails: IArtemisServiceEndpointInformation[]): Promise<IArtemisServiceResponse[] | null> {
