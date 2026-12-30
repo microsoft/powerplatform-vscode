@@ -12,6 +12,8 @@ import { CliAcquisitionContext } from './CliAcquisitionContext';
 import { glob } from 'glob';
 import commandExists from 'command-exists';
 import { oneDSLoggerWrapper } from '../../common/OneDSLoggerTelemetry/oneDSLoggerWrapper';
+import { resolveCommandFromPath } from '../uriHandler/utils/agentHostCommandProbe';
+import { isLaunchableFile } from '../uriHandler/utils/agentHostSearchPath';
 
 declare const __GENERATOR_PACKAGE_VERSION__: string | undefined;
 
@@ -64,18 +66,23 @@ export class GeneratorAcquisition implements vscode.Disposable {
                 return this._yoCommandPath;
             }
 
-            const npmAvailable = await commandExists('npm').catch(() => false);
+            // Node version managers can expose only npm.exe. Resolve once in PATH
+            // order, without letting a workspace file supply the installer.
+            const npm = process.platform === 'win32'
+                ? resolveCommandFromPath('npm', process.platform, process.env.PATH, '.exe;.cmd',
+                    candidate => isLaunchableFile(candidate) && !vscode.workspace.getWorkspaceFolder(vscode.Uri.file(candidate)))
+                : await commandExists('npm').catch(() => undefined);
             if (this._disposed) {
                 return null;
             }
-            if (!npmAvailable) {
+            if (!npm) {
                 this._context.showErrorMessage(vscode.l10n.t({
                     message: 'Cannot install Power Pages generator. Please install npm and try again.',
                     comment: ["Do not translate 'npm'"]
                 }));
                 return null;
             }
-            await this._context.withGeneratorInstallProgress(version, progress => this.install(version, previous, progress));
+            await this._context.withGeneratorInstallProgress(version, progress => this.install(npm, version, previous, progress));
             if (this._disposed) {
                 return null;
             }
@@ -105,7 +112,12 @@ export class GeneratorAcquisition implements vscode.Disposable {
         }
     }
 
-    private async install(version: string, previous: string | undefined, progress: vscode.Progress<{ message: string }>): Promise<void> {
+    private async install(
+        npm: string,
+        version: string,
+        previous: string | undefined,
+        progress: vscode.Progress<{ message: string }>
+    ): Promise<void> {
         await fs.writeJson(this._installedPackageJson, {
             name: 'PowerPages VSCODE',
             version: '1.0.0',
@@ -115,7 +127,7 @@ export class GeneratorAcquisition implements vscode.Disposable {
             }
         });
         try {
-            await this.runNpmInstall();
+            await this.runNpmInstall(npm);
             progress.report({ message: vscode.l10n.t("Verifying the Power Pages generator installation...") });
             if (!await fs.pathExists(this._yoCommandPath)) {
                 throw new GeneratorInstallError('MissingYo', vscode.l10n.t("npm finished, but the Yeoman executable is missing."));
@@ -134,14 +146,16 @@ export class GeneratorAcquisition implements vscode.Disposable {
         }
     }
 
-    private runNpmInstall(): Promise<void> {
+    private runNpmInstall(npm: string): Promise<void> {
         return new Promise((resolve, reject) => {
-            // Windows .cmd shims need a shell. Only pass a fixed command to cmd.exe.
+            // Only .cmd shims need a shell. Expand the resolved path inside quotes
+            // so paths like C:\Node & tools\npm.cmd stay out of the command string.
             // https://nodejs.org/api/child_process.html#spawning-bat-and-cmd-files-on-windows
-            const windows = process.platform === 'win32';
-            const child = spawn(windows ? 'npm.cmd install' : 'npm', windows ? [] : ['install'], {
+            const shim = process.platform === 'win32' && path.extname(npm) === '.cmd';
+            const child = spawn(shim ? '"%POWERPAGES_NPM_CMD%" install' : npm, shim ? [] : ['install'], {
                 cwd: this._ppagesGlobalPath,
-                shell: windows,
+                shell: shim,
+                env: shim ? { ...process.env, POWERPAGES_NPM_CMD: npm } : process.env,
                 windowsHide: true,
                 stdio: ['ignore', 'ignore', 'pipe'],
             });
