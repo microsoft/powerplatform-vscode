@@ -5,9 +5,10 @@
 
 import { IGraphElements } from "../graphFilter";
 import { Direction, findNodeInDirection, getNodeRadius, IPoint, wrapLabel } from "../graphLayout";
+import { findFittingLabels } from "../labelLayout";
 import { IMetadataGraphEdge, IMetadataGraphNode } from "../metadataGraphModel";
 import { createNodeShape, svg } from "./dom";
-import { createClickHandler, IItemView, IItemViewCallbacks } from "./itemView";
+import { createClickHandler, IDrawingView, IItemViewCallbacks } from "./itemView";
 
 export interface IGraphViewOptions extends IItemViewCallbacks {
     label: string;
@@ -24,18 +25,23 @@ export interface IGraphHighlight {
 interface INodeElement {
     element: SVGGElement;
     radius: number;
+    degree: number;
+    /** Number of lines and longest line of the label, to estimate its size. Measuring thousands of labels is slow. */
+    label: { lineCount: number; length: number };
 }
 
 const MIN_SCALE = 0.05;
 const MAX_SCALE = 3;
 const MAX_FIT_SCALE = 1.25;
 const MIN_READABLE_SCALE = 0.7;
-/** Below this scale, only the nodes with the most references keep their labels. */
-const LABEL_SCALE = 0.55;
+const LABEL_FONT_SIZE = 12;
 /** Labels don't get smaller than this share of their full size on the screen. */
-const MIN_LABEL_SCALE = 0.85;
-const MAX_HUB_COUNT = 12;
-const MIN_HUB_DEGREE = 5;
+const MIN_LABEL_SCALE = 0.92;
+/** Average width and height of a character, as a share of the font size. */
+const CHARACTER_WIDTH = 0.56;
+const LINE_HEIGHT = 1.15;
+/** Space between a node and its label. */
+const LABEL_GAP = 3;
 const ZOOM_STEP = 1.25;
 /** Share of the visible area that the graph moves by. */
 const PAN_STEP = 0.25;
@@ -60,7 +66,7 @@ const DIRECTION_BY_KEY: Readonly<Record<string, Direction>> = {
  * Draws the graph and handles pointer and keyboard interaction. Nodes are options in a listbox, so
  * screen readers announce each node's name, type, position, and selection state.
  */
-export class GraphView implements IItemView {
+export class GraphView implements IDrawingView {
     public readonly element: SVGSVGElement;
 
     private readonly viewport = svg("g");
@@ -68,6 +74,9 @@ export class GraphView implements IItemView {
     private readonly nodeLayer: SVGGElement;
     private readonly nodeElements = new Map<string, INodeElement>();
     private readonly edgeElements = new Map<IMetadataGraphEdge, SVGPathElement>();
+    private highlightedIds: ReadonlySet<string> | undefined;
+    private labelsFrame: number | undefined;
+    private labelSize = LABEL_FONT_SIZE;
     private nodeIds: string[] = [];
     private positions = new Map<string, IPoint>();
     private activeId: string | undefined;
@@ -132,12 +141,7 @@ export class GraphView implements IItemView {
         this.nodeElements.clear();
         this.edgeElements.clear();
 
-        const hubIds = new Set(this.nodeIds
-            .filter(id => (degrees.get(id) ?? 0) >= MIN_HUB_DEGREE)
-            .sort((first, second) => (degrees.get(second) ?? 0) - (degrees.get(first) ?? 0))
-            .slice(0, MAX_HUB_COUNT));
-        graph.nodes.forEach(node => this.nodeElements.set(
-            node.id, this.createNode(node, degrees.get(node.id) ?? 0, hubIds.has(node.id))));
+        graph.nodes.forEach(node => this.nodeElements.set(node.id, this.createNode(node, degrees.get(node.id) ?? 0)));
         graph.edges.forEach(edge => this.edgeElements.set(edge, this.createEdge(edge)));
         this.edgeLayer.replaceChildren(...this.edgeElements.values());
         this.nodeLayer.replaceChildren(...[...this.nodeElements.values()].map(node => node.element));
@@ -145,6 +149,7 @@ export class GraphView implements IItemView {
         if (isFirstDraw && this.shouldFitOnResize) {
             this.fit();
         }
+        this.scheduleLabels();
     }
 
     /**
@@ -152,6 +157,11 @@ export class GraphView implements IItemView {
      */
     public setHighlight({ selectedId, nodeIds }: IGraphHighlight): void {
         this.selectedId = selectedId;
+        this.highlightedIds = nodeIds;
+        if (selectedId) {
+            // The details of the item take some of the space. Fitting the graph again would move it under the pointer.
+            this.shouldFitOnResize = false;
+        }
         this.element.classList.toggle("has-highlight", nodeIds !== undefined);
         this.element.classList.toggle("crowded", this.nodeElements.size > MAX_UNCROWDED_NODE_COUNT);
         this.nodeElements.forEach(({ element }, id) => {
@@ -164,6 +174,7 @@ export class GraphView implements IItemView {
             element.setAttribute(
                 "marker-end", `url(#${isHighlighted ? "arrow-highlighted" : nodeIds ? "arrow-muted" : "arrow"})`);
         });
+        this.scheduleLabels();
     }
 
     public get activeElement(): SVGElement | undefined {
@@ -200,23 +211,30 @@ export class GraphView implements IItemView {
     public fit(): void {
         const { width, height } = this.element.getBoundingClientRect();
         this.shouldFitOnResize = true;
-        if (!width || !height || !this.positions.size) {
-            return;
+        if (width && height && this.positions.size) {
+            const { center, scale } = this.getFit([...this.positions.values()]);
+            this.scale = scale;
+            this.centerOn(center);
         }
+    }
 
-        const points = [...this.positions.values()];
+    /** Finds the scale and position that make some nodes fill the visible area. */
+    private getFit(points: readonly IPoint[]): { center: IPoint; scale: number } {
+        const { width, height } = this.element.getBoundingClientRect();
         const [left, right] = getRange(points.map(point => point.x));
         const [top, bottom] = getRange(points.map(point => point.y));
-        this.scale = clamp(
-            Math.min(width / (right - left + FIT_PADDING * 2), height / (bottom - top + FIT_PADDING * 2)),
-            MIN_SCALE,
-            MAX_FIT_SCALE
-        );
-        this.centerOn({ x: (left + right) / 2, y: (top + bottom) / 2 });
+        return {
+            center: { x: (left + right) / 2, y: (top + bottom) / 2 },
+            scale: clamp(
+                Math.min(width / (right - left + FIT_PADDING * 2), height / (bottom - top + FIT_PADDING * 2)),
+                MIN_SCALE,
+                MAX_FIT_SCALE
+            )
+        };
     }
 
     /**
-     * Moves the graph so that a node is in the center at a readable size.
+     * Moves the graph to a node, at a readable size, and shows the nodes that it's connected to if there's space.
      */
     public reveal(nodeId: string): void {
         const position = this.positions.get(nodeId);
@@ -224,8 +242,16 @@ export class GraphView implements IItemView {
         this.pendingCenterId = position && !isVisible ? nodeId : undefined;
         if (position && isVisible) {
             this.shouldFitOnResize = false;
-            this.scale = Math.max(this.scale, MIN_READABLE_SCALE);
-            this.centerOn(position);
+            const nearbyIds = new Set([nodeId]);
+            for (const { source, target } of this.edgeElements.keys()) {
+                if (source === nodeId || target === nodeId) {
+                    nearbyIds.add(source).add(target);
+                }
+            }
+            const { center, scale } = this.getFit([...nearbyIds].flatMap(id => this.positions.get(id) ?? []));
+            const isReadable = scale >= MIN_READABLE_SCALE;
+            this.scale = isReadable ? Math.min(scale, Math.max(1, this.scale)) : Math.max(this.scale, MIN_READABLE_SCALE);
+            this.centerOn(isReadable ? center : position);
         }
     }
 
@@ -236,11 +262,12 @@ export class GraphView implements IItemView {
         }, svg("path", { class: id, d: "M0,0 L10,5 L0,10 Z" }));
     }
 
-    private createNode(node: IMetadataGraphNode, degree: number, isHub: boolean): INodeElement {
+    private createNode(node: IMetadataGraphNode, degree: number): INodeElement {
         const radius = getNodeRadius(degree);
         const { x, y } = this.positions.get(node.id) ?? { x: 0, y: 0 };
+        const labelLines = wrapLabel(node.name);
         const element = svg("g", {
-            class: `node type-${node.type}${node.missing ? " missing" : ""}${isHub ? " hub" : ""}`,
+            class: `node type-${node.type}${node.missing ? " missing" : ""}`,
             role: "option",
             tabindex: -1,
             transform: `translate(${x},${y})`,
@@ -250,9 +277,12 @@ export class GraphView implements IItemView {
         },
         svg("circle", { class: "focus-ring", r: radius + 5 }),
         ...createNodeShape(node.type, radius),
-        svg("text", { class: "label", y: radius + 3, "aria-hidden": "true" },
-            ...wrapLabel(node.name).map(line => svg("tspan", { x: 0, dy: "1.1em" }, line))));
-        return { element, radius };
+        svg("text", { class: "label", y: radius + LABEL_GAP, "aria-hidden": "true" },
+            ...labelLines.map(line => svg("tspan", { x: 0, dy: "1.1em" }, line))));
+        return {
+            element, radius, degree,
+            label: { lineCount: labelLines.length, length: Math.max(...labelLines.map(line => line.length)) }
+        };
     }
 
     private createEdge(edge: IMetadataGraphEdge): SVGPathElement {
@@ -455,8 +485,34 @@ export class GraphView implements IItemView {
 
     private applyTransform(): void {
         this.viewport.setAttribute("transform", `translate(${this.translation.x},${this.translation.y}) scale(${this.scale})`);
-        this.element.classList.toggle("zoomed-out", this.scale < LABEL_SCALE);
-        this.element.style.setProperty("--label-size", `${12 * Math.max(1, MIN_LABEL_SCALE / this.scale)}px`);
+        const labelSize = LABEL_FONT_SIZE * Math.max(1, MIN_LABEL_SCALE / this.scale);
+        if (labelSize !== this.labelSize) {
+            this.labelSize = labelSize;
+            this.element.style.setProperty("--label-size", `${labelSize}px`);
+            this.scheduleLabels();
+        }
+    }
+
+    /**
+     * Hides the labels that would cover more important ones, before the next frame. The label of a node that's
+     * hidden here appears when the pointer or keyboard focus is on the node.
+     */
+    private scheduleLabels(): void {
+        this.labelsFrame = this.labelsFrame ?? requestAnimationFrame(() => {
+            this.labelsFrame = undefined;
+            const getPriority = (id: string, degree: number) =>
+                id === this.selectedId ? Infinity : degree + (this.highlightedIds?.has(id) ? 1e6 : 0);
+            const nodes = [...this.nodeElements].map(([id, node]) => ({ id, ...node, priority: getPriority(id, node.degree) }))
+                .sort((first, second) => second.priority - first.priority);
+            const fittingIds = findFittingLabels(nodes.map(({ id, radius, label }) => {
+                const { x, y } = this.positions.get(id) ?? { x: 0, y: 0 };
+                const width = label.length * this.labelSize * CHARACTER_WIDTH;
+                return {
+                    id, left: x - width / 2, top: y + radius + LABEL_GAP, width, height: label.lineCount * this.labelSize * LINE_HEIGHT
+                };
+            }));
+            nodes.forEach(({ id, element }) => element.classList.toggle("label-hidden", !fittingIds.has(id)));
+        });
     }
 }
 

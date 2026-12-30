@@ -11,17 +11,28 @@ export interface IGraphElements {
     edges: IMetadataGraphEdge[];
 }
 
+/** What's special about an item: nothing refers to it, or content refers to it but it doesn't exist. */
+export type NodeState = "unreferenced" | "missing";
+
 export interface IGraphFilter {
     hiddenTypes: ReadonlySet<MetadataNodeType>;
     hiddenKinds: ReadonlySet<ReferenceKind>;
-    /** True to only show items that nothing refers to. */
-    unreferencedOnly?: boolean;
+    /** Limits the graph to items in any of these states. Every item is shown when this is empty. */
+    states?: ReadonlySet<NodeState>;
     /** Limits the graph to items around one node. */
     focus?: {
         nodeId: string;
         /** Number of references to follow, in either direction. */
         depth: number;
     };
+}
+
+/**
+ * Checks whether an item is in one of some states.
+ * @returns True also when there are no states to check.
+ */
+export function matchesStates(node: IMetadataGraphNode, states: ReadonlySet<NodeState>): boolean {
+    return !states.size || [...states].some(state => node[state]);
 }
 
 /**
@@ -50,7 +61,7 @@ function findNearbyIds(edges: readonly IMetadataGraphEdge[], nodeId: string, dep
  * @returns Visible nodes, and the edges between them.
  */
 export function filterGraph(graph: IGraphElements, filter: IGraphFilter): IGraphElements {
-    let nodes = graph.nodes.filter(node => !filter.hiddenTypes.has(node.type) && (!filter.unreferencedOnly || node.unreferenced));
+    let nodes = graph.nodes.filter(node => !filter.hiddenTypes.has(node.type) && matchesStates(node, filter.states ?? new Set()));
     let visibleIds = new Set(nodes.map(node => node.id));
     let edges = graph.edges.filter(edge =>
         !filter.hiddenKinds.has(edge.kind) && visibleIds.has(edge.source) && visibleIds.has(edge.target));

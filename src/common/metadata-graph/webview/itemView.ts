@@ -13,14 +13,18 @@ export interface IItemViewCallbacks {
 }
 
 /**
- * A drawing of the site's items that people can move through, zoom, and select from.
+ * A way to look at the site's items and select them.
  */
 export interface IItemView {
-    readonly element: Element;
-    /** The item that's the tab stop. */
+    readonly element: HTMLElement | SVGElement;
+    /** Where keyboard focus goes to continue in this view. */
     readonly activeElement: HTMLElement | SVGElement | undefined;
     /** Moves the view to an item. */
     reveal(nodeId: string): void;
+}
+
+/** A drawing that people can zoom. */
+export interface IDrawingView extends IItemView {
     zoomIn(): void;
     zoomOut(): void;
     fit(): void;

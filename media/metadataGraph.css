@@ -67,6 +67,20 @@ body.vscode-high-contrast {
     --edge-highlighted: var(--vscode-focusBorder);
 }
 
+/*
+ * Buttons that are on. Some themes, such as Dark 2026, have a gray for this that's hard to tell apart from the
+ * background, so only high-contrast themes use their own color.
+ */
+body {
+    --selected-border: var(--edge-highlighted);
+    --selected-background: color-mix(in srgb, var(--edge-highlighted) 25%, transparent);
+}
+
+body.vscode-high-contrast {
+    --selected-border: var(--vscode-inputOption-activeBorder, var(--vscode-focusBorder));
+    --selected-background: transparent;
+}
+
 .type-website { --node-color: var(--website); }
 .type-webPage { --node-color: var(--web-page); }
 .type-pageTemplate { --node-color: var(--page-template); }
@@ -84,6 +98,18 @@ body.vscode-high-contrast {
 .type-webRole { --node-color: var(--web-role); }
 .type-serverLogic { --node-color: var(--server-logic); }
 .type-other { --node-color: var(--other); }
+
+:root {
+    --bar-background: var(--vscode-sideBar-background, var(--vscode-editor-background));
+    --divider: var(--vscode-panel-border, var(--vscode-contrastBorder, transparent));
+    /* Boxes around items. Text and icons identify the items, so the boxes don't need more contrast. */
+    --box-border: var(--vscode-contrastBorder, color-mix(in srgb, var(--vscode-editor-foreground) 22%, var(--vscode-editor-background)));
+    --hover-background: var(--vscode-list-hoverBackground, transparent);
+    --small-font-size: calc(var(--vscode-font-size) - 1px);
+    --radius: 4px;
+    /* Smallest size of anything that people can click. */
+    --target-size: 26px;
+}
 
 * {
     box-sizing: border-box;
@@ -107,6 +133,7 @@ body {
     background: var(--vscode-editor-background);
     font-family: var(--vscode-font-family);
     font-size: var(--vscode-font-size);
+    line-height: 1.4;
 }
 
 main {
@@ -114,93 +141,37 @@ main {
     flex-direction: column;
 }
 
-header {
-    padding: 12px 16px 8px;
-    border-bottom: 1px solid var(--vscode-panel-border, var(--vscode-contrastBorder, transparent));
-}
-
 h1,
 h2,
-h3 {
-    margin: 0 0 8px;
-    font-weight: 600;
+h3,
+p,
+ul,
+dl,
+dd {
+    margin: 0;
+    padding: 0;
 }
 
-h1 {
-    font-size: 1.4em;
+ul {
+    list-style: none;
 }
 
-h2 {
-    font-size: 1.15em;
-}
-
-h3 {
+h2,
+h3,
+fieldset legend {
     font-size: 1em;
-    margin-top: 16px;
-}
-
-p {
-    margin: 0 0 8px;
-}
-
-button,
-input[type="search"],
-select {
-    min-height: 26px;
-    padding: 3px 10px;
-    font: inherit;
-    border: 1px solid var(--vscode-contrastBorder, transparent);
-    border-radius: 2px;
-}
-
-button {
-    border-color: var(--vscode-button-border, var(--vscode-contrastBorder, transparent));
-    color: var(--vscode-button-secondaryForeground);
-    background: var(--vscode-button-secondaryBackground);
-    cursor: pointer;
-}
-
-button:hover {
-    background: var(--vscode-button-secondaryHoverBackground);
-}
-
-button.primary,
-button[aria-pressed="true"] {
-    color: var(--vscode-button-foreground);
-    background: var(--vscode-button-background);
-}
-
-button[aria-pressed="true"] {
-    text-decoration: underline;
-}
-
-button.link {
-    padding: 2px 0;
-    text-align: start;
-    overflow-wrap: anywhere;
-    color: var(--vscode-textLink-foreground);
-    background: none;
-    border-color: transparent;
-    text-decoration: underline;
-}
-
-input[type="search"],
-select {
-    color: var(--vscode-input-foreground);
-    background: var(--vscode-input-background);
-    /* Many themes have input borders that are too faint to see. */
-    border-color: var(--vscode-contrastBorder, var(--edge));
-}
-
-select {
-    color: var(--vscode-dropdown-foreground);
-    background: var(--vscode-dropdown-background);
-    max-width: 100%;
+    font-weight: 600;
 }
 
 :focus-visible {
     outline: 2px solid var(--vscode-focusBorder);
-    outline-offset: 2px;
+    outline-offset: 1px;
+}
+
+/* Headings get focus when the content below them changes. */
+h2:focus-visible {
+    border-radius: 2px;
+    outline-offset: 3px;
 }
 
 .visually-hidden {
@@ -213,97 +184,363 @@ select {
     white-space: nowrap;
 }
 
-.toolbar,
+.secondary,
+.relationship,
+.count,
+.url {
+    color: var(--vscode-descriptionForeground);
+    font-size: var(--small-font-size);
+}
+
+.url {
+    overflow-wrap: anywhere;
+}
+
+code {
+    font-family: var(--vscode-editor-font-family);
+    font-size: var(--small-font-size);
+    overflow-wrap: anywhere;
+}
+
+/* Controls */
+
+button,
+select,
+input[type="text"] {
+    min-height: var(--target-size);
+    font: inherit;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+}
+
+button {
+    padding: 2px 10px;
+    color: var(--vscode-button-secondaryForeground);
+    background: var(--vscode-button-secondaryBackground);
+    border-color: var(--vscode-button-border, var(--vscode-contrastBorder, transparent));
+    cursor: pointer;
+}
+
+button:hover {
+    background: var(--vscode-button-secondaryHoverBackground);
+}
+
+button.primary {
+    color: var(--vscode-button-foreground);
+    background: var(--vscode-button-background);
+}
+
+button.primary:hover {
+    background: var(--vscode-button-hoverBackground);
+}
+
+button.link {
+    padding: 2px 0;
+    color: var(--vscode-textLink-foreground);
+    background: none;
+    border-color: transparent;
+    text-decoration: underline;
+}
+
+.icon-button,
+.quick-filter,
+.segments button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: var(--target-size);
+    padding: 0 4px;
+    color: inherit;
+    background: none;
+    border-color: transparent;
+}
+
+.icon-button.labeled,
+.quick-filter,
+.segments button {
+    padding: 0 8px;
+}
+
+/* Buttons that are on keep their color, so that pointing at them doesn't make them look like they're off. */
+:is(.icon-button, .quick-filter, .segments button):hover:not([aria-pressed="true"]) {
+    background: var(--vscode-toolbar-hoverBackground, var(--hover-background));
+}
+
+body.vscode-high-contrast :is(.icon-button, .quick-filter, .segments button, .item-button, .card, .sort-button):hover:not(:focus-visible) {
+    outline: 1px dashed var(--vscode-contrastActiveBorder, currentColor);
+}
+
+button[aria-pressed="true"],
+button[aria-pressed="true"]:hover {
+    color: inherit;
+    background: var(--selected-background);
+    border-color: var(--selected-border);
+}
+
+button[aria-disabled="true"] {
+    color: var(--vscode-disabledForeground, var(--muted));
+    background: none;
+    cursor: default;
+}
+
+.ui-icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+select {
+    max-width: 100%;
+    padding: 2px 6px;
+    color: var(--vscode-dropdown-foreground);
+    background: var(--vscode-dropdown-background);
+    /* Many themes have borders that are too faint to see. */
+    border-color: var(--vscode-contrastBorder, var(--edge));
+}
+
 .group,
-.search {
+.actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    gap: 2px;
+}
+
+.actions {
     gap: 6px;
 }
 
+/* Bars above and below the views */
+
+.toolbar,
+.status-bar {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 5px 10px;
+    color: var(--vscode-sideBar-foreground, inherit);
+    background: var(--bar-background);
+}
+
 .toolbar {
-    gap: 8px 20px;
+    border-bottom: 1px solid var(--divider);
+}
+
+.status-bar {
+    padding-block: 3px;
+    border-top: 1px solid var(--divider);
+    font-size: var(--small-font-size);
+}
+
+.tools,
+.view-tools {
+    margin-inline-start: auto;
+}
+
+.view-tools,
+.view-tools > .group {
+    gap: 2px 8px;
+}
+
+.view-tools .group .group {
+    gap: 2px;
+}
+
+.view-tools > .group:has(.icon-button) {
+    gap: 2px;
+}
+
+.view-tools select {
+    margin-inline-end: 6px;
+}
+
+.quick-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+}
+
+.quick-filter {
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 3px;
+}
+
+.filter-count {
+    min-width: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    font-size: 11px;
+    line-height: 16px;
+    text-align: center;
+    color: var(--vscode-badge-foreground);
+    background: var(--vscode-badge-background);
+    border: 1px solid var(--vscode-contrastBorder, transparent);
+}
+
+.notice,
+.warning {
+    flex: none;
+    padding: 6px 12px;
+    font-size: var(--small-font-size);
+    background: var(--bar-background);
+    border-block: 1px solid var(--divider);
+}
+
+/* Search */
+
+.search {
+    position: relative;
+    flex: 0 1 280px;
+    min-width: 160px;
+    display: flex;
+    align-items: center;
+}
+
+.search > .ui-icon {
+    position: absolute;
+    inset-inline-start: 6px;
+    pointer-events: none;
 }
 
 .search input {
-    width: 220px;
-    max-width: 100%;
+    width: 100%;
+    padding: 2px 28px;
+    color: var(--vscode-input-foreground);
+    background: var(--vscode-input-background);
+    border-color: var(--vscode-contrastBorder, var(--edge));
 }
 
-.summary {
-    margin: 8px 0 0;
+.search input::placeholder {
+    color: var(--vscode-descriptionForeground);
+    opacity: 1;
 }
 
-.warning {
-    margin: 8px 0;
-    padding: 6px 10px;
-    border-inline-start: 3px solid var(--vscode-editorWarning-foreground, currentColor);
+.search > .icon-button {
+    position: absolute;
+    inset-inline-end: 1px;
+    min-width: 24px;
+    min-height: 24px;
 }
 
-.workspace {
-    flex: 1;
-    min-height: 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(230px, 300px);
+.search-popup {
+    position: absolute;
+    z-index: 2;
+    top: calc(100% + 3px);
+    inset-inline-start: 0;
+    width: max(100%, min(380px, 100vw - 20px));
+    max-height: min(420px, 60vh);
+    overflow: auto;
+    padding: 4px;
 }
 
-.side {
+.search-popup,
+.popover,
+.tooltip {
+    color: var(--vscode-editorHoverWidget-foreground, var(--vscode-editor-foreground));
+    background: var(--vscode-editorHoverWidget-background, var(--vscode-editor-background));
+    border: 1px solid var(--vscode-contrastBorder, var(--edge));
+    border-radius: 6px;
+    box-shadow: 0 2px 10px var(--vscode-widget-shadow, transparent);
+}
+
+.search-popup > .secondary {
+    padding: 6px 8px;
+}
+
+[role="option"][data-index] {
     display: flex;
-    flex-direction: column;
-    min-height: 0;
-    border-inline-start: 1px solid var(--vscode-panel-border, var(--vscode-contrastBorder, transparent));
+    align-items: center;
+    gap: 8px;
+    min-height: var(--target-size);
+    padding: 2px 8px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    cursor: pointer;
 }
 
-.panel {
-    padding: 12px 16px;
+[role="option"][data-index] .item-name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+[role="option"][data-index]:hover {
+    background: var(--hover-background);
+}
+
+/* The border is there because the background of some themes is hard to see. */
+[role="option"][data-index][aria-selected="true"] {
+    background: var(--hover-background);
+    border-color: var(--vscode-focusBorder);
+}
+
+/* Popovers and tooltips */
+
+.popover {
+    position: fixed;
+    inset: auto;
+    width: max-content;
+    max-width: min(420px, 100vw - 16px);
+    margin: 0;
+    padding: 12px 14px;
     overflow: auto;
 }
 
-.details {
-    flex: none;
-    max-height: 60%;
+.filter-menu > div {
+    display: grid;
+    gap: 14px;
 }
 
-.legend {
-    flex: 1;
-    min-height: 0;
-    border-top: 1px solid var(--vscode-panel-border, var(--vscode-contrastBorder, transparent));
+.filter-menu .options {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    column-gap: 16px;
+    margin-bottom: 6px;
+}
+
+.filter-menu {
+    width: min(420px, 100vw - 16px);
 }
 
 fieldset {
-    margin: 0 0 12px;
+    min-width: 0;
+    margin: 0;
     padding: 0;
     border: 0;
-    min-width: 0;
 }
 
 fieldset legend {
+    margin-bottom: 4px;
     padding: 0;
-    margin-bottom: 6px;
-    font-weight: 600;
 }
 
 .option {
     display: flex;
     align-items: center;
     gap: 6px;
-    min-height: 26px;
-    margin: 0;
+    min-height: var(--target-size);
 }
 
-.options {
-    margin-top: 6px;
-}
-
-.legend > .option {
-    margin-bottom: 12px;
-}
-
-.swatch {
+.option input {
     flex: none;
-    width: 24px;
-    height: 24px;
+    margin: 0;
+    accent-color: var(--vscode-button-background);
+}
+
+.option-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
 
 .line {
@@ -312,67 +549,144 @@ fieldset legend {
     height: 10px;
 }
 
-.item-name {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 0;
+.help h2 {
+    margin: 12px 0 4px;
+}
+
+.help dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px 12px;
+}
+
+kbd {
+    font-family: inherit;
+    font-weight: 600;
+}
+
+.tooltip {
+    position: fixed;
+    z-index: 3;
+    width: max-content;
+    max-width: min(340px, 100vw);
+    max-height: 100vh;
+    overflow: auto;
+    padding: 5px 10px;
     overflow-wrap: anywhere;
 }
 
-.item-name span,
-.details li > div {
+.tooltip-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+}
+
+.tooltip .tooltip-heading {
+    margin-top: 6px;
+    font-weight: 600;
+}
+
+/* Items */
+
+.glyph {
+    --icon-color: var(--node-color);
+    flex: none;
+    width: 18px;
+    height: 18px;
+}
+
+.symbols {
+    position: absolute;
+    width: 0;
+    height: 0;
+}
+
+.icon {
+    fill: var(--icon-color);
+}
+
+.badge {
+    flex: none;
+    padding: 0 6px;
+    font-size: 11px;
+    line-height: 16px;
+    border: 1px solid var(--edge);
+    border-radius: 9px;
+    white-space: nowrap;
+}
+
+.badge.missing {
+    border-style: dashed;
+}
+
+.note {
+    padding: 6px 8px;
+    font-size: var(--small-font-size);
+    border-radius: var(--radius);
+    border: 1px solid var(--box-border);
+    background: var(--vscode-textBlockQuote-background, transparent);
+}
+
+.item-row {
     min-width: 0;
 }
 
-.field {
-    margin-top: 12px;
-}
-
-.field label {
-    display: block;
-    margin-bottom: 4px;
-}
-
-.details ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.details li {
+.item-button {
     display: flex;
+    align-items: center;
     gap: 8px;
-    padding: 4px 0;
+    width: 100%;
+    padding: 2px 8px;
+    color: inherit;
+    text-align: start;
+    background: none;
+    border-color: transparent;
 }
 
-.secondary {
-    color: var(--vscode-descriptionForeground);
+.item-button:hover {
+    background: var(--hover-background);
 }
 
-code {
-    font-family: var(--vscode-editor-font-family);
+.item-text {
+    flex: 1;
+    min-width: 0;
     overflow-wrap: anywhere;
+}
+
+.item-text .relationship {
+    display: block;
+}
+
+h3 .relationship {
+    font-weight: normal;
 }
 
 .location {
     display: block;
-    max-width: 100%;
-    margin-top: 2px;
-    padding: 3px 6px;
+    width: calc(100% - 16px);
+    min-height: 24px;
+    margin: 0 8px 4px;
+    padding: 2px 6px;
     text-align: start;
     color: var(--vscode-editor-foreground);
     background: var(--vscode-textCodeBlock-background, var(--vscode-editor-background));
-    border: 1px solid var(--vscode-contrastBorder, transparent);
-    border-radius: 2px;
+    border-color: var(--vscode-contrastBorder, transparent);
+    border-radius: var(--radius);
 }
 
+/* The border shows that the code is a button, also where its background is the same as the one around it. */
 button.location {
-    border-color: var(--vscode-contrastBorder, var(--edge));
+    border-color: var(--vscode-contrastBorder, var(--muted));
 }
 
 button.location:hover {
-    background: var(--vscode-list-hoverBackground, var(--vscode-editor-background));
+    background: var(--vscode-textCodeBlock-background, var(--vscode-editor-background));
+    border-color: var(--vscode-textLink-foreground);
+}
+
+button.location:hover code {
+    text-decoration: underline;
 }
 
 /* Long lines are cut off. The file has the rest. */
@@ -383,55 +697,35 @@ button.location:hover {
     background: none;
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
     overflow: hidden;
 }
 
-.canvas {
+.more-items {
+    padding: 2px 8px;
+}
+
+/* Views */
+
+/* Hidden text is positioned from these. Otherwise, text that's scrolled out of view would make the page scroll too. */
+.canvas,
+.details,
+.list {
     position: relative;
+}
+
+.workspace {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+}
+
+.canvas {
+    flex: 1;
     display: flex;
     flex-direction: column;
     min-width: 0;
     min-height: 0;
-}
-
-.help {
-    margin: 0;
-    padding: 6px 12px;
-    color: var(--vscode-descriptionForeground);
-    border-top: 1px solid var(--vscode-panel-border, var(--vscode-contrastBorder, transparent));
-}
-
-.tooltip {
-    position: fixed;
-    z-index: 1;
-    width: max-content;
-    max-width: min(340px, 100vw);
-    max-height: 100vh;
-    overflow: auto;
-    padding: 8px 12px;
-    color: var(--vscode-editorHoverWidget-foreground, var(--vscode-editor-foreground));
-    background: var(--vscode-editorHoverWidget-background, var(--vscode-editor-background));
-    border: 1px solid var(--vscode-contrastBorder, var(--edge));
-    border-radius: 4px;
-    box-shadow: 0 2px 8px var(--vscode-widget-shadow, transparent);
-    overflow-wrap: anywhere;
-}
-
-.tooltip p,
-.tooltip ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.tooltip .tooltip-heading {
-    margin-top: 6px;
-    font-weight: 600;
-}
-
-.url {
-    overflow-wrap: anywhere;
 }
 
 .message {
@@ -441,23 +735,276 @@ button.location:hover {
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 8px;
     padding: 16px;
     text-align: center;
     background: var(--vscode-editor-background);
 }
 
+.details {
+    flex: none;
+    width: clamp(240px, 32%, 340px);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 8px 16px 12px;
+    overflow: auto;
+    background: var(--bar-background);
+    border-inline-start: 1px solid var(--divider);
+}
+
+.details-title,
+.center-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.details-title h2,
+.center-title h2 {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.details h3 {
+    margin-top: 8px;
+}
+
+/* Lines the names up with the headings above them. */
+.details .item-button {
+    padding-inline: 4px;
+}
+
+.details ul {
+    margin-inline: -4px;
+}
+
+.details .location {
+    width: calc(100% - 34px);
+    margin-inline: 30px 4px;
+}
+
+/* Connections of one item */
+
+.connections-view {
+    position: relative;
+    isolation: isolate;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+
+.columns {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr) minmax(0, 6fr);
+    align-items: start;
+    column-gap: clamp(36px, 6.5vw, 104px);
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 12px 16px 24px;
+}
+
+.column {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+}
+
+.column > h2,
+.history {
+    display: flex;
+    align-items: center;
+    min-height: var(--target-size);
+}
+
+/* Stays in view while the columns scroll, so that it's clear what they belong to. */
+.center {
+    position: sticky;
+    top: 12px;
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+}
+
+.center-card {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+    border: 1px solid var(--edge-highlighted);
+    border-radius: 6px;
+}
+
+.center-card.missing {
+    border-style: dashed;
+}
+
+.center-title h2 {
+    font-size: 1.15em;
+}
+
+.center-title .glyph {
+    width: 22px;
+    height: 22px;
+}
+
+.secondary > .badge {
+    margin-inline-start: 6px;
+    color: var(--vscode-editor-foreground);
+}
+
+.segments {
+    display: flex;
+    gap: 2px;
+    width: fit-content;
+    max-width: 100%;
+    flex-wrap: wrap;
+}
+
+.group-box {
+    padding: 4px;
+    background: var(--vscode-editor-background);
+    border: 1px solid var(--box-border);
+    border-radius: 6px;
+}
+
+.group-box h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 6px;
+    min-height: 26px;
+    padding: 0 8px;
+}
+
+.connectors {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.connector-arrow {
+    fill: var(--edge);
+}
+
+.connector.highlighted .edge {
+    stroke: var(--edge-highlighted);
+    stroke-width: 2.5;
+}
+
+.connector.highlighted .connector-arrow {
+    fill: var(--edge-highlighted);
+}
+
+.start {
+    display: grid;
+    gap: 10px;
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 32px 16px;
+}
+
+/* List */
+
 .list {
     flex: 1;
     overflow: auto;
     /* Keeps the item that has focus out from under the column headings. */
-    scroll-padding-top: 6em;
+    scroll-padding-top: 3em;
 }
 
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    height: 30px;
+    padding: 0 12px;
+    text-align: start;
+    font-weight: normal;
+    border-bottom: 1px solid var(--divider);
+}
+
+th:first-child {
+    padding-inline-start: 4px;
+}
+
+.number {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* In a narrow window, the table scrolls instead of splitting names in the middle of a word. */
+tbody th {
+    min-width: 12em;
+}
+
+thead th {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    padding: 0 4px;
+    background: var(--vscode-editor-background);
+}
+
+.sort-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 8px;
+    color: inherit;
+    font-weight: 600;
+    background: none;
+    border-color: transparent;
+}
+
+.sort-button:hover {
+    background: var(--hover-background);
+}
+
+.name-cell {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 8px;
+}
+
+.name-cell .item-button {
+    width: auto;
+}
+
+/* Below the name when there's no space next to it. */
+.name-cell .badge {
+    margin-block: 3px;
+}
+
+tbody tr:hover {
+    background: var(--hover-background);
+}
+
+tr.selected {
+    outline: 1px solid var(--vscode-focusBorder);
+    outline-offset: -1px;
+}
+
+tr.selected .item-name {
+    font-weight: 600;
+}
+
+/* Hierarchy */
+
 .hierarchy {
-    --indent: 48px;
+    --indent: 40px;
     /* Distance from the top of a branch to the line that connects it. */
-    --line-top: 28px;
-    --line-width: 1.5px;
+    --line-top: 17px;
+    --line-width: 1px;
     flex: 1;
     min-height: 0;
     overflow: auto;
@@ -486,7 +1033,7 @@ button.location:hover {
 
 .connection.highlighted .edge {
     stroke: var(--edge-highlighted);
-    stroke-width: 2.5;
+    stroke-width: 2;
 }
 
 .connection.highlighted .connection-arrow {
@@ -495,19 +1042,13 @@ button.location:hover {
 
 .tree {
     width: max-content;
-    padding: 12px 24px;
-}
-
-.tree,
-.tree ul {
-    margin: 0;
-    list-style: none;
+    padding: 10px 16px;
 }
 
 .tree ul {
     position: relative;
     /* Offsets the padding of the branch, so that items line up with the card on their left. */
-    margin: -4px 0;
+    margin: -2px 0;
     padding: 0 0 0 var(--indent);
 }
 
@@ -515,7 +1056,7 @@ button.location:hover {
     position: relative;
     display: flex;
     align-items: flex-start;
-    padding: 4px 0;
+    padding: 2px 0;
 }
 
 /* From an expanded card to the line that its items share. */
@@ -570,42 +1111,39 @@ button.location:hover {
     scroll-margin: 12px;
     display: flex;
     align-items: center;
-    gap: 8px;
-    min-height: 48px;
-    max-width: 280px;
-    padding: 6px 10px;
-    border: 1px solid var(--node-color);
-    border-inline-start-width: 4px;
-    border-radius: 4px;
+    gap: 6px;
+    min-height: 30px;
+    max-width: 300px;
+    padding: 2px 8px;
+    border: 1px solid var(--box-border);
+    border-radius: var(--radius);
     background: var(--vscode-editor-background);
     cursor: pointer;
 }
 
+/* Fills the card, because the background of some themes is transparent and lines would show through. */
 .card:hover {
-    background: var(--vscode-list-hoverBackground, var(--vscode-editor-background));
+    background: linear-gradient(var(--hover-background), var(--hover-background)), var(--vscode-editor-background);
 }
 
 .card.missing {
-    border-style: dashed;
+    border: 1px dashed var(--edge);
 }
 
 .card.type-group .card-name {
-    font-weight: normal;
-}
-
-/* Shows more of a long list. It isn't an item, so it has no item color. */
-.card.more {
-    --node-color: var(--edge);
-    min-height: 32px;
-}
-
-.more-items {
-    margin: 8px 12px;
+    font-weight: 600;
 }
 
 .card.selected {
-    background: var(--vscode-editor-background);
-    box-shadow: 0 0 0 2px var(--node-color);
+    border-color: var(--edge-highlighted);
+    box-shadow: 0 0 0 1px var(--edge-highlighted);
+    background:
+        linear-gradient(var(--vscode-inputOption-activeBackground, transparent), var(--vscode-inputOption-activeBackground, transparent)),
+        var(--vscode-editor-background);
+}
+
+.card.selected .card-name {
+    font-weight: 600;
 }
 
 .card.match {
@@ -613,11 +1151,11 @@ button.location:hover {
 }
 
 .card.selected.match {
-    box-shadow: 0 0 0 2px var(--vscode-editor-background), 0 0 0 6px var(--edge-highlighted);
+    box-shadow: 0 0 0 2px var(--vscode-editor-background), 0 0 0 5px var(--edge-highlighted);
 }
 
 .card:focus-visible {
-    outline: 3px solid var(--vscode-focusBorder);
+    outline: 2px solid var(--vscode-focusBorder);
     outline-offset: 3px;
 }
 
@@ -627,14 +1165,7 @@ button.location:hover {
 }
 
 .card-name {
-    display: block;
-    font-weight: 600;
     overflow-wrap: anywhere;
-}
-
-.card-type {
-    display: block;
-    color: var(--vscode-descriptionForeground);
 }
 
 .toggle {
@@ -643,16 +1174,18 @@ button.location:hover {
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-width: 28px;
-    min-height: 28px;
+    min-width: 24px;
+    min-height: 24px;
     padding: 0 6px;
-    margin-inline-end: -4px;
-    border: 1px solid var(--edge);
-    border-radius: 14px;
+    margin-inline-end: -6px;
+    color: var(--vscode-descriptionForeground);
+    font-size: var(--small-font-size);
+    border-radius: var(--radius);
 }
 
 .toggle:hover {
-    border-color: var(--edge-highlighted);
+    color: var(--vscode-editor-foreground);
+    background: var(--vscode-toolbar-hoverBackground, transparent);
 }
 
 /* The number of items is part of the card's hidden text, so screen readers skip these. */
@@ -670,44 +1203,11 @@ button.location:hover {
 }
 
 .card[aria-expanded="true"] .toggle::after {
+    margin-inline: 3px -3px;
     transform: rotate(135deg);
 }
 
-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-th,
-td {
-    padding: 4px 12px;
-    text-align: start;
-    font-weight: normal;
-    border-bottom: 1px solid var(--vscode-panel-border, var(--vscode-contrastBorder, transparent));
-}
-
-/* In a narrow window, the table scrolls instead of splitting names in the middle of a word. */
-tbody th {
-    min-width: 10em;
-}
-
-thead th {
-    position: sticky;
-    top: 0;
-    font-weight: 600;
-    background: var(--vscode-editor-background);
-}
-
-tr.selected th {
-    border-inline-start: 3px solid var(--vscode-focusBorder);
-    font-weight: 600;
-}
-
-.type-cell {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
+/* Graph */
 
 .graph {
     flex: 1;
@@ -725,16 +1225,18 @@ tr.selected th {
 .edge {
     fill: none;
     stroke: var(--edge);
-    stroke-width: 1.5;
+    stroke-width: 1;
 }
 
 .edge.content {
     stroke-dasharray: 5 4;
 }
 
-.edge.highlighted {
+.graph .edge.highlighted {
     stroke: var(--edge-highlighted);
-    stroke-width: 3;
+    stroke-width: 2.5;
+    /* Stays visible when people zoom out to see a large site. */
+    vector-effect: non-scaling-stroke;
 }
 
 .arrow {
@@ -750,40 +1252,31 @@ tr.selected th {
 }
 
 .node {
+    --icon-color: var(--node-color);
     outline: none;
-}
-
-.graph .node {
     cursor: pointer;
 }
 
 .node .shape {
-    fill: var(--node-color);
+    fill: color-mix(in srgb, var(--node-color) 14%, var(--vscode-editor-background));
     stroke: var(--node-color);
-    stroke-width: 2;
+    stroke-width: 1.5;
 }
 
-.node.missing .shape {
-    fill: var(--vscode-editor-background);
-    stroke-dasharray: 4 3;
-}
-
-.symbols {
-    position: absolute;
-    width: 0;
-    height: 0;
-}
-
-.node {
+.node[aria-selected="true"] {
     --icon-color: var(--node-icon);
 }
 
-.node.missing {
-    --icon-color: var(--node-color);
+.node[aria-selected="true"] .shape {
+    fill: var(--node-color);
 }
 
-.icon {
-    fill: var(--icon-color);
+.node.missing .shape {
+    stroke-dasharray: 4 3;
+}
+
+.node.missing:not([aria-selected="true"]) .shape {
+    fill: var(--vscode-editor-background);
 }
 
 .node .label {
@@ -801,7 +1294,7 @@ tr.selected th {
     stroke-width: 3;
 }
 
-.graph .node:hover .focus-ring {
+.node:hover .focus-ring {
     stroke: var(--node-color);
     stroke-width: 2;
 }
@@ -815,8 +1308,9 @@ tr.selected th {
     stroke-width: 5;
 }
 
-.graph.zoomed-out .node:not(.hub, .highlighted, :focus, :hover) .label,
-.graph.zoomed-out.names-dismissed .node:not(.hub, .highlighted) .label {
+/* These labels would cover other ones. They appear on hover and focus, until people dismiss them with Escape. */
+.node.label-hidden:not(:focus, :hover) .label,
+.graph.names-dismissed .node.label-hidden .label {
     display: none;
 }
 
@@ -828,7 +1322,7 @@ body:not(.vscode-high-contrast) .graph.has-highlight .node:not(.highlighted, :fo
 body:not(.vscode-high-contrast) .graph.has-highlight .node:not(.highlighted, :focus, :hover) .shape {
     fill: var(--vscode-editor-background);
     stroke: var(--muted);
-    stroke-width: 1.5;
+    stroke-width: 1;
 }
 
 body:not(.vscode-high-contrast) .graph.has-highlight .node:not(.highlighted, :focus, :hover) .label {
@@ -837,7 +1331,6 @@ body:not(.vscode-high-contrast) .graph.has-highlight .node:not(.highlighted, :fo
 
 body:not(.vscode-high-contrast) .graph.has-highlight .edge:not(.highlighted) {
     stroke: var(--muted);
-    stroke-width: 1;
 }
 
 /*
@@ -858,44 +1351,110 @@ body.vscode-high-contrast .graph.has-highlight .node.highlighted:not(:focus) .fo
     stroke: var(--edge-highlighted);
 }
 
-/* Keeps the graph usable beside an open file and at high zoom levels. */
+/* The views' names don't fit. Their icons stay, and tooltips show the names. */
+@media (max-width: 820px) {
+    .icon-button.labeled .label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .icon-button.labeled {
+        padding: 0 5px;
+    }
+}
+
+/* Keeps the panel usable beside an open file and at high zoom levels. */
 @media (max-width: 640px) {
     main {
         height: auto;
+        min-height: 100%;
     }
 
     .workspace {
-        grid-template-columns: minmax(0, 1fr);
+        flex-direction: column;
     }
 
     .canvas {
+        flex: none;
         height: 65vh;
         min-height: 300px;
     }
 
-    .side {
-        border: 0;
-        border-top: 1px solid var(--vscode-panel-border, var(--vscode-contrastBorder, transparent));
+    /* These grow with their content, because the page scrolls. */
+    .canvas:has(.connections-view:not([hidden])) {
+        height: auto;
+    }
+
+    .connections-view {
+        overflow: visible;
+    }
+
+    .columns {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 16px;
+        padding: 10px 12px 20px;
+    }
+
+    .center {
+        position: static;
     }
 
     .details {
-        max-height: none;
+        width: auto;
+        overflow: visible;
+        border: 0;
+        border-top: 1px solid var(--divider);
+    }
+
+    .search {
+        flex-basis: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .center-card,
+    .column {
+        animation: appear 160ms ease-out;
+    }
+
+    .edge,
+    .toggle::after {
+        transition: stroke 120ms ease-out, transform 120ms ease-out;
+    }
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
     }
 }
 
 @media (forced-colors: active) {
     .graph,
     .hierarchy,
-    .swatch,
+    .connections-view,
+    .glyph,
     .line {
         --edge: CanvasText;
         --edge-highlighted: Highlight;
     }
 
     .graph,
-    .swatch,
-    .line {
+    .glyph,
+    .line,
+    .connectors,
+    .connections {
         forced-color-adjust: none;
+    }
+
+    button[aria-pressed="true"] {
+        forced-color-adjust: none;
+        color: HighlightText;
+        background: Highlight;
     }
 
     /* Shadows aren't drawn in this mode. */
