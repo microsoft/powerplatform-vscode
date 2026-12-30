@@ -423,6 +423,12 @@ Check the CodeQL extension panel for available queries.</source>
     <trans-unit id="++CODE++084ed1b36f088548f3e1d435f64b8c8ba356dd5de007f66df5775be34918913a">
       <source xml:lang="en">Couldn't download the site. Check the Power Platform Tools: PAC CLI output for details.</source>
     </trans-unit>
+    <trans-unit id="++CODE++aa855771684f5bdd1147a52a7efbf0e2ea1c34aac7510387243fdea9444f38ff">
+      <source xml:lang="en">Couldn't load environments. Refresh the list and try again.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++f87e56753992f3dfe56d095f54a15d6a96a59175992cd184dd8655ef2925231a">
+      <source xml:lang="en">Couldn't switch environments. Refresh the list and try again.</source>
+    </trans-unit>
     <trans-unit id="++CODE++ff00a78f2baf3706b528696e70919c4b123a4b8c7461ec1dd221b14b55e1adce">
       <source xml:lang="en">Couldn't upload the site. Check the Power Platform Tools: PAC CLI output for details.</source>
     </trans-unit>
@@ -1038,6 +1044,9 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     </trans-unit>
     <trans-unit id="++CODE++fe9da58a68fc4d4ac79a76febed4ff3a3ebc116954b5b383578fd1803f2f7268">
       <source xml:lang="en">No differences found between the remote site and your local workspace.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++2a685d67ff75a7b4ceca0a15b0c8c4a16bdcc50794e7ca8ad619d89c44c80b93">
+      <source xml:lang="en">No environments are available to select.</source>
     </trans-unit>
     <trans-unit id="++CODE++80266a1ea7e6671d65c98a0624c254f5b9acfacddd05d69524b7f034eeba3268">
       <source xml:lang="en">No environments found</source>

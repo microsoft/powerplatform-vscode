@@ -4,10 +4,12 @@
  */
 
 import { expect } from "chai";
+import { execFile } from "child_process";
 import * as fs from "fs-extra";
 import * as os from "os";
 import * as path from "path";
 import * as sinon from "sinon";
+import { promisify } from "util";
 import * as vscode from "vscode";
 import { PORTAL_YEOMAN_GENERATOR_PACKAGE_NAME } from "../../../common/constants";
 import { oneDSLoggerWrapper } from "../../../common/OneDSLoggerTelemetry/oneDSLoggerWrapper";
@@ -64,16 +66,53 @@ describe("Power Pages generator installation", () => {
         await fs.remove(root);
     });
 
-    const mockNpm = async (script: string) => {
-        await fs.writeFile(path.join(root, "install.cjs"), script);
+    const mockNpm = async (script: string, bin = root) => {
+        await fs.outputFile(path.join(bin, "install.cjs"), script);
         const windows = process.platform === "win32";
         await fs.writeFile(
-            path.join(root, windows ? "npm.cmd" : "npm"),
+            path.join(bin, windows ? "npm.cmd" : "npm"),
             windows ? "@node \"%~dp0install.cjs\" %*\r\n" : "#!/bin/sh\nexec node ../install.cjs \"$@\"\n",
             { mode: 0o755 }
         );
-        process.env.PATH = `${root}${path.delimiter}${originalPath}`;
+        process.env.PATH = `${bin}${path.delimiter}${originalPath}`;
     };
+
+    const itWindows = process.platform === "win32" ? it : it.skip;
+    const installYo = `
+        const fs = require("fs");
+        fs.mkdirSync("node_modules/.bin", { recursive: true });
+        fs.writeFileSync("node_modules/.bin/yo.cmd", "");
+    `;
+
+    itWindows("installs with an npm.exe launcher when npm.cmd is not on PATH", async () => {
+        // The extension host is Electron. Use a copy of Node as npm.exe so that
+        // `npm.exe install` runs the fixture script without a real package install.
+        const { stdout } = await promisify(execFile)("node", ["-p", "process.execPath"]);
+        await fs.copyFile(stdout.trim(), path.join(root, "npm.exe"));
+        await fs.outputFile(path.join(storage, "install"), installYo);
+        process.env.PATH = `${root};${process.env.SystemRoot}\\System32`;
+
+        expect(await new GeneratorAcquisition(cli).ensureInstalled()).to.equal(yo);
+        expect(showError.called).to.be.false;
+    });
+
+    itWindows("uses the npm.cmd on PATH rather than a shim in the install directory", async () => {
+        await fs.outputFile(path.join(storage, "npm.cmd"), "@exit /b 99\r\n");
+        await mockNpm(installYo, path.join(root, "Node & tools"));
+
+        expect(await new GeneratorAcquisition(cli).ensureInstalled()).to.equal(yo);
+        expect(showError.called).to.be.false;
+    });
+
+    itWindows("does not install using a workspace npm launcher on PATH", async () => {
+        sandbox.stub(vscode.workspace, "getWorkspaceFolder").returns({ uri: vscode.Uri.file(root), name: "site", index: 0 });
+        await fs.writeFile(path.join(root, "npm.cmd"), "@exit /b 99\r\n");
+        process.env.PATH = `${root};${process.env.SystemRoot}\\System32`;
+
+        expect(await new GeneratorAcquisition(cli).ensureInstalled()).to.be.null;
+        expect(showError.firstCall.args[0]).to.include("install npm");
+        expect(withProgress.called).to.be.false;
+    });
 
     it("lets the extension host respond to npm before installation finishes and reuses the installed generator", async () => {
         // A synchronous install cannot acknowledge the child until it exits. Bound the wait
