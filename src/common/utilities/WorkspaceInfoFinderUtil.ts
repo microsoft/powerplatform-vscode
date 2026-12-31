@@ -22,8 +22,7 @@ export async function getPortalsOrgURLs(workspaceRootFolders: WorkspaceFolder[] 
     let output: { orgURL: string; isManifestExists: boolean }[] = [];
     try {
         for (const workspaceRootFolder of workspaceRootFolders || []) {
-            // glob v14 returns platform-specific path separators by default; posix: true preserves
-            // forward slashes on Windows so the portalconfig path extraction regex below matches cross-platform.
+            // Keep forward slashes on Windows so the portalconfig path regex below matches.
             const manifestFiles = await glob('**/*-manifest.yml', {
                 dot: true,
                 posix: true,

@@ -48,11 +48,16 @@ The `morgan` override pins version `1.12.0` to fix [CVE-2026-15603](https://gith
 Keep this override until the upstream dependency ranges exclude Morgan versions below `1.12.0`.
 
 The `cross-spawn` overrides keep versions 6 and 7 on their patched release lines (`6.0.10` and `7.1.2`) to fix Windows command and argument injection, including the follow-up quoting and batch-path fixes.
-The `glob` (`$glob`, pinned to `^14.0.9`) and `minimatch` (`^11.0.10`) overrides align all direct and transitive consumers on versions that include the ignore-pattern ([CVE-2026-144291](https://github.com/microsoft/powerplatform-vscode/security/dependabot/365)) and resource-exhaustion fixes.
-Keep these overrides until the upstream dependency ranges exclude the affected versions.
 
-The `ws` and `terser` overrides require `8.23.0` and `5.51.3` to exclude versions affected by CVE-2026-140009 and CVE-2026-140012.
-Keep them until the upstream dependency ranges exclude the affected versions.
+The `$glob` and `$minimatch` overrides use the direct dependency ranges for `glob` and modern `minimatch` consumers.
+These updates fix child matching in `glob` ([CVE-2026-162270](https://github.com/microsoft/powerplatform-vscode/security/dependabot/377)) and cache handling in `minimatch` ([CVE-2026-162249](https://github.com/microsoft/powerplatform-vscode/security/dependabot/373), [CVE-2026-162211](https://github.com/microsoft/powerplatform-vscode/security/dependabot/374), and [CVE-2026-162209](https://github.com/microsoft/powerplatform-vscode/security/dependabot/378)).
+Keep `brace-expansion` 1.x at `1.1.22` or later for `minimatch` 3, which calls the CommonJS export directly.
+`minimatch` 11 uses the named `expand` export from `brace-expansion` 5 instead.
+
+The `ws` override requires `8.23.4` or later on the 8.x release line for frame parsing and decompression fixes ([CVE-2026-162253](https://github.com/microsoft/powerplatform-vscode/security/dependabot/375), [CVE-2026-162252](https://github.com/microsoft/powerplatform-vscode/security/dependabot/376), [CVE-2026-162251](https://github.com/microsoft/powerplatform-vscode/security/dependabot/379), and [CVE-2026-162250](https://github.com/microsoft/powerplatform-vscode/security/dependabot/380)).
+The `js-yaml` override requires `4.3.3` or later on the 4.x release line to limit resource use when parsing YAML keys ([CVE-2026-162278](https://github.com/microsoft/powerplatform-vscode/security/dependabot/372)).
+The `terser` override requires `5.51.3` to exclude versions affected by CVE-2026-140012.
+Keep these overrides until the upstream dependency ranges exclude the affected versions.
 
 The `@microsoft/generator-powerpages` override upgrades its transitive `yeoman-generator` dependency to `^10.6.0`, which drops `pacote` (removing all `tar` `< 8.0.2` alerts such as [CVE-2026-140240](https://github.com/microsoft/powerplatform-vscode/security/dependabot/342)) and `shelljs` (removing `glob` 7).
 This override is safe in this repository because the extension only bundles `@microsoft/generator-powerpages/context` (which requires only `js-yaml` and `path`); runtime Yeoman generator execution installs `@microsoft/generator-powerpages` separately in VS Code global storage via `GeneratorAcquisition`.
