@@ -26,18 +26,18 @@
   "Failed to generate VS Code Desktop URL: {0}": "Failed to generate VS Code Desktop URL: {0}",
   "Failed to open in VS Code Desktop: {0}": "Failed to open in VS Code Desktop: {0}",
   "Unable to load file content from Dataverse.": "Unable to load file content from Dataverse.",
+  "Saving your file ...": "Saving your file ...",
+  "Search results may be incomplete. Some files couldn't be read from Dataverse.": "Search results may be incomplete. Some files couldn't be read from Dataverse.",
+  "Some file content could not be loaded from Dataverse. Open the affected files to retry.": "Some file content could not be loaded from Dataverse. Open the affected files to retry.",
+  "We encountered an error preparing the files for edit.": "We encountered an error preparing the files for edit.",
+  "Failed to fetch some files.": "Failed to fetch some files.",
+  "Failed to get file ready for edit: {0}": "Failed to get file ready for edit: {0}",
   "Unable to complete the request": "Unable to complete the request",
   "One or more attribute names have been changed or removed. Contact your admin.": "One or more attribute names have been changed or removed. Contact your admin.",
   "Authorization Failed. Please run again to authorize it": "Authorization Failed. Please run again to authorize it",
   "There was a permissions problem with the server": "There was a permissions problem with the server",
   "There's a problem on the back end": "There's a problem on the back end",
   "Try again": "Try again",
-  "We encountered an error preparing the files for edit.": "We encountered an error preparing the files for edit.",
-  "Failed to fetch some files.": "Failed to fetch some files.",
-  "Failed to get file ready for edit: {0}": "Failed to get file ready for edit: {0}",
-  "Saving your file ...": "Saving your file ...",
-  "Search results may be incomplete. Some files couldn't be read from Dataverse.": "Search results may be incomplete. Some files couldn't be read from Dataverse.",
-  "Some file content could not be loaded from Dataverse. Open the affected files to retry.": "Some file content could not be loaded from Dataverse. Open the affected files to retry.",
   "Check the URL and verify the parameters are correct": "Check the URL and verify the parameters are correct",
   "Debug Power Pages Server Logic": "Debug Power Pages Server Logic",
   "Debug Current Server Logic": "Debug Current Server Logic",
@@ -56,10 +56,10 @@
   "Debug this server logic file": "Debug this server logic file",
   "Run": "Run",
   "Run this server logic file without debugging": "Run this server logic file without debugging",
-  "Enter the environment URL": "Enter the environment URL",
-  "Active auth profile is not found or has expired. To create a new auth profile, enter the environment URL.": "Active auth profile is not found or has expired. To create a new auth profile, enter the environment URL.",
   "Error creating auth profile for org": "Error creating auth profile for org",
   "Creating new authentication profile": "Creating new authentication profile",
+  "Enter the environment URL": "Enter the environment URL",
+  "Active auth profile is not found or has expired. To create a new auth profile, enter the environment URL.": "Active auth profile is not found or has expired. To create a new auth profile, enter the environment URL.",
   "Unable to locate website root folder.": "Unable to locate website root folder.",
   "Start creating": "Start creating",
   "Copy": "Copy",
@@ -278,13 +278,6 @@
   "Install the Power Pages plugin for your user account": "Install the Power Pages plugin for your user account",
   "Enable the installed Power Pages plugin": "Enable the installed Power Pages plugin",
   "Start {0} with your site description": "Start {0} with your site description",
-  "File might be referenced by name {0} here./{0} represents the name of the file": {
-    "message": "File might be referenced by name {0} here.",
-    "comment": [
-      "{0} represents the name of the file"
-    ]
-  },
-  "Some references might be broken. Please check diagnostics for details.": "Some references might be broken. Please check diagnostics for details.",
   "Global": "Global",
   "Contact": "Contact",
   "Account": "Account",
@@ -292,6 +285,13 @@
   "Self": "Self",
   "Custom": "Custom",
   "Open metadata definition": "Open metadata definition",
+  "File might be referenced by name {0} here./{0} represents the name of the file": {
+    "message": "File might be referenced by name {0} here.",
+    "comment": [
+      "{0} represents the name of the file"
+    ]
+  },
+  "Some references might be broken. Please check diagnostics for details.": "Some references might be broken. Please check diagnostics for details.",
   "Login": "Login",
   "Install": "Install",
   "The extension 'Microsoft Edge Tools' is required to run this command. Do you want to install it now?/Do not translate 'Microsoft Edge Tools' ": {
@@ -323,23 +323,27 @@
   "Upload changes": "Upload changes",
   "The preview shown is for published changes. Please publish any pending changes to see them in the preview.": "The preview shown is for published changes. Please publish any pending changes to see them in the preview.",
   "Please login to preview the site.": "Please login to preview the site.",
-  "Enter the name of the web template": "Enter the name of the web template",
-  "Please enter a name for the web template.": "Please enter a name for the web template.",
-  "A webtemplate with the same name already exists. Please enter a different name.": "A webtemplate with the same name already exists. Please enter a different name.",
-  "No page templates found": "No page templates found",
-  "No webpages found": "No webpages found",
-  "The selected parent page has an invalid ID. Check the webpage YAML file and try again.": "The selected parent page has an invalid ID. Check the webpage YAML file and try again.",
-  "The selected page template has an invalid ID. Check the page template YAML file and try again.": "The selected page template has an invalid ID. Check the page template YAML file and try again.",
-  "New Webpage": "New Webpage",
+  "New Content Snippet": "New Content Snippet",
+  "Add content snippet name (name should be unique)": "Add content snippet name (name should be unique)",
+  "Select Type": "Select Type",
+  "Please enter a name for the content snippet.": "Please enter a name for the content snippet.",
+  "A content snippet with the same name already exists. Please enter a different name.": "A content snippet with the same name already exists. Please enter a different name.",
+  "No Website Data Found in Current Directory. Please switch to a directory that contains the PAC downloaded website data to continue.": "No Website Data Found in Current Directory. Please switch to a directory that contains the PAC downloaded website data to continue.",
+  "No workspace folder found": "No workspace folder found",
+  "Operation failed. See output panel for details.": "Operation failed. See output panel for details.",
+  "Show Output Panel": "Show Output Panel",
+  "Page Template name cannot be empty.": "Page Template name cannot be empty.",
+  "The selected web template has an invalid ID. Check the web template YAML file and try again.": "The selected web template has an invalid ID. Check the web template YAML file and try again.",
+  "New Page Template": "New Page Template",
   "Enter name": "Enter name",
-  "Choose page template": "Choose page template",
-  "Choose parent page": "Choose parent page",
-  "Please enter a name for the webpage.": "Please enter a name for the webpage.",
-  "Webpage names should contain only letters, numbers, hyphens, or underscores.": "Webpage names should contain only letters, numbers, hyphens, or underscores.",
-  "A webpage with the same name already exists. Please enter a different name.": "A webpage with the same name already exists. Please enter a different name.",
+  "Choose web template": "Choose web template",
+  "Please enter a name for the page template.": "Please enter a name for the page template.",
+  "A page template with the same name already exists. Please enter a different name.": "A page template with the same name already exists. Please enter a different name.",
   "No parent pages found for adding webfile": "No parent pages found for adding webfile",
+  "The selected parent page has an invalid ID. Check the webpage YAML file and try again.": "The selected parent page has an invalid ID. Check the webpage YAML file and try again.",
   "File(s) already exist. No new files to add": "File(s) already exist. No new files to add",
   "Web files": "Web files",
+  "Choose parent page": "Choose parent page",
   "Adding {0} web file(s). Existing files will be skipped/{0} represents the number of web files": {
     "message": "Adding {0} web file(s). Existing files will be skipped",
     "comment": [
@@ -347,21 +351,17 @@
     ]
   },
   "Webfile(s) added successfully": "Webfile(s) added successfully",
-  "Page Template name cannot be empty.": "Page Template name cannot be empty.",
-  "The selected web template has an invalid ID. Check the web template YAML file and try again.": "The selected web template has an invalid ID. Check the web template YAML file and try again.",
-  "New Page Template": "New Page Template",
-  "Choose web template": "Choose web template",
-  "Please enter a name for the page template.": "Please enter a name for the page template.",
-  "A page template with the same name already exists. Please enter a different name.": "A page template with the same name already exists. Please enter a different name.",
-  "No Website Data Found in Current Directory. Please switch to a directory that contains the PAC downloaded website data to continue.": "No Website Data Found in Current Directory. Please switch to a directory that contains the PAC downloaded website data to continue.",
-  "No workspace folder found": "No workspace folder found",
-  "Operation failed. See output panel for details.": "Operation failed. See output panel for details.",
-  "Show Output Panel": "Show Output Panel",
-  "New Content Snippet": "New Content Snippet",
-  "Add content snippet name (name should be unique)": "Add content snippet name (name should be unique)",
-  "Select Type": "Select Type",
-  "Please enter a name for the content snippet.": "Please enter a name for the content snippet.",
-  "A content snippet with the same name already exists. Please enter a different name.": "A content snippet with the same name already exists. Please enter a different name.",
+  "No page templates found": "No page templates found",
+  "No webpages found": "No webpages found",
+  "The selected page template has an invalid ID. Check the page template YAML file and try again.": "The selected page template has an invalid ID. Check the page template YAML file and try again.",
+  "New Webpage": "New Webpage",
+  "Choose page template": "Choose page template",
+  "Please enter a name for the webpage.": "Please enter a name for the webpage.",
+  "Webpage names should contain only letters, numbers, hyphens, or underscores.": "Webpage names should contain only letters, numbers, hyphens, or underscores.",
+  "A webpage with the same name already exists. Please enter a different name.": "A webpage with the same name already exists. Please enter a different name.",
+  "Enter the name of the web template": "Enter the name of the web template",
+  "Please enter a name for the web template.": "Please enter a name for the web template.",
+  "A webtemplate with the same name already exists. Please enter a different name.": "A webtemplate with the same name already exists. Please enter a different name.",
   "Trust this workspace to create Power Pages files.": "Trust this workspace to create Power Pages files.",
   "Creating {0}.../{0} will be replaced by the entity type.": {
     "message": "Creating {0}...",
@@ -767,48 +767,8 @@
       "Shown after a Power Pages site is successfully cloned and uploaded. {0} is the name of the newly cloned site."
     ]
   },
-  "Friendly name: {0}/{0} is the website name": {
-    "message": "Friendly name: {0}",
-    "comment": [
-      "{0} is the website name"
-    ]
-  },
-  "Website Id: {0}/{0} is the website ID": {
-    "message": "Website Id: {0}",
-    "comment": [
-      "{0} is the website ID"
-    ]
-  },
-  "Data model version: {0}/{0} is the data model version": {
-    "message": "Data model version: {0}",
-    "comment": [
-      "{0} is the data model version"
-    ]
-  },
-  "Website Url: {0}/{0} is the website Url": {
-    "message": "Website Url: {0}",
-    "comment": [
-      "{0} is the website Url"
-    ]
-  },
-  "Site visibility: {0}/{0} is the site visibility": {
-    "message": "Site visibility: {0}",
-    "comment": [
-      "{0} is the site visibility"
-    ]
-  },
-  "Creator: {0}/{0} is the creator": {
-    "message": "Creator: {0}",
-    "comment": [
-      "{0} is the creator"
-    ]
-  },
-  "Created on: {0}/{0} is the created date": {
-    "message": "Created on: {0}",
-    "comment": [
-      "{0} is the created date"
-    ]
-  },
+  "Trust this workspace before downloading a Power Pages site.": "Trust this workspace before downloading a Power Pages site.",
+  "Couldn't download the site. Check the Power Platform Tools: PAC CLI output for details.": "Couldn't download the site. Check the Power Platform Tools: PAC CLI output for details.",
   "Timestamp: {0}/{0} is the timestamp": {
     "message": "Timestamp: {0}",
     "comment": [
@@ -875,83 +835,52 @@
       "{0} is the cluster geo name"
     ]
   },
-  "Trust this workspace before downloading a Power Pages site.": "Trust this workspace before downloading a Power Pages site.",
-  "Couldn't download the site. Check the Power Platform Tools: PAC CLI output for details.": "Couldn't download the site. Check the Power Platform Tools: PAC CLI output for details.",
+  "Friendly name: {0}/{0} is the website name": {
+    "message": "Friendly name: {0}",
+    "comment": [
+      "{0} is the website name"
+    ]
+  },
+  "Website Id: {0}/{0} is the website ID": {
+    "message": "Website Id: {0}",
+    "comment": [
+      "{0} is the website ID"
+    ]
+  },
+  "Data model version: {0}/{0} is the data model version": {
+    "message": "Data model version: {0}",
+    "comment": [
+      "{0} is the data model version"
+    ]
+  },
+  "Website Url: {0}/{0} is the website Url": {
+    "message": "Website Url: {0}",
+    "comment": [
+      "{0} is the website Url"
+    ]
+  },
+  "Site visibility: {0}/{0} is the site visibility": {
+    "message": "Site visibility: {0}",
+    "comment": [
+      "{0} is the site visibility"
+    ]
+  },
+  "Creator: {0}/{0} is the creator": {
+    "message": "Creator: {0}",
+    "comment": [
+      "{0} is the creator"
+    ]
+  },
+  "Created on: {0}/{0} is the created date": {
+    "message": "Created on: {0}",
+    "comment": [
+      "{0} is the created date"
+    ]
+  },
   "Power Platform Tools: PAC CLI": "Power Platform Tools: PAC CLI",
   "Command cancelled before start.": "Command cancelled before start.",
   "Command cancelled.": "Command cancelled.",
   "Command completed successfully.": "Command completed successfully.",
-  "PAC Telemetry enabled": "PAC Telemetry enabled",
-  "Failed to enable PAC telemetry.": "Failed to enable PAC telemetry.",
-  "PAC Telemetry disabled": "PAC Telemetry disabled",
-  "Failed to disable PAC telemetry.": "Failed to disable PAC telemetry.",
-  "Cannot install Power Pages generator. Please install npm and try again./Do not translate 'npm'": {
-    "message": "Cannot install Power Pages generator. Please install npm and try again.",
-    "comment": [
-      "Do not translate 'npm'"
-    ]
-  },
-  "The Power Pages generator is ready.": "The Power Pages generator is ready.",
-  "Cannot install Power Pages generator: {0}/{0} represents the error message returned from the exception": {
-    "message": "Cannot install Power Pages generator: {0}",
-    "comment": [
-      "{0} represents the error message returned from the exception"
-    ]
-  },
-  "Verifying the Power Pages generator installation...": "Verifying the Power Pages generator installation...",
-  "npm finished, but the Yeoman executable is missing.": "npm finished, but the Yeoman executable is missing.",
-  "npm install stopped with signal {0}.": "npm install stopped with signal {0}.",
-  "npm install failed with exit code {0}.": "npm install failed with exit code {0}.",
-  "Couldn't load environments. Refresh the list and try again.": "Couldn't load environments. Refresh the list and try again.",
-  "No environments are available to select.": "No environments are available to select.",
-  "Couldn't switch environments. Refresh the list and try again.": "Couldn't switch environments. Refresh the list and try again.",
-  "Managed": "Managed",
-  "Unmanaged": "Unmanaged",
-  "Display Name: {0}\nUnique Name: {1}\nVersion: {2}\nType: {3}/This is a multi-line tooltipThe {0} represents Solution's Friendly / Display nameThe {1} represents Solution's unique nameThe {2} represents Solution's Version numberThe {3} represents Solution's Type (Managed or Unmanaged), but that test is localized separately.": {
-    "message": "Display Name: {0}\nUnique Name: {1}\nVersion: {2}\nType: {3}",
-    "comment": [
-      "This is a multi-line tooltip",
-      "The {0} represents Solution's Friendly / Display name",
-      "The {1} represents Solution's unique name",
-      "The {2} represents Solution's Version number",
-      "The {3} represents Solution's Type (Managed or Unmanaged), but that test is localized separately."
-    ]
-  },
-  "Name: {0}\nURL: {1}\nEnvironment ID: {2}\nOrganization ID: {3}/This is a multi-line tooltipThe {0} represents Dataverse Environment's Friendly / Display nameThe {1} represents Dataverse Environment's URLThe {2} represents Dataverse Environment's Environment ID (GUID)The {3} represents Dataverse Environment's Organization ID (GUID)": {
-    "message": "Name: {0}\nURL: {1}\nEnvironment ID: {2}\nOrganization ID: {3}",
-    "comment": [
-      "This is a multi-line tooltip",
-      "The {0} represents Dataverse Environment's Friendly / Display name",
-      "The {1} represents Dataverse Environment's URL",
-      "The {2} represents Dataverse Environment's Environment ID (GUID)",
-      "The {3} represents Dataverse Environment's Organization ID (GUID)"
-    ]
-  },
-  "Preparing pac CLI (v{0}).../{0} represents the version number": {
-    "message": "Preparing pac CLI (v{0})...",
-    "comment": [
-      "{0} represents the version number"
-    ]
-  },
-  "The pac CLI is ready for use in your VS Code terminal!": "The pac CLI is ready for use in your VS Code terminal!",
-  "Cannot install pac CLI: {0}/{0} represents the error message returned from the exception": {
-    "message": "Cannot install pac CLI: {0}",
-    "comment": [
-      "{0} represents the error message returned from the exception"
-    ]
-  },
-  "Installing the Power Pages generator ({0}).../{0} is the generator version or local package path.": {
-    "message": "Installing the Power Pages generator ({0})...",
-    "comment": [
-      "{0} is the generator version or local package path."
-    ]
-  },
-  "dotnet sdk 6.0 or greater must be installed/Do not translate 'dotnet' or 'sdk'": {
-    "message": "dotnet sdk 6.0 or greater must be installed",
-    "comment": [
-      "Do not translate 'dotnet' or 'sdk'"
-    ]
-  },
   "Confirm": "Confirm",
   "Are you sure you want to clear all the Auth Profiles?": "Are you sure you want to clear all the Auth Profiles?",
   "Are you sure you want to delete the Auth Profile {0}-{1}?/{0} is the user name, {1} is the URL of environment of the auth profile": {
@@ -992,5 +921,76 @@
     "comment": [
       "The {0} represents profile's Azure Cloud Instances"
     ]
-  }
+  },
+  "Preparing pac CLI (v{0}).../{0} represents the version number": {
+    "message": "Preparing pac CLI (v{0})...",
+    "comment": [
+      "{0} represents the version number"
+    ]
+  },
+  "The pac CLI is ready for use in your VS Code terminal!": "The pac CLI is ready for use in your VS Code terminal!",
+  "Cannot install pac CLI: {0}/{0} represents the error message returned from the exception": {
+    "message": "Cannot install pac CLI: {0}",
+    "comment": [
+      "{0} represents the error message returned from the exception"
+    ]
+  },
+  "Installing the Power Pages generator ({0}).../{0} is the generator version or local package path.": {
+    "message": "Installing the Power Pages generator ({0})...",
+    "comment": [
+      "{0} is the generator version or local package path."
+    ]
+  },
+  "dotnet sdk 6.0 or greater must be installed/Do not translate 'dotnet' or 'sdk'": {
+    "message": "dotnet sdk 6.0 or greater must be installed",
+    "comment": [
+      "Do not translate 'dotnet' or 'sdk'"
+    ]
+  },
+  "Couldn't load environments. Refresh the list and try again.": "Couldn't load environments. Refresh the list and try again.",
+  "No environments are available to select.": "No environments are available to select.",
+  "Couldn't switch environments. Refresh the list and try again.": "Couldn't switch environments. Refresh the list and try again.",
+  "Managed": "Managed",
+  "Unmanaged": "Unmanaged",
+  "Display Name: {0}\nUnique Name: {1}\nVersion: {2}\nType: {3}/This is a multi-line tooltipThe {0} represents Solution's Friendly / Display nameThe {1} represents Solution's unique nameThe {2} represents Solution's Version numberThe {3} represents Solution's Type (Managed or Unmanaged), but that test is localized separately.": {
+    "message": "Display Name: {0}\nUnique Name: {1}\nVersion: {2}\nType: {3}",
+    "comment": [
+      "This is a multi-line tooltip",
+      "The {0} represents Solution's Friendly / Display name",
+      "The {1} represents Solution's unique name",
+      "The {2} represents Solution's Version number",
+      "The {3} represents Solution's Type (Managed or Unmanaged), but that test is localized separately."
+    ]
+  },
+  "Name: {0}\nURL: {1}\nEnvironment ID: {2}\nOrganization ID: {3}/This is a multi-line tooltipThe {0} represents Dataverse Environment's Friendly / Display nameThe {1} represents Dataverse Environment's URLThe {2} represents Dataverse Environment's Environment ID (GUID)The {3} represents Dataverse Environment's Organization ID (GUID)": {
+    "message": "Name: {0}\nURL: {1}\nEnvironment ID: {2}\nOrganization ID: {3}",
+    "comment": [
+      "This is a multi-line tooltip",
+      "The {0} represents Dataverse Environment's Friendly / Display name",
+      "The {1} represents Dataverse Environment's URL",
+      "The {2} represents Dataverse Environment's Environment ID (GUID)",
+      "The {3} represents Dataverse Environment's Organization ID (GUID)"
+    ]
+  },
+  "Cannot install Power Pages generator. Please install npm and try again./Do not translate 'npm'": {
+    "message": "Cannot install Power Pages generator. Please install npm and try again.",
+    "comment": [
+      "Do not translate 'npm'"
+    ]
+  },
+  "The Power Pages generator is ready.": "The Power Pages generator is ready.",
+  "Cannot install Power Pages generator: {0}/{0} represents the error message returned from the exception": {
+    "message": "Cannot install Power Pages generator: {0}",
+    "comment": [
+      "{0} represents the error message returned from the exception"
+    ]
+  },
+  "Verifying the Power Pages generator installation...": "Verifying the Power Pages generator installation...",
+  "npm finished, but the Yeoman executable is missing.": "npm finished, but the Yeoman executable is missing.",
+  "npm install stopped with signal {0}.": "npm install stopped with signal {0}.",
+  "npm install failed with exit code {0}.": "npm install failed with exit code {0}.",
+  "PAC Telemetry enabled": "PAC Telemetry enabled",
+  "Failed to enable PAC telemetry.": "Failed to enable PAC telemetry.",
+  "PAC Telemetry disabled": "PAC Telemetry disabled",
+  "Failed to disable PAC telemetry.": "Failed to disable PAC telemetry."
 }
