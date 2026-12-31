@@ -62,9 +62,22 @@ describe('MetadataInlayHintsProvider', () => {
     });
 
     const open = async (file: string) => vscode.workspace.openTextDocument(vscode.Uri.file(path.join(root, file)));
+    const metadataLabel = (hint: vscode.InlayHint): vscode.InlayHintLabelPart => {
+        if (typeof hint.label === 'string') {
+            throw new Error('Expected separate parts for the separator and metadata label');
+        }
+        expect(hint.label).to.have.length(2);
+        const [separator, label] = hint.label;
+        expect(separator.value).to.equal(' \u00b7 ');
+        expect(separator.command).to.equal(undefined);
+        expect(separator.location).to.equal(undefined);
+        expect(hint.paddingLeft).to.equal(true);
+        expect(hint.textEdits).to.equal(undefined);
+        return label;
+    };
     const labels = async (document: vscode.TextDocument) =>
         (await provider.provideInlayHints(document, all, cancellation.token))
-            .map(hint => typeof hint.label === 'string' ? hint.label : hint.label.map(part => part.value).join(''));
+            .map(hint => metadataLabel(hint).value);
 
     it('uses the nearest site, not another site or workspace-wide role definitions', async () => {
         expect(await labels(await open('one/table-permissions/Test.tablepermission.yml'))).to.deep.equal(['Site one role', 'Parent']);
@@ -100,12 +113,14 @@ describe('MetadataInlayHintsProvider', () => {
         listener.dispose();
     });
 
-    it('honors requested ranges and cancellation', async () => {
+    it('returns a non-clickable scope in the requested range and honors cancellation', async () => {
         const document = await open('one/table-permissions/Test.tablepermission.yml');
         const hints = await provider.provideInlayHints(document, new vscode.Range(2, 0, 2, 30), cancellation.token);
-        expect(hints.map(hint => hint.label)).to.deep.equal(['Parent']);
-        expect(hints[0].textEdits).to.equal(undefined);
-        expect(hints[0].paddingLeft).to.equal(true);
+        expect(hints).to.have.length(1);
+        const scope = metadataLabel(hints[0]);
+        expect(scope.value).to.equal('Parent');
+        expect(scope.command).to.equal(undefined);
+        expect(scope.location).to.equal(undefined);
         cancellation.cancel();
         expect(await labels(document)).to.deep.equal([]);
     });
@@ -168,19 +183,18 @@ describe('MetadataInlayHintsProvider', () => {
         const document = await open('one/web-pages/Profile.webpage.yml');
         expect(await labels(document)).to.deep.equal(['Profile', 'Home', 'Published']);
         const hints = await provider.provideInlayHints(document, all, cancellation.token);
-        const parts = hints[1].label;
-        if (typeof parts === 'string' || !parts[0].command) {
+        const parent = metadataLabel(hints[1]);
+        if (!parent.command) {
             throw new Error('The parent page hint has no definition link');
         }
-        const command = parts[0].command;
+        const command = parent.command;
         const home = vscode.Uri.file(path.join(root, 'one', 'web-pages', 'Home.webpage.yml'));
         const selection = new vscode.Range(0, 10, 0, 10);
         expect(command.command).to.equal('vscode.open');
         const [uri, options] = command.arguments ?? [];
         expect(uri.toString()).to.equal(home.toString());
         expect(options).to.deep.equal({ selection });
-        expect(parts[0].location).to.equal(undefined);
-        expect(hints[1].textEdits).to.equal(undefined);
+        expect(parent.location).to.equal(undefined);
         await vscode.commands.executeCommand(command.command, ...(command.arguments ?? []));
         expect(vscode.window.activeTextEditor?.document.uri.toString()).to.equal(home.toString());
         expect(vscode.window.activeTextEditor?.selection.start).to.deep.equal(selection.start);
