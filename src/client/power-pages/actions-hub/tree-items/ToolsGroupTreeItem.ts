@@ -7,6 +7,7 @@ import * as vscode from "vscode";
 import { Constants } from "../Constants";
 import { ActionsHubTreeItem } from "./ActionsHubTreeItem";
 import { ActionsHub } from "../ActionsHub";
+import { MetadataGraphTreeItem } from "./MetadataGraphTreeItem";
 import { MetadataDiffGroupTreeItem } from "./metadata-diff/MetadataDiffGroupTreeItem";
 
 export class ToolsGroupTreeItem extends ActionsHubTreeItem {
@@ -21,6 +22,10 @@ export class ToolsGroupTreeItem extends ActionsHubTreeItem {
 
     public getChildren(): ActionsHubTreeItem[] {
         const children: ActionsHubTreeItem[] = [];
+
+        if (ActionsHub.isMetadataGraphEnabled()) {
+            children.push(new MetadataGraphTreeItem());
+        }
 
         // Add metadata diff group if the feature is enabled
         if (ActionsHub.isMetadataDiffEnabled()) {

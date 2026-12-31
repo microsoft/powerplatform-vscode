@@ -88,6 +88,16 @@ export const {
 });
 
 export const {
+    feature: EnableMetadataGraph
+} = getFeatureConfigs({
+    teamName: PowerPagesClientName,
+    description: 'Enable the site metadata graph in VS Code (web & desktop)',
+    fallback: {
+        enableMetadataGraph: true,
+    }
+});
+
+export const {
     feature: EnablePacCreateFromHome
 } = getFeatureConfigs({
     teamName: PowerPagesClientName,

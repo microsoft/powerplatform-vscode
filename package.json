@@ -733,6 +733,12 @@
           "default": true,
           "scope": "window"
         },
+        "powerPlatform.pages.enableReferenceCounts": {
+          "type": "boolean",
+          "description": "%microsoft.powerplatform.pages.configuration.enableReferenceCounts.description%",
+          "default": true,
+          "scope": "window"
+        },
         "powerPlatform.pages.downloadSiteFolder": {
           "type": "string",
           "description": "%microsoft.powerplatform.pages.actionsHub.configuration.downloadSite.description%",
@@ -1719,6 +1725,7 @@
     "@playwright/test": "^1.58.2",
     "@types/chai": "^4.2.14",
     "@types/command-exists": "^1.2.0",
+    "@types/d3-force": "^3.0.10",
     "@types/debug": "^4.1.9",
     "@types/fs-extra": "^9.0.11",
     "@types/mocha": "^8.0.3",
@@ -1786,6 +1793,7 @@
     "@vscode/extension-telemetry": "^0.6.2",
     "cockatiel": "^3.1.1",
     "command-exists": "^1.2.9",
+    "d3-force": "^3.0.1",
     "find-process": "^1.4.7",
     "fluid-framework": "^2.101.1",
     "glob": "^14.0.9",

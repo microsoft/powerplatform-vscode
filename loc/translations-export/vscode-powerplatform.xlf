@@ -62,6 +62,9 @@
     <trans-unit id="++CODE++8890e663481705393ed3b1b4642095a11329e21320824ed567e383a12ea888f4">
       <source xml:lang="en">All changed files are binary files (e.g., images) and cannot be displayed in the diff viewer. You can view them individually in the file tree.</source>
     </trans-unit>
+    <trans-unit id="++CODE++51107686754a31d258064ff193f18ac2125040a21fa6ce49c748f702f7680cc3">
+      <source xml:lang="en">All items</source>
+    </trans-unit>
     <trans-unit id="++CODE++522a491a1161c0d0da1b25d7743c0682ef3e4308b81a9f96d06939dced9ac564">
       <source xml:lang="en">Already set up</source>
     </trans-unit>
@@ -97,6 +100,65 @@ This action cannot be undone.</source>
       <source xml:lang="en">Are you sure you want to discard local changes to all {0} files in '{1}'? This action cannot be undone.</source>
       <note>Confirmation message before discarding all local changes in a folder.</note>
     </trans-unit>
+    <trans-unit id="++CODE++07035b546c564400fdd51a06824d6123c8632c16be3879460d88772b6c0ea55f">
+      <source xml:lang="en">Arrange by</source>
+    </trans-unit>
+    <trans-unit id="++CODE++4dcb11d712546a49805d46846363c5e91598de793aba898378526b708fa801a2">
+      <source xml:lang="en">Arranging items: {0}. This can take a few seconds.</source>
+      <note>{0} is the number of items in a graph that's about to be shown</note>
+    </trans-unit>
+    <trans-unit id="++CODE++f7b2fd3700e78f62716e86a3c9371777667c766a0383e0ac5e9444d98fc146f8">
+      <source xml:lang="en">Arrow keys</source>
+      <note>Name of the keys with arrows on a keyboard</note>
+    </trans-unit>
+    <trans-unit id="++CODE++6bbef58358bbc0307aac83546d75fae6e20bb0d5a251f37d3662b3f70bcf70c2">
+      <source xml:lang="en">As first step</source>
+      <note>Describes how a multistep form uses a form step</note>
+    </trans-unit>
+    <trans-unit id="++CODE++a8d21e7bc32a3e58aac8b5edd9e6dac59c3762c8a4a2ebb3354ee6b697eb0abd">
+      <source xml:lang="en">As footer</source>
+      <note>Describes how a website uses a web template</note>
+    </trans-unit>
+    <trans-unit id="++CODE++ff2d2c1b6195eeb7b4acddc83afe85f69c635d27a640471202809b5a27e44793">
+      <source xml:lang="en">As header</source>
+      <note>Describes how a website uses a web template</note>
+    </trans-unit>
+    <trans-unit id="++CODE++433191e6a90d8916423cd2bf75679a0f663fc0d712ca1f26aab143b585cabd61">
+      <source xml:lang="en">As next step</source>
+      <note>Describes how a form step uses another form step</note>
+    </trans-unit>
+    <trans-unit id="++CODE++4eb86844e1945f17100583d4aa807d98817318ffc2165092e43d945428af2b7a">
+      <source xml:lang="en">As next step when the condition isn't met</source>
+      <note>Describes how a form step uses another form step</note>
+    </trans-unit>
+    <trans-unit id="++CODE++0204ecf24850699fbab558cda45ff5b1e6c7a5db50a5d58f7f5741812f14fa03">
+      <source xml:lang="en">As parent link</source>
+      <note>Describes how a web link uses another web link</note>
+    </trans-unit>
+    <trans-unit id="++CODE++56d9a2fc4cf5a205d094db7ddee462a50f3e38e7a4232b90338c21f11ce35cf5">
+      <source xml:lang="en">As parent page</source>
+      <note>Describes how one item uses another. For example, the About page uses the Home page as its parent page.</note>
+    </trans-unit>
+    <trans-unit id="++CODE++97129155aa053e48d44c81b90d206debb91f8a5ca0392e298359a86b50f8513a">
+      <source xml:lang="en">As parent permission</source>
+      <note>Describes how a table permission uses another table permission</note>
+    </trans-unit>
+    <trans-unit id="++CODE++c08bf13a89f5da03df9735fa86f3b9c225aa98fe9b08e4385710f82248b867df">
+      <source xml:lang="en">As previous step</source>
+      <note>Describes how a form step uses another form step</note>
+    </trans-unit>
+    <trans-unit id="++CODE++9aba04c94eb1768cbefb69e4579b6cc2f47b460c5186bb6704c1a25a5a003360">
+      <source xml:lang="en">As publishing state</source>
+      <note>Describes how a web page uses a publishing state</note>
+    </trans-unit>
+    <trans-unit id="++CODE++6ce5f0e613ca3a1850604e85276eca125bf91f98dc7849079efd8ca1709a36cf">
+      <source xml:lang="en">As redirect page</source>
+      <note>Describes how a form uses a web page: people go to the page after they submit the form</note>
+    </trans-unit>
+    <trans-unit id="++CODE++4bcaa50bb6222d007f875ff9f5d81064409b7dd7de43731fe4a850468c05033d">
+      <source xml:lang="en">As source of its record</source>
+      <note>Describes how a form step uses another form step</note>
+    </trans-unit>
     <trans-unit id="++CODE++1f6087c22e8b59c12a5a95c61f5811ecd795e553b7a0d7f2e337e36dc26fe509">
       <source xml:lang="en">Authenticating...</source>
     </trans-unit>
@@ -111,6 +173,13 @@ This action cannot be undone.</source>
     </trans-unit>
     <trans-unit id="++CODE++a57666e58a53eea23667fddf0a7c41bdc64abfc5eae94637e88388a6b139b314">
       <source xml:lang="en">Authorization Failed. Please run again to authorize it</source>
+    </trans-unit>
+    <trans-unit id="++CODE++9d282f1f1d6a6db3ad78e3322f1fccfdb53d454ac71ac6a7b3dfe0ef2fed48cb">
+      <source xml:lang="en">Backspace</source>
+      <note>Name of a key on a keyboard</note>
+    </trans-unit>
+    <trans-unit id="++CODE++e5db96be50f42722a0d9c55b525b1d991a4d8050742ee63bbdcc0a84bc6301f4">
+      <source xml:lang="en">Basic form</source>
     </trans-unit>
     <trans-unit id="++CODE++bf27ec2e917b9f2578f8e6372f8656370d24cffe2c5a7b900d0b3280f8ec69fb">
       <source xml:lang="en">Be careful making changes. Anyone can see the changes you make immediately. Choose Edit the site to make edits, or close the editor tab to cancel without editing.</source>
@@ -184,6 +253,9 @@ This action cannot be undone.</source>
     <trans-unit id="++CODE++5b3d5d102dba2ea53c320fba3ab0b86bcca0d6e85cbe5fa7edf5133840224fb9">
       <source xml:lang="en">Checking your existing AI assistant setup...</source>
     </trans-unit>
+    <trans-unit id="++CODE++864f09190e1d4cb1a809e35a1b7ab4a29bc7d9f060722d2bcacbb7a505c4b505">
+      <source xml:lang="en">Choose a file to open</source>
+    </trans-unit>
     <trans-unit id="++CODE++6fc19ae6b053702c7673bae6b8f62db8d1b24e32b8de53b5c401f511d093d301">
       <source xml:lang="en">Choose an AI assistant</source>
     </trans-unit>
@@ -210,6 +282,15 @@ This action cannot be undone.</source>
     </trans-unit>
     <trans-unit id="++CODE++26ed15c8dd832c026cd98c581dcb29966b8181619b4c51247c04eceece2bb8b7">
       <source xml:lang="en">Clear result?</source>
+    </trans-unit>
+    <trans-unit id="++CODE++3b7ea51793e9d906afa06afb86252abb48e1125cc96a7f5efabcfd8597ea183a">
+      <source xml:lang="en">Clear search</source>
+    </trans-unit>
+    <trans-unit id="++CODE++cea4d2e010b8fd52bc28a66eca24ff0d616b2c7d982545757780c196c5cc04c7">
+      <source xml:lang="en">Clear selection</source>
+    </trans-unit>
+    <trans-unit id="++CODE++1c7a2588a9a7b4b7d8e3e09ea7e6a707417218e43cc6bd14e3c1091d6afa31cf">
+      <source xml:lang="en">Clear the selection.</source>
     </trans-unit>
     <trans-unit id="++CODE++7aaafd1c6d6875eb1cd67e841f87457e929c922a18fef7c1452c1e1a4c036456">
       <source xml:lang="en">Clearing cache. See [details](https://aka.ms/pages-clear-cache).</source>
@@ -302,6 +383,9 @@ Check the CodeQL extension panel for available queries.</source>
     <trans-unit id="++CODE++55988e28a4e8720a588c5c53fd47616d929a404d3d2af7e6f8ba313dce6dc3e4">
       <source xml:lang="en">Collapse All</source>
     </trans-unit>
+    <trans-unit id="++CODE++25f7b3721119f1ec7fdf7c8c66e779ee9999e2049e569afc3b00a9fbdeece7db">
+      <source xml:lang="en">Collapse all</source>
+    </trans-unit>
     <trans-unit id="++CODE++22111a035515fb81f145b68ef772080487d23fee7e699bf7ea9a6ae748883936">
       <source xml:lang="en">Command cancelled before start.</source>
     </trans-unit>
@@ -356,11 +440,23 @@ Check the CodeQL extension panel for available queries.</source>
     <trans-unit id="++CODE++22a970d2e5b1cc233e462be7c7b64e135a275bb09d83d87683bf4236c43113a1">
       <source xml:lang="en">Completed</source>
     </trans-unit>
+    <trans-unit id="++CODE++f7f51224437b44da01e4d170d41a8c42370b7aeb9a3a0e61dd1844a705ce952a">
+      <source xml:lang="en">Configuration (solid line)</source>
+    </trans-unit>
     <trans-unit id="++CODE++eebdd24a77d9ad32222660c07777163bf5f6732df2b172351f3f8d5783e4f529">
       <source xml:lang="en">Confirm</source>
     </trans-unit>
+    <trans-unit id="++CODE++dc273117482b4429ada500ecd2e0c75532454194892cb901ca64cc7df369fdf6">
+      <source xml:lang="en">Connections</source>
+    </trans-unit>
     <trans-unit id="++CODE++2b5c3d26721ae9c350cf3009318b626f0fc8a90b4a2ac0ca8099c05aa849282e">
       <source xml:lang="en">Contact</source>
+    </trans-unit>
+    <trans-unit id="++CODE++78b45ad3832db176017474dffb5a040c184648ee972be7b9399b0eeb9293f618">
+      <source xml:lang="en">Content (dashed line)</source>
+    </trans-unit>
+    <trans-unit id="++CODE++7b388e3b59ccd765056a600dcf957a96da289f4a0cdd74084310e0cc8a5be5f7">
+      <source xml:lang="en">Content snippet</source>
     </trans-unit>
     <trans-unit id="++CODE++31fbef162594de01bab0cd525c51f74de7bcb15063029fa1a54b2cf5944c80d8">
       <source xml:lang="en">Continue</source>
@@ -487,6 +583,13 @@ Check the CodeQL extension panel for available queries.</source>
     <trans-unit id="++CODE++4d280a451d04b7a51a7e302e0222ad77bb1e531f922b6193be115358256c245f">
       <source xml:lang="en">Difference</source>
     </trans-unit>
+    <trans-unit id="++CODE++dd54d8c6a64556ca4d26de4b8d06614fed2edf57a72ed8701044ca2f4fa91dec">
+      <source xml:lang="en">Direct references only</source>
+    </trans-unit>
+    <trans-unit id="++CODE++5373ee13a74480f7872bc9e3357aa24622b63ae9b8a560f89025773378a697ce">
+      <source xml:lang="en">Direct: {0}</source>
+      <note>{0} is the number of items that refer to the selected item themselves</note>
+    </trans-unit>
     <trans-unit id="++CODE++e07e053c2e10b3f1b6aef657d937cd91d45df4e40242788d7d621faea3380c27">
       <source xml:lang="en">Discard Changes</source>
     </trans-unit>
@@ -527,6 +630,9 @@ The {3} represents Solution's Type (Managed or Unmanaged), but that test is loca
       <source xml:lang="en">Downloading {0} site metadata ([details](command:microsoft.powerplatform.pages.actionsHub.showOutputChannel &quot;Show download output&quot;))...</source>
       <note>This is a markdown formatting which must persist across translations.</note>
     </trans-unit>
+    <trans-unit id="++CODE++752570defa7a14378188239ae3cbc64e0783af7967d9c17aec40ab8efceecd94">
+      <source xml:lang="en">Each item appears once. Point to an item to see its other connections, or select it to keep them. Double-click an item to open its file.</source>
+    </trans-unit>
     <trans-unit id="++CODE++ac72407b10d30bf47faf11da09b605a85fc649bd3f2e33acb281655cb9021d9d">
       <source xml:lang="en">Edit the site</source>
     </trans-unit>
@@ -535,6 +641,10 @@ The {3} represents Solution's Type (Managed or Unmanaged), but that test is loca
     </trans-unit>
     <trans-unit id="++CODE++102f547594eb0c68a16e0e5eb6661fa576c7a5fb6ce224ea36194e9fd4f87dac">
       <source xml:lang="en">Enhanced Data Model</source>
+    </trans-unit>
+    <trans-unit id="++CODE++bff502569becc143b25cc10d24857a38b522a47a5e6807b550475ddd540b5330">
+      <source xml:lang="en">Enter</source>
+      <note>Name of a key on a keyboard</note>
     </trans-unit>
     <trans-unit id="++CODE++a846f8996aed4edcb9ae96f5e66d48e0e5d1abd7208e245c3a456a35d14d2da1">
       <source xml:lang="en">Enter 1,000 characters or fewer.</source>
@@ -600,6 +710,10 @@ The {3} represents Solution's Type (Managed or Unmanaged), but that test is loca
     <trans-unit id="++CODE++e871c663b45be72da181a9de5bccc1b9e415ed8bab4fbc98f87cd9fe6162ded4">
       <source xml:lang="en">Error updating config file: {0}</source>
     </trans-unit>
+    <trans-unit id="++CODE++6ba1f14491b6334a450deee9be8dddd383123940533da027c0335d5ddff111e8">
+      <source xml:lang="en">Escape</source>
+      <note>Name of a key on a keyboard</note>
+    </trans-unit>
     <trans-unit id="++CODE++29236f5ede8d976a5700fd49d40779ba4eedb6c516e05c878348d25b1aa76a59">
       <source xml:lang="en">Example: A food bank site with volunteer signup and donation information</source>
     </trans-unit>
@@ -608,6 +722,15 @@ The {3} represents Solution's Type (Managed or Unmanaged), but that test is loca
     </trans-unit>
     <trans-unit id="++CODE++9f5b023a413a7d0771cc3fb51b103dc0aaaafe8f7b7c88c7258d43e3bc5b243d">
       <source xml:lang="en">Expand All</source>
+    </trans-unit>
+    <trans-unit id="++CODE++a3e586be3eff5fb9f768c0846035db47ccf0f0e10727b0f14d829ff3a5913324">
+      <source xml:lang="en">Expand all</source>
+    </trans-unit>
+    <trans-unit id="++CODE++567ea29e5f255956143c90b23b915d1f99d4064a0e22550acdfc1c1a75a366b0">
+      <source xml:lang="en">Expand or collapse an item.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++7983067c568604017aaa4d2ea8bdc33e2a5c2cd59f545f523507e838e3751ef7">
+      <source xml:lang="en">Explore how the pages, templates, snippets, and other metadata in your site are connected</source>
     </trans-unit>
     <trans-unit id="++CODE++8186dceb4ea80ad0cf6cef1abf996c3564cb3cfaa093e03a31f6ac0cf037696d">
       <source xml:lang="en">Export Site Comparison</source>
@@ -718,11 +841,27 @@ The {3} represents Solution's Type (Managed or Unmanaged), but that test is loca
     <trans-unit id="++CODE++12610d51818dd67082559a8f1d9a141559d996fad6fe34aa3dbf70281bea4572">
       <source xml:lang="en">File: {0}</source>
     </trans-unit>
+    <trans-unit id="++CODE++b770ad46ec762aebd300f9eb1e867f2816d8b6e773d65f31dfb9dd45dc93d216">
+      <source xml:lang="en">Filter and legend</source>
+    </trans-unit>
+    <trans-unit id="++CODE++5ee34adfb6f4d6bfcdf826b9507cf02fb99fb68deec857d89cfdce55fa87c267">
+      <source xml:lang="en">Filters on: {0}</source>
+      <note>{0} is a number</note>
+    </trans-unit>
     <trans-unit id="++CODE++cc2cc5f1256a46b0f5c8fc579d2513fdd4a8ae48d288334b5682d88fba9702da">
       <source xml:lang="en">Find differences between your remote site and local workspace</source>
     </trans-unit>
+    <trans-unit id="++CODE++7d7f02e18d4b392b1df0c4a8ac505e9725302ed66c69327aee75b80af5bcfbef">
+      <source xml:lang="en">Fit to window</source>
+    </trans-unit>
+    <trans-unit id="++CODE++a0d2a0954030e6bd0c547026f11a145d285b4ec3d464508f61f2eb7edbee24f6">
+      <source xml:lang="en">Follow the open file</source>
+    </trans-unit>
     <trans-unit id="++CODE++40f6d06e62c09fce2638d1cf17d0e33216ffc9c44b532cbd34434260999cb767">
       <source xml:lang="en">Follow the prompts to create your Power Pages site.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++1135f3e1f1e0213b9abb26bdced3a85bdbd09908068d4cbf2cb757089e605201">
+      <source xml:lang="en">Form step</source>
     </trans-unit>
     <trans-unit id="++CODE++4c152c6eaba506f1e585f1fe8424b694874ccf652f4bdebb5e333ed518e9e428">
       <source xml:lang="en">Found CodeQL CLI at: {0}</source>
@@ -764,18 +903,50 @@ The {3} represents Solution's Type (Managed or Unmanaged), but that test is loca
     <trans-unit id="++CODE++a258b30f88c30650e73073d5bdde5cfcc6987100ae62d37789e5c46a0d85b7c6">
       <source xml:lang="en">Global</source>
     </trans-unit>
+    <trans-unit id="++CODE++0c83a0c7e9795f3395c95b37b3a90f53b39bec5c1d0a1987b7b1f741a56dac08">
+      <source xml:lang="en">Go back to the previous item</source>
+    </trans-unit>
+    <trans-unit id="++CODE++b86210dd364c060d01794cdc054b76e469c8cff2d26c00d3a9b2d204db621630">
+      <source xml:lang="en">Go back to the previous item.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++c508438dc56505a965a73ac9afb8a5c5b63e2170b0dcf97529bab84100f9c927">
+      <source xml:lang="en">Go forward to the next item</source>
+    </trans-unit>
     <trans-unit id="++CODE++89897ae1567765f0180fbb840e4b280ba70c63f91e80834819dbdb1082e1abb4">
       <source xml:lang="en">Go to terminal</source>
+    </trans-unit>
+    <trans-unit id="++CODE++32ab018fd38a7b42f8a42c77d3453516c4f7fefdddbf18bc6eab14a4a1b0a10e">
+      <source xml:lang="en">Graph</source>
     </trans-unit>
     <trans-unit id="++CODE++7b9ca5026e65057a17f951928bd53dc4e7724c0850490d6237636e9d568db4b1">
       <source xml:lang="en">HTML report saved successfully to '{0}'.</source>
       <note>Success message when HTML report is saved. {0} is the file path.</note>
+    </trans-unit>
+    <trans-unit id="++CODE++8b70ab1c9241aa3e3231c00b5b133a0885a1a14a624a49a35618faeda4c1222c">
+      <source xml:lang="en">Help for this view</source>
+    </trans-unit>
+    <trans-unit id="++CODE++6bad68f02fab3316f5e6c48394140adec9c26e3a1b0927a034f16ca5d197f8b4">
+      <source xml:lang="en">Hide all</source>
+    </trans-unit>
+    <trans-unit id="++CODE++23be567534abe4a1af3a0ec8bf4f000be14d9e05979c09ddc4e08df18a05aba4">
+      <source xml:lang="en">Hierarchy</source>
+    </trans-unit>
+    <trans-unit id="++CODE++0e769600933790607b2a13b33ddfade0fa17810eb62c3b28ee23e59516516491">
+      <source xml:lang="en">History</source>
     </trans-unit>
     <trans-unit id="++CODE++533560c3dae9ee0e91fced5b66da418c6b49d7998b03c9cf6ccfa8463a99ddf0">
       <source xml:lang="en">Import Site Comparison</source>
     </trans-unit>
     <trans-unit id="++CODE++721266427f4f6ab7a5409839b7675a73aed355db0e876c0464f100c99c4158f6">
       <source xml:lang="en">Importing comparison...</source>
+    </trans-unit>
+    <trans-unit id="++CODE++f59c5f3f8c8c65bcdf31301e10f83c8b77aaf08cb92cb6f0cfcbd03f40fbc2c1">
+      <source xml:lang="en">In its settings</source>
+      <note>Describes where a list or a form refers to another item</note>
+    </trans-unit>
+    <trans-unit id="++CODE++f741e519688e02a3eceb7b6613ccd884a442197769bfc2aa5c5ec1c3ffae0aa9">
+      <source xml:lang="en">In its subgrid settings</source>
+      <note>Describes where a form refers to another item</note>
     </trans-unit>
     <trans-unit id="++CODE++3dbd55d3a97fd4cb21b3c56d8413a25157e099b74e2315575af1cce16bde65d5">
       <source xml:lang="en">Inactive Sites</source>
@@ -824,11 +995,39 @@ The {3} represents Solution's Type (Managed or Unmanaged), but that test is loca
     <trans-unit id="++CODE++8e79146ac2ac83ff880a2a3860077ea6cfed5cdcea1ea169fed12fdd03b5360d">
       <source xml:lang="en">Invalid file format. The file does not contain valid metadata diff data.</source>
     </trans-unit>
+    <trans-unit id="++CODE++9ff7322de6719555a48d9ffa31d5341121851387716e0f648418ea83d472bdc5">
+      <source xml:lang="en">Item types</source>
+    </trans-unit>
+    <trans-unit id="++CODE++7857928c828e73c62415e7033d3092cfa8c7edd7aaeeff04331c45d4abe564af">
+      <source xml:lang="en">Items below: {0}</source>
+      <note>{0} is a number. Describes an item in a hierarchy.</note>
+    </trans-unit>
+    <trans-unit id="++CODE++d0dd00e83b3d3bf0b7fd4be8a2b98e635a4024eaddae98bf60c437e4ff088c9b">
+      <source xml:lang="en">Items left: {0}</source>
+      <note>{0} is the number of items in a long list that aren't shown yet</note>
+    </trans-unit>
+    <trans-unit id="++CODE++d7e571e9ff71fd008ef193e77cdf1bcead37baa56a1de2341028b1f5afc91f4b">
+      <source xml:lang="en">Items shown: {0} of {1}. References shown: {2}.</source>
+      <note>{0}, {1}, and {2} are numbers</note>
+    </trans-unit>
+    <trans-unit id="++CODE++2316810a5de343dd59d15e5f5c4f47e4c5177540f68bc4747286cce83bfd5d39">
+      <source xml:lang="en">Keyboard</source>
+    </trans-unit>
     <trans-unit id="++CODE++8d8cd546b58d91c300d3149ef40b8d98d3061dc38f15ea937d2ed785a3f25771">
       <source xml:lang="en">Learn More</source>
     </trans-unit>
+    <trans-unit id="++CODE++56949bcd84e22441642ace8fe3f36ec9440cea178edcb58560d3248dd726acac">
+      <source xml:lang="en">Left, Right</source>
+      <note>Names of arrow keys on a keyboard</note>
+    </trans-unit>
     <trans-unit id="++CODE++47dc2e01d9ad434bd03a870bdfd91281bc31d38da2cdc36c0d46a593b1d6d60c">
       <source xml:lang="en">Line: {0}</source>
+    </trans-unit>
+    <trans-unit id="++CODE++6f202f54a7b2d8fe42aa804eabe48ef900cdf73a74c570a47fd1b1a4920a051d">
+      <source xml:lang="en">List</source>
+    </trans-unit>
+    <trans-unit id="++CODE++99763b0f96da900139c0ce53d91d8e83a368bc51f615be3dfbba656c8305c3c5">
+      <source xml:lang="en">Loading site metadata...</source>
     </trans-unit>
     <trans-unit id="++CODE++47d2a515ef2f05b87d688656286a61e4f743da4b878684c7654969db17711c40">
       <source xml:lang="en">Loading...</source>
@@ -845,14 +1044,29 @@ The {3} represents Solution's Type (Managed or Unmanaged), but that test is loca
     <trans-unit id="++CODE++5f7a296554fdb03b163d47a479e9f37458d880e6ddcdd7fd26112464dafaff8d">
       <source xml:lang="en">Looking for CodeQL CLI in: {0}</source>
     </trans-unit>
+    <trans-unit id="++CODE++666864bde2fae2d1b83a97cba6eea6cdfb8099ae9a266580696e93602264259c">
+      <source xml:lang="en">Manage workspace trust</source>
+    </trans-unit>
     <trans-unit id="++CODE++8f2de600bf940a26c63a7ac23984a12ca8970fcf1a85947aa5566c34e23eea07">
       <source xml:lang="en">Managed</source>
     </trans-unit>
     <trans-unit id="++CODE++8f10b38db6f69f493504d7eca9d7f6e0c4453855fe741c99a0df61c699ad33f6">
       <source xml:lang="en">Matching Site</source>
     </trans-unit>
+    <trans-unit id="++CODE++a4e9e1df5acfc13a5699037f644f0b2744a1792e7388f64e771cee10425086e6">
+      <source xml:lang="en">Matching items in hidden types: {0}.</source>
+      <note>{0} is a number. Hidden types are item types that aren't selected in the filter.</note>
+    </trans-unit>
+    <trans-unit id="++CODE++ae79c6d3d8cc79594d34edf3b3de7b839ba0cfdde3551847fe926259b2d4456a">
+      <source xml:lang="en">Matching items: {0}.</source>
+      <note>{0} is a number</note>
+    </trans-unit>
     <trans-unit id="++CODE++8a194d5287e3da019883144787cd5f282753f5ce892d933be0833b3818c25503">
       <source xml:lang="en">Maximum 30 characters allowed</source>
+    </trans-unit>
+    <trans-unit id="++CODE++7a0db239d8a993aab421f99b25378be2875196ba9fb0460e1c8c2cb5788526e5">
+      <source xml:lang="en">Mentioned in ({0})</source>
+      <note>{0} is a number. Heading for the items that have the name of the selected item in their content.</note>
     </trans-unit>
     <trans-unit id="++CODE++b1c8258fb401975727a82d9ce473af0a600f076cc7b73dbd16524e815cf4153d">
       <source xml:lang="en">Microsoft wants your feedback</source>
@@ -867,8 +1081,54 @@ The {3} represents Solution's Type (Managed or Unmanaged), but that test is loca
     <trans-unit id="++CODE++e8ce5dcaf408935ff76747226d2e8bee4319a2f593c1d7a838115e56183d1f37">
       <source xml:lang="en">Modified</source>
     </trans-unit>
+    <trans-unit id="++CODE++7adc9e248208cafe5d42865e9e2282c337ea94cd6f78f7ea56b9656d550a0f8d">
+      <source xml:lang="en">More results: {0}. Enter more of the name to narrow them down.</source>
+      <note>{0} is a number</note>
+    </trans-unit>
+    <trans-unit id="++CODE++22f4c58279d0b77536db03e49bc25dec394c2ecc0c1338025908477c4ad761c5">
+      <source xml:lang="en">Most pages</source>
+    </trans-unit>
+    <trans-unit id="++CODE++41694e3ce1635a2e2cca3a7b2498a01442da29245af1d4621b8e59524237114b">
+      <source xml:lang="en">Most referenced items</source>
+    </trans-unit>
+    <trans-unit id="++CODE++da13c66397c3a0b3b7220cde434f088167dc6d8fd3a23fc28963d5e9897a1ff6">
+      <source xml:lang="en">Move an item to the center.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++7b1ac5c540544637b36545fe6574985e20b372bcf003b63d7b1f13495fa6b373">
+      <source xml:lang="en">Move between items.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++7e3e464412f0a2483acb80689a746d46ca4a8951a215e8d1e0e83620ad73394d">
+      <source xml:lang="en">Move between the columns.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++40bb50da160cdc21d6029a927b68f92b07fd450688e609826cbc70d202db96da">
+      <source xml:lang="en">Move down</source>
+    </trans-unit>
+    <trans-unit id="++CODE++6c94221edd26ec06f40865e683ec09046fc1963a73cd0ca635023c188775f76b">
+      <source xml:lang="en">Move left</source>
+    </trans-unit>
+    <trans-unit id="++CODE++8d60decd44f3c39ea1f52494eb1f203cb3c961fffdd12641b5897cbab3841651">
+      <source xml:lang="en">Move right</source>
+    </trans-unit>
+    <trans-unit id="++CODE++c8ab51d4b93bc5134eaff6e45418e2c272b2465d7c01867549a8c97fd5963c8e">
+      <source xml:lang="en">Move the view</source>
+    </trans-unit>
+    <trans-unit id="++CODE++9491109fe3e5031b9a2807fae27eb4fd8c047e9aecc4710fc9272d04911cd985">
+      <source xml:lang="en">Move through all items.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++15cd3c73aa14d21dabd5397a59d2225b2e949459dfc9ac09b68f1a4f859b8fd1">
+      <source xml:lang="en">Move to a nearby item.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++c66feb5eb8f217c76bfb0f1b41e3ee73ab41cb9959fae8284911bd3ad3816086">
+      <source xml:lang="en">Move up</source>
+    </trans-unit>
     <trans-unit id="++CODE++0516c7a52473008fcb8090b8654caa0f680697bf92bb7b41dc4eb2eb1516fe29">
       <source xml:lang="en">Multiple websites found. Please select one.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++feb8200d5ac7071cc8281a8762990e8099c0d1dfd2aeb5f417d9da5ff416f2fd">
+      <source xml:lang="en">Multistep form</source>
+    </trans-unit>
+    <trans-unit id="++CODE++dcd1d5223f73b3a965c07e3ff5dbee3eedcfedb806686a05b9b3868a2c3d6d50">
+      <source xml:lang="en">Name</source>
     </trans-unit>
     <trans-unit id="++CODE++9ecf722faa0944de54826f72fe9d734c59300a093bcce9cc47b507460ac80710">
       <source xml:lang="en">Name/Rename Auth Profile</source>
@@ -900,6 +1160,9 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++1ea442a134b2a184bd5d40104401f2a37fbc09ccf3f4bc9da161c6099be3691d">
       <source xml:lang="en">No</source>
     </trans-unit>
+    <trans-unit id="++CODE++93c404dfe8de351f13ed8b5c78f9404829c62f6ad14a7483837e585898e88eaa">
+      <source xml:lang="en">No Power Pages site was found. Open a folder that contains a site, and then try again.</source>
+    </trans-unit>
     <trans-unit id="++CODE++b1061a7adf836619e40617bbbbe42d04a9c167b5756a2b4926c02d88e780a7f9">
       <source xml:lang="en">No Website Data Found in Current Directory. Please switch to a directory that contains the PAC downloaded website data to continue.</source>
     </trans-unit>
@@ -921,11 +1184,24 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++80266a1ea7e6671d65c98a0624c254f5b9acfacddd05d69524b7f034eeba3268">
       <source xml:lang="en">No environments found</source>
     </trans-unit>
+    <trans-unit id="++CODE++253703e7bae31119a820147c4931a9bb583584c6a8dd8cb4d07479198a990b7f">
+      <source xml:lang="en">No file is available for {0}. If the site is still loading, wait a moment, and then try again.</source>
+      <note>{0} is the name of a site metadata item, such as a web page</note>
+    </trans-unit>
     <trans-unit id="++CODE++5f22b9670e54200b4ccdea959012a4670d9346315793eefd80e4290571492262">
       <source xml:lang="en">No files in this category</source>
     </trans-unit>
     <trans-unit id="++CODE++e75c23acb3f88e840f326048df92fcfd3350ec3b775a5c51e6ff6754f0f9f7a1">
       <source xml:lang="en">No issues found!</source>
+    </trans-unit>
+    <trans-unit id="++CODE++49f4b4f2ff701aaf595d78800e4105154b6ca5999eba9fadb2a94a2bf13f3aca">
+      <source xml:lang="en">No items have this name.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++69ae3534ca2e78646562ac1bbe3a9d239213d0bba48aa0da595e7283fafd2d91">
+      <source xml:lang="en">No items reference this one.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++d40911ee94870707ec9c60d03b81371e2af69e6969bad454950b081a8d65ec66">
+      <source xml:lang="en">No items to show. Select more item types in the filter.</source>
     </trans-unit>
     <trans-unit id="++CODE++f4e72a0615b12413932e879ea66a30e28ddf66f78c73807f2302983fa6dffe9f">
       <source xml:lang="en">No message</source>
@@ -933,8 +1209,20 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++e0d2b29e6060c3d50691e6961835418fe6a24723c227dacf93250b94e21ed1bb">
       <source xml:lang="en">No page templates found</source>
     </trans-unit>
+    <trans-unit id="++CODE++84d3085d9783a40e1d6f940d4f936b515c8685b63ce309e92487fb31ea29319d">
+      <source xml:lang="en">No pages use this item.</source>
+    </trans-unit>
     <trans-unit id="++CODE++6bf857113b9224708e98b1bacf5b0711a8eefd9c9c3ff1217557ce00d8e00cc7">
       <source xml:lang="en">No parent pages found for adding webfile</source>
+    </trans-unit>
+    <trans-unit id="++CODE++d35cb7699a453922e8f503a1d18616f419697c709e5c8b008bb7bec2128ea802">
+      <source xml:lang="en">No references found</source>
+    </trans-unit>
+    <trans-unit id="++CODE++a30ab50f7c127700f25b4098ab166337c5b47455d01a732c1a65d5d1acdd009a">
+      <source xml:lang="en">No references found. Power Pages, a script, or another app might still use this item, so check before you delete it.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++5444ebdbe88e1ae65b0cb074da6fbc58ee6f9795981b241ef63f3c400e21b044">
+      <source xml:lang="en">No site metadata was found.</source>
     </trans-unit>
     <trans-unit id="++CODE++b8a162cd305ec78bd85f8e1b5a31a3e2c944fd560aa5f0e17e6b76de4c008e6b">
       <source xml:lang="en">No sites found</source>
@@ -954,8 +1242,19 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++6c0242ffba2aababcb4e45831de1492e8bccae2cb0f3387dfe9c16620f6928ef">
       <source xml:lang="en">No workspace folder opened. Please open a site folder to preview.</source>
     </trans-unit>
+    <trans-unit id="++CODE++dc937b59892604f5a86ac96936cd7ff09e25f18ae6b758e8014a24c7fa039e91">
+      <source xml:lang="en">None</source>
+    </trans-unit>
     <trans-unit id="++CODE++ccb4c324f516c63335c648ee08a66b8cc78737d26156f0c84707cd0ee4235492">
       <source xml:lang="en">Not Now</source>
+    </trans-unit>
+    <trans-unit id="++CODE++0945745e259384ed6dfea39d967f8fed2ef2c5c251e426cef12819c0e9c4dee2">
+      <source xml:lang="en">Not found</source>
+      <note>Describes an item that the site's content refers to, but that isn't in its metadata</note>
+    </trans-unit>
+    <trans-unit id="++CODE++aa83da64ecfb28a7cb0768af9f61dc4397cf0758042232f49cf74857bc90fcae">
+      <source xml:lang="en">Not found: {0}</source>
+      <note>{0} is the number of items that the site's content refers to, but that aren't in its metadata</note>
     </trans-unit>
     <trans-unit id="++CODE++d177cdc09a4ea3f377e5b336e9ff52184be0dc032f29af2e5d346bc7390340a6">
       <source xml:lang="en">Not installed</source>
@@ -966,6 +1265,10 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++b2b461f3eae470e95fdcfd61a3cbe6680e84d0a7221a305f696ce44843badc89">
       <source xml:lang="en">Object ID: {0}</source>
       <note>{0} is the Object ID</note>
+    </trans-unit>
+    <trans-unit id="++CODE++193f36104621091882e3cb610972544c7fb4e48aa852c465ed134103118303fd">
+      <source xml:lang="en">On most pages</source>
+      <note>Heading for the web pages that show the selected item, because it's in the site's header or footer</note>
     </trans-unit>
     <trans-unit id="++CODE++bda6bda1e902d120a7f4515ceac8546c3112e3cb9351df1d8b9713b8f86e0370">
       <source xml:lang="en">One or more attribute names have been changed or removed. Contact your admin.</source>
@@ -985,6 +1288,12 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++c923497edb55fd73ded53b2d43ccaf08ed3ed77118d934fd762fb7a5048b16e4">
       <source xml:lang="en">Open as Text</source>
     </trans-unit>
+    <trans-unit id="++CODE++4190c0c7ec72706424419ed939851e81551f9536f2c96d0f2ce385934cbe1741">
+      <source xml:lang="en">Open file</source>
+    </trans-unit>
+    <trans-unit id="++CODE++6a9084025c4bf3e1e99c40dd84245d6b8ccf4da301ffb703a6dc1a1ea7aa1b04">
+      <source xml:lang="en">Open folder</source>
+    </trans-unit>
     <trans-unit id="++CODE++e35b67aaf27dab4f013733ada391dda0fb7348af30bcf397692ecf7a83b9cb2f">
       <source xml:lang="en">Open in New Workspace</source>
     </trans-unit>
@@ -1002,6 +1311,13 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     </trans-unit>
     <trans-unit id="++CODE++afa4ffc493f5d679a0014ff389a563845aa6341a349d95d44284e26386dff958">
       <source xml:lang="en">Open metadata definition</source>
+    </trans-unit>
+    <trans-unit id="++CODE++ddb287614bfb75783f6aff13959c866040b1c0749fecd68db9758278006a124f">
+      <source xml:lang="en">Open the file at: {0}</source>
+      <note>{0} is a line of code</note>
+    </trans-unit>
+    <trans-unit id="++CODE++7ca6b4b35c21dbe0a8bf50356e1b8292cea4989681d297289d08b44c2af591b4">
+      <source xml:lang="en">Open the file of an item.</source>
     </trans-unit>
     <trans-unit id="++CODE++87fe691d426d47ee588ac957e12a9936b94fe6d70fd9ef97c92f7af1671ed9a0">
       <source xml:lang="en">Opening in VS Code Desktop. If it doesn't open or shows an error, you may need to install VS Code or update the Power Platform extension.</source>
@@ -1028,6 +1344,9 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++77c2c11a03d9aaa14f233c0409b58952a96ed6f781a024630a7af58d1ed70f50">
       <source xml:lang="en">Organization URL is required</source>
     </trans-unit>
+    <trans-unit id="++CODE++f97e9da0e3b879f0a9df979ae260a5f7e1371edb127c1862d4f861981166cdc1">
+      <source xml:lang="en">Other</source>
+    </trans-unit>
     <trans-unit id="++CODE++b3d5416b4e83d803e6f238f1d31a637450f12c9370113871d15bd48c72435cd2">
       <source xml:lang="en">Other Sites</source>
     </trans-unit>
@@ -1042,6 +1361,21 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     </trans-unit>
     <trans-unit id="++CODE++1514b12ec249ca33bc0568c872840126e82cc964aaa7f028393674c17d554444">
       <source xml:lang="en">Page Template name cannot be empty.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++edc9ee721db4c0e0883ab1809509149828516109798474bbdbef825427fd7e2d">
+      <source xml:lang="en">Page Up, Page Down</source>
+      <note>Names of keys on a keyboard</note>
+    </trans-unit>
+    <trans-unit id="++CODE++86b531798d5dea646a5d524aac7f985f3f92696dcaf68b8579e49e5372f4d8a6">
+      <source xml:lang="en">Page template</source>
+    </trans-unit>
+    <trans-unit id="++CODE++ee0bdf41fbf317af1074b092bc56543c462fd075253c24e2ba96dde096335386">
+      <source xml:lang="en">Pages that use it ({0})</source>
+      <note>{0} is a number. Heading for the web pages that use the selected item, also through other items.</note>
+    </trans-unit>
+    <trans-unit id="++CODE++4203156eb3d1dcca7a649a7d966757423c15361e96255064c4ec78156f31d982">
+      <source xml:lang="en">Pages: {0}</source>
+      <note>{0} is the number of web pages that use the selected item, also through other items</note>
     </trans-unit>
     <trans-unit id="++CODE++5f7953f7c9b6ba16602898e540795140db39847cf03fd10d32ef636cded0360e">
       <source xml:lang="en">Parent</source>
@@ -1150,6 +1484,33 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++6e31aef31ad6cc82d8d8d41fd45043885761a11b9222b1ec7ce9d78a36dd4451">
       <source xml:lang="en">Ready to select download folder</source>
     </trans-unit>
+    <trans-unit id="++CODE++e40de4043c237063c910b3b099f37c443d216a80fae69c9c7c8172b8eab02501">
+      <source xml:lang="en">Reference types</source>
+    </trans-unit>
+    <trans-unit id="++CODE++b65181bd6bc27f70ec182cfff5d4d5f31f2fd4a3520d0c9fda0d4993f3519fb6">
+      <source xml:lang="en">Referenced by</source>
+    </trans-unit>
+    <trans-unit id="++CODE++fcbe6541916f047a2e84b9aa71379fda7ecb59335e755879f22dfd6f3ff4e7cf">
+      <source xml:lang="en">Referenced by ({0})</source>
+      <note>{0} is a number. Heading for the items that refer to the selected item.</note>
+    </trans-unit>
+    <trans-unit id="++CODE++802ddcc53f46f4f615b2d8a61e729f9a43107236676184e2d93ae068a3aa8574">
+      <source xml:lang="en">Referenced by 1 item</source>
+    </trans-unit>
+    <trans-unit id="++CODE++a4cc7a020cf773d25933741a7d59b88136776a9d1f88a52086e9806f24ee5269">
+      <source xml:lang="en">Referenced by {0} items</source>
+      <note>{0} is a number that's larger than 1. Shown above the content of a site metadata item, such as a web template.</note>
+    </trans-unit>
+    <trans-unit id="++CODE++69824d3b0e70ca6aaa0da1613b65fd914c442bf1f7ad1bb22bcdfbdfe1a05e39">
+      <source xml:lang="en">References</source>
+    </trans-unit>
+    <trans-unit id="++CODE++ab1aba83dba5ed515866dd507a305e45d2915af837d7f04ae68d4dc8ab15673e">
+      <source xml:lang="en">References ({0})</source>
+      <note>{0} is a number. Heading for the items that the selected item refers to.</note>
+    </trans-unit>
+    <trans-unit id="++CODE++0e91610117029a62a478b7fa7df0b8598bebe3ab1e192d4b1882e310719c9671">
+      <source xml:lang="en">Refresh</source>
+    </trans-unit>
     <trans-unit id="++CODE++69352e2f233289d899ef78f92860cec8d30a5ecf9f624e5239faa20724d69251">
       <source xml:lang="en">Refresh the PATH environment variable</source>
     </trans-unit>
@@ -1214,8 +1575,20 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++0134bc37f2fdeb11daa9e760ecee0ef9706989b33f77a38daadb8b7aae685749">
       <source xml:lang="en">Saving your file ...</source>
     </trans-unit>
+    <trans-unit id="++CODE++4ae2b33364bca975916fba81e47f6764060b4fd737fa0f208f1e4f51708d9cca">
+      <source xml:lang="en">Search by name</source>
+    </trans-unit>
+    <trans-unit id="++CODE++7c6007cbf456b67e9824099865ab6372c032bcf8ae34d7712bb9656f531c5142">
+      <source xml:lang="en">Search for an item to see what it references and what references it.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++e978b00de465a271a13bf2f6b9d74d67fdfaa7d973a37378fa32f988c3280599">
+      <source xml:lang="en">Search results</source>
+    </trans-unit>
     <trans-unit id="++CODE++41baa39f0f4de48f7ada7403079fdf9137b52ce35e4c268a0503cfcc97e63059">
       <source xml:lang="en">Search results may be incomplete. Some files couldn't be read from Dataverse.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++944f88c5ce49ad86685c7bdc838c9f252e901720f04a482013b8eaab5e99e03d">
+      <source xml:lang="en">See connections</source>
     </trans-unit>
     <trans-unit id="++CODE++e597da9c984517f802536a83c825cd4f017898c5f28030fe1f62fb94f5228828">
       <source xml:lang="en">Select Folder</source>
@@ -1230,11 +1603,17 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++a40f78f3a7f5c5ab1b101e95cdf044552542712fdcf45a83dfea3f455b6f638a">
       <source xml:lang="en">Select Type</source>
     </trans-unit>
+    <trans-unit id="++CODE++534da6861a174d52533abcbdd3e69874488b5c7981a2b4597eb95c834b4a27ca">
+      <source xml:lang="en">Select a file to open</source>
+    </trans-unit>
     <trans-unit id="++CODE++5238cf0c566a66e212e53387e578b500b6d96f563ce34ff81be1474f1b882cc4">
       <source xml:lang="en">Select a folder for your site</source>
     </trans-unit>
     <trans-unit id="++CODE++7fb8ad41c6f2f9e3d72c933b02fee94ce142a6bdd874869e4a817b19a2c8d4a2">
       <source xml:lang="en">Select a folder on your device</source>
+    </trans-unit>
+    <trans-unit id="++CODE++eff0bf389c7a4ae7c9405f0a52ddc62984c6681b76fe8351eaf07ffb974824d5">
+      <source xml:lang="en">Select a site to show in the graph</source>
     </trans-unit>
     <trans-unit id="++CODE++84744ab78214e2fc629e2925963080b5ad6c4ab1db6cce278900c3e6403bbc2f">
       <source xml:lang="en">Select a website to compare with</source>
@@ -1244,6 +1623,15 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     </trans-unit>
     <trans-unit id="++CODE++fafd4e6859e28fd1f76851b8a08f6d3ccb58402fb65e44f3c342575741b056e6">
       <source xml:lang="en">Select an environment to compare with</source>
+    </trans-unit>
+    <trans-unit id="++CODE++376adcf42ba9a2510db59c8ee9068908a0e4a4346d93525fb11c306f3d49f2c6">
+      <source xml:lang="en">Select an item to highlight its connections. Double-click an item to open its file. Drag to move the graph, and scroll to zoom.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++8308a54395c2bf9b303b4329410451d1c4ee19fe1450d4ff4da6a297ee2af6fa">
+      <source xml:lang="en">Select an item to see its details. Double-click an item to open its file. Select a column heading to sort.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++19c937fd62a3bbb6aa1966b5cf1b16ea60f3545ff917f5c9a1cb503896e039af">
+      <source xml:lang="en">Select an item.</source>
     </trans-unit>
     <trans-unit id="++CODE++b9d49e9fac1343c887ab9067167f3a89003bc882104e78a6453650fd74d15ba4">
       <source xml:lang="en">Select an open folder, or browse for another</source>
@@ -1263,11 +1651,21 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++0cf59bef45cfea95855e61502b14de9addb31e2544246e64bc5bf56e59151676">
       <source xml:lang="en">Selected folder</source>
     </trans-unit>
+    <trans-unit id="++CODE++7cb21c3990e59e0a195fdfcdd44537764bfc7ebd2c63c98ec75398ace0086d17">
+      <source xml:lang="en">Selected: {0}</source>
+      <note>{0} describes the selected item</note>
+    </trans-unit>
+    <trans-unit id="++CODE++63526b4e1c2f6d3cadcaa22d28aa4b80877aeb5f0f8b6cfebb2b3ad39c7b593f">
+      <source xml:lang="en">Selection cleared</source>
+    </trans-unit>
     <trans-unit id="++CODE++85bc0f95858d757232c2f3662d3edb11168ddbfb426bfc240b478dc444308c9b">
       <source xml:lang="en">Self</source>
     </trans-unit>
     <trans-unit id="++CODE++f460c321b3d56be39d9fae8946e759608e6b8f34c0378aaa91e2996b2bd8f2b5">
       <source xml:lang="en">Server Logic debugging requires an open workspace.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++abce75cd5fdeb040ba359796e94c981325c7994f8d3a1d23ed536ce7ecdf2f3a">
+      <source xml:lang="en">Server logic</source>
     </trans-unit>
     <trans-unit id="++CODE++142027a259879fdd2b6410360a9cd3798f433c2fc5668bb685dd4ff513072e16">
       <source xml:lang="en">Session Details</source>
@@ -1287,6 +1685,27 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     </trans-unit>
     <trans-unit id="++CODE++899fb203e6c2faac8093e21a2fa8db0d4b13d16ea5492461d8b72dbcee3ecf2a">
       <source xml:lang="en">Show Output Panel</source>
+    </trans-unit>
+    <trans-unit id="++CODE++2150d8df37e489573fb8f0f19ef89d2eda2ba4b49b3beb36333e5096a99a6dc0">
+      <source xml:lang="en">Show all</source>
+    </trans-unit>
+    <trans-unit id="++CODE++e60d4fc268f99138a3a3f5884d910621cb992d2cc409fb7b508584ed1b09c52d">
+      <source xml:lang="en">Show all connections</source>
+    </trans-unit>
+    <trans-unit id="++CODE++916e34d4ced924b07f24119038295056ed4ba696b596f5a1c37a7fdee11f7972">
+      <source xml:lang="en">Show in graph</source>
+    </trans-unit>
+    <trans-unit id="++CODE++77499103d7f800f65dfca5a376602efcdeae6d4b56b623fc5cf4cbfa77f718a6">
+      <source xml:lang="en">Show in the site metadata graph</source>
+    </trans-unit>
+    <trans-unit id="++CODE++f5c9bd131486e793ee105bd81f001fc25cdc2dac9c1d9f636ac7d43a10efc7e6">
+      <source xml:lang="en">Show more</source>
+    </trans-unit>
+    <trans-unit id="++CODE++a8d71c9610054181b21d8c21669a9a71e72b0f5e0872b981eb72db084eb68d62">
+      <source xml:lang="en">Show only</source>
+    </trans-unit>
+    <trans-unit id="++CODE++c9efcd11583b015915fd0e633d50f1fa3a4aa8dc5370289e5f32161a622db713">
+      <source xml:lang="en">Show previous</source>
     </trans-unit>
     <trans-unit id="++CODE++40a9e6eb397acb5ffc19806ea9c98e52b0705a2a7f90eff59a91fad48453e508">
       <source xml:lang="en">Show your AI assistant conversation in the terminal.</source>
@@ -1316,6 +1735,9 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++4b7de12dbef5cc145cf5b8b08743a60d279d6ee27b8b13470e5f06bc21153867">
       <source xml:lang="en">Site Visibility:</source>
     </trans-unit>
+    <trans-unit id="++CODE++c4f8bcc50d053810ae044690f9a24e542fe24b6260f9c511ad0aff942574d2bb">
+      <source xml:lang="en">Site content references this item, but it isn't in the site metadata. Check the name, or add the item.</source>
+    </trans-unit>
     <trans-unit id="++CODE++4fa72d80ab1b04e31f450bacc89bff526a5e52e3d104d153b3b493b108330b3c">
       <source xml:lang="en">Site download cancelled. Authentication is required to proceed.</source>
     </trans-unit>
@@ -1334,11 +1756,33 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++a72357d268bce5e1643bfd74563495784179f75ace0d652db8f808f293586b63">
       <source xml:lang="en">Site management URL not found for the selected site. Please try again after refreshing the environment.</source>
     </trans-unit>
+    <trans-unit id="++CODE++370f0b9576efec6f0142bb359b3ff4b0c64ac7244d1d698e3c7e78564324013f">
+      <source xml:lang="en">Site marker</source>
+    </trans-unit>
+    <trans-unit id="++CODE++d3648f47990ecb10104b7108c100bc5994b3b238ae0d7ac70d0d550f2ec921ff">
+      <source xml:lang="en">Site metadata graph</source>
+    </trans-unit>
+    <trans-unit id="++CODE++23a6de8d1ac9942b6a5ec0924bbc4e20ac02891e7051bd38bc0458f467188045">
+      <source xml:lang="en">Site metadata graph: {0}</source>
+      <note>{0} is the site name</note>
+    </trans-unit>
+    <trans-unit id="++CODE++f021e3256685f6ec51307e7cb9280047e6e2f7a9378342073d8d493f79cf167b">
+      <source xml:lang="en">Site metadata hierarchy</source>
+    </trans-unit>
+    <trans-unit id="++CODE++efc426b755bb1db03290599b7432eab993c9f52f46fe6d2e6d42fe46a5f26cfb">
+      <source xml:lang="en">Site metadata items</source>
+    </trans-unit>
     <trans-unit id="++CODE++656563f7404a65eba76106cce83519f640802c30345ee7650ea517993f833904">
       <source xml:lang="en">Site name cannot be empty.</source>
     </trans-unit>
     <trans-unit id="++CODE++f7094162bd4c4b59aa706387714347223e1569c79c5b37eb19ac754a33a0fdd0">
       <source xml:lang="en">Site runtime preview feature is not enabled.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++0c0b81b92c35aac937810e471d664161512756def93e632c413a165f2999bc39">
+      <source xml:lang="en">Site setting</source>
+    </trans-unit>
+    <trans-unit id="++CODE++229e00119c8d92eb312be4179e96ad75b754e634dda0fda4dc5814b2217e68b3">
+      <source xml:lang="en">Site structure</source>
     </trans-unit>
     <trans-unit id="++CODE++0ea960698b0abec21cd3b087e649239b8936d019e5b5e09f813233872f14a00f">
       <source xml:lang="en">Site to create</source>
@@ -1350,8 +1794,20 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++596fcd00b5762c043bf0ff23b63f2417586fe489f421e0a53e528d47d002789a">
       <source xml:lang="en">Some file content could not be loaded from Dataverse. Open the affected files to retry.</source>
     </trans-unit>
+    <trans-unit id="++CODE++de1f93a5d45b87f8ad4628549b5d49164150233a86dfe11efe00781c0817d040">
+      <source xml:lang="en">Some files couldn't be read, so the graph is incomplete. Check that they contain valid YAML, and then select Refresh. Files: {0}</source>
+      <note>{0} is a list of file paths. Refresh is a button in the site metadata graph.</note>
+    </trans-unit>
     <trans-unit id="++CODE++27dd8c8e67d15783f51c6b71ed60d5350731daa85b418f1e84c2e5828ae2d54e">
       <source xml:lang="en">Some references might be broken. Please check diagnostics for details.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++9bb3f510a84732cbf1d23ac8e993c395db3ab39242555f4e448feac7be683321">
+      <source xml:lang="en">Some site metadata couldn't be loaded, so the graph is incomplete. Affected types: {0}. Select Refresh to try again.</source>
+      <note>{0} is a list of site metadata types, such as Web page, Page template</note>
+    </trans-unit>
+    <trans-unit id="++CODE++4bb4134bac0fc94ea33e3f057ddc726bf094093112f24a4c9998416ce1d09342">
+      <source xml:lang="en">Space</source>
+      <note>Name of a key on a keyboard</note>
     </trans-unit>
     <trans-unit id="++CODE++9363df99329b30b2e856758ea1e1f08e117936f1a8116e29f8d64b4bc62f9ab6">
       <source xml:lang="en">Standard Data Model</source>
@@ -1398,6 +1854,9 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++e3a0cecb7c0c51b4a918164be2e4a75795139fbc652adbed3c6a144cf4adc009">
       <source xml:lang="en">Switching environment...</source>
     </trans-unit>
+    <trans-unit id="++CODE++ff51880a3b4b4126a29aa734e5e0cd2dd971df61a65be6a81bc48ed9c0ddeb68">
+      <source xml:lang="en">Table permission</source>
+    </trans-unit>
     <trans-unit id="++CODE++890ab358a55d7fcefe7527f675efb96865cf84d1d54e8d52d9692e3b599031e3">
       <source xml:lang="en">Technical details</source>
     </trans-unit>
@@ -1424,6 +1883,9 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
       <source xml:lang="en">The extension 'Microsoft Edge Tools' is required to run this command. Do you want to install it now?</source>
       <note>Do not translate 'Microsoft Edge Tools' </note>
     </trans-unit>
+    <trans-unit id="++CODE++15956ec48ca668e094ecd7de2d78d650eb7399372933a07db477a35382844324">
+      <source xml:lang="en">The item in the center is between the items that reference it and the items that it references. Select another item to move it to the center. Select code to open the file where the reference is.</source>
+    </trans-unit>
     <trans-unit id="++CODE++e4a2396fd7a366292a40abc87b18a2329458c258f4d0e0e593e6189dff19a117">
       <source xml:lang="en">The name you want to give to this authentication profile</source>
     </trans-unit>
@@ -1442,11 +1904,23 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++eecd3a1a97585e8134901374b7741092b8972a185f6b262c1c20ac7efcaf0715">
       <source xml:lang="en">The selected web template has an invalid ID. Check the web template YAML file and try again.</source>
     </trans-unit>
+    <trans-unit id="++CODE++2aa043d4bafb7b983a1ccec55b71c771f6853429191d58f33c23db248fd96d73">
+      <source xml:lang="en">The site metadata couldn't be loaded.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++b638f34f598509aa7197116b1dfb7510f65cd5e9509fdf74ed98aa1e7028e315">
+      <source xml:lang="en">The site metadata graph couldn't be opened. Try again.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++2c6f0a6aa12fa2c2ae508e53cd544dfa7628f54912df235ea13d41a84e2f927c">
+      <source xml:lang="en">The site's header or footer uses this item, so it's on every page that shows them.</source>
+    </trans-unit>
     <trans-unit id="++CODE++1f362261e8bb9564245fa7e590732de71b5f6cbb3e9963a8d8573b51ae18cbfe">
       <source xml:lang="en">The website was not found in the selected environment. Please select a different environment.</source>
     </trans-unit>
     <trans-unit id="++CODE++6f309003581fafdd78e247cd0fe8b4b7f57ed89a60325b01e6725e8c078f23de">
       <source xml:lang="en">The website you selected is different from the local site. Are you sure you want to compare with this website?</source>
+    </trans-unit>
+    <trans-unit id="++CODE++18fbd85af0e09db6a574a36bc386f8b99645bab8e66ac5833ccc1e7d487e18be">
+      <source xml:lang="en">There are too many connections to show at once. Select an item to see its connections.</source>
     </trans-unit>
     <trans-unit id="++CODE++18f3be2933741b96e56b1e1f70818fcba46ec9c5b3dcd0e28d801eab15791d84">
       <source xml:lang="en">There was a permissions problem with the server</source>
@@ -1457,14 +1931,31 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++0bd7e288337919a633d6237e1c6f79e721699cc0cf3dc0204279215c4f8591c8">
       <source xml:lang="en">There's a problem on the back end</source>
     </trans-unit>
+    <trans-unit id="++CODE++428554d108372d71110cfb6671158523939a3c421101f6ce61fce3663724c12e">
+      <source xml:lang="en">These items have the name in their content, but it might not be a reference.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++a28a2b773e0da2347faa631d0e4e2c7f77c84835974f987b6f99f41f2cd3a448">
+      <source xml:lang="en">These pages also use it in another place:</source>
+    </trans-unit>
     <trans-unit id="++CODE++bcfc420c0358eb6f248fa6328797cfa38fa121baea6320a623280a0d34eeee75">
       <source xml:lang="en">This file was exported with a newer version of the extension. Please update your extension to import this file.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++b5b1fbc29e0d054e243f2f197f26069b90aa99ae29a5693e86f3af4cb64c5add">
+      <source xml:lang="en">This item doesn't reference other items.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++0e3e7d440e3b15c8a26dcc6717b8632e6083b05c7ba667e7c84eae7c97cb4452">
+      <source xml:lang="en">This site has too many items to expand at once. Items expanded: {0}. To see more, expand the other items one at a time.</source>
+      <note>{0} is a number</note>
     </trans-unit>
     <trans-unit id="++CODE++e7de2855a45712e1d967171e4d86f37d4014c2f80a515bc552ed4c4a2984c3e4">
       <source xml:lang="en">This will close all active comparison views. Your local files will not be affected.</source>
     </trans-unit>
     <trans-unit id="++CODE++f9463baef8e56e06230fca093d61bb43810240340033d21ecf4df81e02579913">
       <source xml:lang="en">This will close the active comparison view. Your local files will not be affected.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++872c3980d749edd74e2a369652a7e6d1cea3028e8ba6456b3e817725296ac09b">
+      <source xml:lang="en">Through {0}</source>
+      <note>{0} is the name of the item that a web page uses, and that uses the selected item</note>
     </trans-unit>
     <trans-unit id="++CODE++75d0f748a196d70fe132e890ca21172baae3169ee3f9aa48c27aed5fbe5965bf">
       <source xml:lang="en">Timestamp: {0}</source>
@@ -1475,6 +1966,14 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
       <note>{0} is the localized label of the Technical details section.
 {1} is the localized label of the Copy button.</note>
     </trans-unit>
+    <trans-unit id="++CODE++abf1e3484821f09c67935ae6d26700dc76a52f6e9e4be0dd48762acd372bff17">
+      <source xml:lang="en">To create records</source>
+      <note>Describes how a list uses a web page or a form</note>
+    </trans-unit>
+    <trans-unit id="++CODE++e56926c2bf39a4ae4e144ae65a74823f86eb2d9eb73677dd57bbc28f2a026d7d">
+      <source xml:lang="en">To edit records</source>
+      <note>Describes how a list uses a web page or a form</note>
+    </trans-unit>
     <trans-unit id="++CODE++aa35aa52e18c7f497f8d5e1e80386f17a5275e0ee251eecfa0c75fcb0af11508">
       <source xml:lang="en">To set up manually, open {0} in your site folder ({1}). Copy and run only the commands you still need, in order and one at a time. Run a command marked {2} only if the related read-only check shows that it's needed. Stop if a command fails.</source>
       <note>{0} is the path of the terminal shell and is replaced when the message is shown.
@@ -1483,6 +1982,10 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     </trans-unit>
     <trans-unit id="++CODE++146895a7cbe169cd415f67e9d09afd78a1b0fae2fb059433f6908c56bb4f760f">
       <source xml:lang="en">To set up manually, open {0} in your site folder ({1}). Copy and run only the commands you still need, in order and one at a time. Stop if a command fails.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++84364ae1b80147ffb93490e543718968bf7c15d3fa9d905a91c03fbffebf9ae4">
+      <source xml:lang="en">To show record details</source>
+      <note>Describes how a list uses a web page or a form</note>
     </trans-unit>
     <trans-unit id="++CODE++ea93d6a262ecb87a9fa4d09edbd7654c046597936a8e235fc3949eb01775ff99">
       <source xml:lang="en">Tools</source>
@@ -1495,6 +1998,9 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     </trans-unit>
     <trans-unit id="++CODE++867fdd7098850726bcf424c07a37ed770951cb4b7e0857ba2c8d2db4036552e7">
       <source xml:lang="en">Trust this workspace before downloading a Power Pages site.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++d452330043ecc8ac5cf1976635073d1f3fe79e137406c9b91246584d537ead27">
+      <source xml:lang="en">Trust this workspace before opening the site metadata graph.</source>
     </trans-unit>
     <trans-unit id="++CODE++376e9a2efc99b37cc2d3d220e6378cc945df88bccf112773d06063be954ed7f3">
       <source xml:lang="en">Trust this workspace before you run CodeQL screening.</source>
@@ -1510,6 +2016,13 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     </trans-unit>
     <trans-unit id="++CODE++2e0c2844f4cc45aae9b3a245a58fc426214f112dec1c78523725b659695e9955">
       <source xml:lang="en">Try the setup again.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++baaddf70fb5d432b8bd948ef91d6f910124a6d138edae4d5f000c4610ddc8eae">
+      <source xml:lang="en">Type</source>
+    </trans-unit>
+    <trans-unit id="++CODE++d0cc3cd4949bdd68a836a81f975f5afecb66c8477789cde8f787934d2c209f7b">
+      <source xml:lang="en">URL: {0}</source>
+      <note>{0} is the address of a web page or web file, such as /about-us</note>
     </trans-unit>
     <trans-unit id="++CODE++34077c1b18e274ca17c858b0521d9ff1edd6a164eccb2a24888fc6ed0eb3df35">
       <source xml:lang="en">Unable to clear cache</source>
@@ -1557,8 +2070,26 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++4b8d64fae5d1cbf5f7324782e9b5c430db7c218771e84b0b402a9a4d0ec4bf05">
       <source xml:lang="en">Unmanaged</source>
     </trans-unit>
+    <trans-unit id="++CODE++54b347a1924160d2295cede3c6d5a6f256a840e374f0db7ea6069c0a5ef1efcd">
+      <source xml:lang="en">Unreferenced</source>
+      <note>Describes an item that no other item refers to</note>
+    </trans-unit>
+    <trans-unit id="++CODE++5de79b98e0949f14a5c5394e4f74e522602d3c51a429ccbe5d0ba2bf806d60c0">
+      <source xml:lang="en">Unreferenced: {0}</source>
+      <note>{0} is a number. Unreferenced items are items that no other item refers to.</note>
+    </trans-unit>
     <trans-unit id="++CODE++6af7f93689dd7163536bf6cd39d6c0c70f321dff3d5e661b144b3667f9526977">
       <source xml:lang="en">Unsupported version. This file was created with a newer version of the extension.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++302363855147312c88b99c42fbb7756846f0055e930be7018eee54a66e9fae87">
+      <source xml:lang="en">Up to 2 levels away</source>
+    </trans-unit>
+    <trans-unit id="++CODE++0888ba15fee1b836ea8173f6f6a53460940061818064ff40e929db5dd3c5e001">
+      <source xml:lang="en">Up to 3 levels away</source>
+    </trans-unit>
+    <trans-unit id="++CODE++06a050da65546de7858a81e9d35a4ed3b8d39785e8d93fefb134ded7d840cfd8">
+      <source xml:lang="en">Up, Down</source>
+      <note>Names of arrow keys on a keyboard</note>
     </trans-unit>
     <trans-unit id="++CODE++810c2285d6b0fa110f868e006118426e02a150592009b5f2458e2883d8dcd3c8">
       <source xml:lang="en">Update Extension</source>
@@ -1676,6 +2207,9 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++22932443ac4dda89e62923f41057524f30b3b5a32cf7087da0c6be7e108cadb2">
       <source xml:lang="en">Verifying the Power Pages generator installation...</source>
     </trans-unit>
+    <trans-unit id="++CODE++dcc839a4015c4b7dd9db959a8f757833b8adb92462a751b973386e453c6d58a3">
+      <source xml:lang="en">View</source>
+    </trans-unit>
     <trans-unit id="++CODE++27ce43e2a226ec490d516062d0d927ef2c965197813f8d9ce06f2aeba4617057">
       <source xml:lang="en">View installation guide</source>
     </trans-unit>
@@ -1685,14 +2219,32 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++d941ee96c6f480390012381f9fc0dfd961f2aa803732860e2505a8453700f458">
       <source xml:lang="en">We encountered an error preparing the files for edit.</source>
     </trans-unit>
+    <trans-unit id="++CODE++e864e394ef019e8643317e12a84042660be12a85403d8991ef12900d8c01e636">
+      <source xml:lang="en">Web file</source>
+    </trans-unit>
     <trans-unit id="++CODE++ff174a54d200db312e20f9f72e805df5d0221070730c1d789d642185b1a3b3e5">
       <source xml:lang="en">Web files</source>
+    </trans-unit>
+    <trans-unit id="++CODE++06db2525eea84e7aa0fa2c1d3216ecb62d2bd8b643eefbd5d1c2b0ec58f9528e">
+      <source xml:lang="en">Web link set</source>
+    </trans-unit>
+    <trans-unit id="++CODE++fae9f11dea030429090ff493795648da6286c0ad7bf6845caea0c9ad1eb97fed">
+      <source xml:lang="en">Web page</source>
+    </trans-unit>
+    <trans-unit id="++CODE++c87be06ee7dd51a9dda694724cdc39dfc48e821df353d279816d3a84cddf8fca">
+      <source xml:lang="en">Web role</source>
+    </trans-unit>
+    <trans-unit id="++CODE++47205081f4cc701286f9648b24eda349d862456174376882d0bfe7c75c51a8ce">
+      <source xml:lang="en">Web template</source>
     </trans-unit>
     <trans-unit id="++CODE++e433d73a7af9f003527cded50fa779687d0f923efc1beb323c3c75fd7062899f">
       <source xml:lang="en">Webfile(s) added successfully</source>
     </trans-unit>
     <trans-unit id="++CODE++00dc171124ab430bbbaae51ec39dda1c5e7d045f382f56b1767d9e733292731c">
       <source xml:lang="en">Webpage names should contain only letters, numbers, hyphens, or underscores.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++b5a229ac8becc6035511f432ca6018f581f0627233eada6ae8e12b505d44af7f">
+      <source xml:lang="en">Website</source>
     </trans-unit>
     <trans-unit id="++CODE++ccd9f7afcc6454ab02bcba204f559a9c89947c6e39a7c8651e30799d78ca4fd2">
       <source xml:lang="en">Website ID is not available</source>
@@ -1723,6 +2275,12 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++8f9b77e6e0b4eebac0a0786b761ecfaf5782fd7223b1fb34ae6c6bbe2fd63a9b">
       <source xml:lang="en">What happens next</source>
     </trans-unit>
+    <trans-unit id="++CODE++9a87d71b1266b2ad91ee4e304980094434b8f12931f1b2fa976fdd2cbb99c9d9">
+      <source xml:lang="en">What to show</source>
+    </trans-unit>
+    <trans-unit id="++CODE++36289e89a01bbb1760eea020ea9969eb3f9d90bd895af170679d91af249f5631">
+      <source xml:lang="en">Where items are used</source>
+    </trans-unit>
     <trans-unit id="++CODE++85a39ab345d672ff8ca9b9c6876f3adcacf45ee7c1e2dbd2408fd338bd55e07e">
       <source xml:lang="en">Yes</source>
     </trans-unit>
@@ -1750,6 +2308,18 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     <trans-unit id="++CODE++2f331fb1a2dc318220551bfe23cce130229c1383789e8d8c376fae81af846206">
       <source xml:lang="en">Your selected AI assistant is installed.</source>
     </trans-unit>
+    <trans-unit id="++CODE++509c517ede79fef060a5f3a109fd1f45951eef2c7970b25c20992011e36a4070">
+      <source xml:lang="en">Zoom</source>
+    </trans-unit>
+    <trans-unit id="++CODE++0e47f09a748fa1321dbaee5c8983f8e8f2880b1212956fb4f21ae9d60b88a8b2">
+      <source xml:lang="en">Zoom in</source>
+    </trans-unit>
+    <trans-unit id="++CODE++d7d8b686839fa982fe8525077a60dca6703645f5135613ceb5cd1a245120b056">
+      <source xml:lang="en">Zoom in, zoom out, or fit to the window.</source>
+    </trans-unit>
+    <trans-unit id="++CODE++bc7b631a689b45ca5c51923515d31eb3597b2d9b129d88d0dbee066ee5c35453">
+      <source xml:lang="en">Zoom out</source>
+    </trans-unit>
     <trans-unit id="++CODE++3a928d0a6dd0e0c6b56eb3bf08b20e6361e876fd6b2eeca59f718cbfdc310472">
       <source xml:lang="en">dotnet sdk 6.0 or greater must be installed</source>
       <note>Do not translate 'dotnet' or 'sdk'</note>
@@ -1768,6 +2338,10 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
     </trans-unit>
     <trans-unit id="++CODE++21c9bbf3ca8756722337933b27566345c8aa2794231295a3ede6204329456931">
       <source xml:lang="en">pac pcf init</source>
+    </trans-unit>
+    <trans-unit id="++CODE++3861f3b74f088ebd21bc6aa1399861d62739d7fe5c2d14448178a95709f25da3">
+      <source xml:lang="en">{0} (not found)</source>
+      <note>{0} is an item type, such as Web template</note>
     </trans-unit>
     <trans-unit id="++CODE++1a0339214d26f1499ce28b0304c11fce7c177c9d6df1872ac1e9705760cfdbd8">
       <source xml:lang="en">{0} ({1} file)</source>
@@ -1805,6 +2379,22 @@ The {3} represents Dataverse Environment's Organization ID (GUID)</note>
       <note>{0} is the agent host display name and is replaced when the message is shown.
 {1} is the localized label of the Check again button.
 Do not translate 'VS Code' as it is a product name.</note>
+    </trans-unit>
+    <trans-unit id="++CODE++f896ac5f9ac1d86bdc9066f683c8c5ae9aeb0693c5ba96c0fb8ac69342b8332a">
+      <source xml:lang="en">{0} of {1} items</source>
+      <note>{0} is the number of items that are shown. {1} is the number of items in the site.</note>
+    </trans-unit>
+    <trans-unit id="++CODE++2e696d22c52f1f8eb29dfb3715b5537f31be2c19e533f9befad96b5a803a9ff1">
+      <source xml:lang="en">{0}, and {1} more</source>
+      <note>{0} is a list of item names, such as Home, About us. {1} is the number of items that aren't in the list.</note>
+    </trans-unit>
+    <trans-unit id="++CODE++74fb38d09d2546bbb59349d97376ee8fc1293cfc7ea586a11c790a42cb0512fa">
+      <source xml:lang="en">{0}, {1}. References: {2}. Referenced by: {3}.</source>
+      <note>{0} is an item name. {1} is an item type, such as Web template. {2} and {3} are numbers.</note>
+    </trans-unit>
+    <trans-unit id="++CODE++697cda4ae6d21335fc4931a0b67315ac8347b05a9e89bf12e1a5717e32ddfd0c">
+      <source xml:lang="en">{0}: {1}</source>
+      <note>{0} is an item type, such as Web page. {1} is a list of items of that type, such as Home, About us</note>
     </trans-unit>
     <trans-unit id="++CODE++21471e6993c28688e252bf884db38022cef15af0126d3d7f68c5e4a6c4dfd9d3">
       <source xml:lang="en">{0}: {1} (Remote ↔ Local)</source>
@@ -2077,6 +2667,9 @@ The second line should be '[TRANSLATION HERE](command:powerplatform-walkthrough.
     </trans-unit>
     <trans-unit id="microsoft.powerplatform.pages.actionsHub.configuration.confirmDifferentWebsiteComparison.description">
       <source xml:lang="en">Show a confirmation dialog when comparing with a different website than the local site. Set to false to suppress this confirmation.</source>
+    </trans-unit>
+    <trans-unit id="microsoft.powerplatform.pages.configuration.enableReferenceCounts.description">
+      <source xml:lang="en">Show how many items refer to a web template, content snippet, or other Power Pages item above its content. Select the number to see the item in the site metadata graph.</source>
     </trans-unit>
     <trans-unit id="microsoft.powerplatform.pages.configuration.enableMetadataHints.description">
       <source xml:lang="en">Show names, definition links, and table permission scope labels in local Power Pages YAML metadata files on VS Code Desktop.</source>

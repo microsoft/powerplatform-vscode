@@ -240,4 +240,42 @@ const webWorkerConfig = {
     ]
 };
 
-module.exports = [nodeConfig, webConfig, webWorkerConfig];
+/** @type script that runs inside the site metadata graph webview, on both desktop and web */
+const webviewConfig = {
+    mode: 'production',
+    target: 'web',
+    entry: {
+        metadataGraph: './src/common/metadata-graph/webview/main.ts',
+    },
+    output: {
+        filename: '[name].js',
+        path: path.join(__dirname, './dist/webview'),
+    },
+    resolve: {
+        extensions: ['.ts', '.js']
+    },
+    module: {
+        rules: [{
+            test: /\.ts$/,
+            exclude: /node_modules/,
+            use: [{
+                loader: 'ts-loader',
+                options: {
+                    // Webview code needs DOM types, which conflict with the web worker types in the main project.
+                    configFile: path.resolve(__dirname, 'src/common/metadata-graph/webview/tsconfig.json'),
+                    instance: 'webview'
+                }
+            }]
+        }, {
+            // Icons are inlined, so that styles can color them.
+            test: /\.svg$/,
+            type: 'asset/source'
+        }]
+    },
+    performance: {
+        hints: false
+    },
+    devtool: 'source-map'
+};
+
+module.exports = [nodeConfig, webConfig, webWorkerConfig, webviewConfig];

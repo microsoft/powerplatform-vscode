@@ -11,9 +11,16 @@
   "Unable to fetch website details": "Unable to fetch website details",
   "Multiple websites found. Please select one.": "Multiple websites found. Please select one.",
   "Microsoft wants your feedback": "Microsoft wants your feedback",
+  "Some site metadata couldn't be loaded, so the graph is incomplete. Affected types: {0}. Select Refresh to try again./{0} is a list of site metadata types, such as Web page, Page template": {
+    "message": "Some site metadata couldn't be loaded, so the graph is incomplete. Affected types: {0}. Select Refresh to try again.",
+    "comment": [
+      "{0} is a list of site metadata types, such as Web page, Page template"
+    ]
+  },
   "Preview site": "Preview site",
   "Open in Power Pages studio": "Open in Power Pages studio",
   "Open in VS Code Desktop": "Open in VS Code Desktop",
+  "Site metadata graph": "Site metadata graph",
   "Preview site URL is not valid": "Preview site URL is not valid",
   "Opening preview site...": "Opening preview site...",
   "Power Pages studio URL is not available": "Power Pages studio URL is not available",
@@ -60,6 +67,460 @@
   "Active auth profile is not found or has expired. To create a new auth profile, enter the environment URL.": "Active auth profile is not found or has expired. To create a new auth profile, enter the environment URL.",
   "Error creating auth profile for org": "Error creating auth profile for org",
   "Creating new authentication profile": "Creating new authentication profile",
+  "Manage workspace trust": "Manage workspace trust",
+  "Trust this workspace before opening the site metadata graph.": "Trust this workspace before opening the site metadata graph.",
+  "No references found": "No references found",
+  "Referenced by 1 item": "Referenced by 1 item",
+  "Referenced by {0} items/{0} is a number that's larger than 1. Shown above the content of a site metadata item, such as a web template.": {
+    "message": "Referenced by {0} items",
+    "comment": [
+      "{0} is a number that's larger than 1. Shown above the content of a site metadata item, such as a web template."
+    ]
+  },
+  "Show in the site metadata graph": "Show in the site metadata graph",
+  "Website": "Website",
+  "Web page": "Web page",
+  "Page template": "Page template",
+  "Web template": "Web template",
+  "Content snippet": "Content snippet",
+  "Web file": "Web file",
+  "Basic form": "Basic form",
+  "Multistep form": "Multistep form",
+  "Form step": "Form step",
+  "List": "List",
+  "Web link set": "Web link set",
+  "Site marker": "Site marker",
+  "Site setting": "Site setting",
+  "Table permission": "Table permission",
+  "Web role": "Web role",
+  "Server logic": "Server logic",
+  "Other": "Other",
+  "As parent page/Describes how one item uses another. For example, the About page uses the Home page as its parent page.": {
+    "message": "As parent page",
+    "comment": [
+      "Describes how one item uses another. For example, the About page uses the Home page as its parent page."
+    ]
+  },
+  "As header/Describes how a website uses a web template": {
+    "message": "As header",
+    "comment": [
+      "Describes how a website uses a web template"
+    ]
+  },
+  "As footer/Describes how a website uses a web template": {
+    "message": "As footer",
+    "comment": [
+      "Describes how a website uses a web template"
+    ]
+  },
+  "As parent permission/Describes how a table permission uses another table permission": {
+    "message": "As parent permission",
+    "comment": [
+      "Describes how a table permission uses another table permission"
+    ]
+  },
+  "As redirect page/Describes how a form uses a web page: people go to the page after they submit the form": {
+    "message": "As redirect page",
+    "comment": [
+      "Describes how a form uses a web page: people go to the page after they submit the form"
+    ]
+  },
+  "As first step/Describes how a multistep form uses a form step": {
+    "message": "As first step",
+    "comment": [
+      "Describes how a multistep form uses a form step"
+    ]
+  },
+  "As next step/Describes how a form step uses another form step": {
+    "message": "As next step",
+    "comment": [
+      "Describes how a form step uses another form step"
+    ]
+  },
+  "As previous step/Describes how a form step uses another form step": {
+    "message": "As previous step",
+    "comment": [
+      "Describes how a form step uses another form step"
+    ]
+  },
+  "As next step when the condition isn't met/Describes how a form step uses another form step": {
+    "message": "As next step when the condition isn't met",
+    "comment": [
+      "Describes how a form step uses another form step"
+    ]
+  },
+  "As source of its record/Describes how a form step uses another form step": {
+    "message": "As source of its record",
+    "comment": [
+      "Describes how a form step uses another form step"
+    ]
+  },
+  "To create records/Describes how a list uses a web page or a form": {
+    "message": "To create records",
+    "comment": [
+      "Describes how a list uses a web page or a form"
+    ]
+  },
+  "To edit records/Describes how a list uses a web page or a form": {
+    "message": "To edit records",
+    "comment": [
+      "Describes how a list uses a web page or a form"
+    ]
+  },
+  "To show record details/Describes how a list uses a web page or a form": {
+    "message": "To show record details",
+    "comment": [
+      "Describes how a list uses a web page or a form"
+    ]
+  },
+  "As parent link/Describes how a web link uses another web link": {
+    "message": "As parent link",
+    "comment": [
+      "Describes how a web link uses another web link"
+    ]
+  },
+  "As publishing state/Describes how a web page uses a publishing state": {
+    "message": "As publishing state",
+    "comment": [
+      "Describes how a web page uses a publishing state"
+    ]
+  },
+  "In its settings/Describes where a list or a form refers to another item": {
+    "message": "In its settings",
+    "comment": [
+      "Describes where a list or a form refers to another item"
+    ]
+  },
+  "In its subgrid settings/Describes where a form refers to another item": {
+    "message": "In its subgrid settings",
+    "comment": [
+      "Describes where a form refers to another item"
+    ]
+  },
+  "Site metadata graph: {0}/{0} is the site name": {
+    "message": "Site metadata graph: {0}",
+    "comment": [
+      "{0} is the site name"
+    ]
+  },
+  "Loading site metadata...": "Loading site metadata...",
+  "Arranging items: {0}. This can take a few seconds./{0} is the number of items in a graph that's about to be shown": {
+    "message": "Arranging items: {0}. This can take a few seconds.",
+    "comment": [
+      "{0} is the number of items in a graph that's about to be shown"
+    ]
+  },
+  "Refresh": "Refresh",
+  "Follow the open file": "Follow the open file",
+  "Search by name": "Search by name",
+  "Clear search": "Clear search",
+  "Search results": "Search results",
+  "No items have this name.": "No items have this name.",
+  "More results: {0}. Enter more of the name to narrow them down./{0} is a number": {
+    "message": "More results: {0}. Enter more of the name to narrow them down.",
+    "comment": [
+      "{0} is a number"
+    ]
+  },
+  "Filter and legend": "Filter and legend",
+  "Filters on: {0}/{0} is a number": {
+    "message": "Filters on: {0}",
+    "comment": [
+      "{0} is a number"
+    ]
+  },
+  "Show only": "Show only",
+  "Unreferenced/Describes an item that no other item refers to": {
+    "message": "Unreferenced",
+    "comment": [
+      "Describes an item that no other item refers to"
+    ]
+  },
+  "Not found/Describes an item that the site's content refers to, but that isn't in its metadata": {
+    "message": "Not found",
+    "comment": [
+      "Describes an item that the site's content refers to, but that isn't in its metadata"
+    ]
+  },
+  "Unreferenced: {0}/{0} is a number. Unreferenced items are items that no other item refers to.": {
+    "message": "Unreferenced: {0}",
+    "comment": [
+      "{0} is a number. Unreferenced items are items that no other item refers to."
+    ]
+  },
+  "Not found: {0}/{0} is the number of items that the site's content refers to, but that aren't in its metadata": {
+    "message": "Not found: {0}",
+    "comment": [
+      "{0} is the number of items that the site's content refers to, but that aren't in its metadata"
+    ]
+  },
+  "Help for this view": "Help for this view",
+  "View": "View",
+  "Connections": "Connections",
+  "Hierarchy": "Hierarchy",
+  "Graph": "Graph",
+  "Arrange by": "Arrange by",
+  "Site structure": "Site structure",
+  "Where items are used": "Where items are used",
+  "Show all connections": "Show all connections",
+  "Expand all": "Expand all",
+  "Collapse all": "Collapse all",
+  "Items below: {0}/{0} is a number. Describes an item in a hierarchy.": {
+    "message": "Items below: {0}",
+    "comment": [
+      "{0} is a number. Describes an item in a hierarchy."
+    ]
+  },
+  "This site has too many items to expand at once. Items expanded: {0}. To see more, expand the other items one at a time./{0} is a number": {
+    "message": "This site has too many items to expand at once. Items expanded: {0}. To see more, expand the other items one at a time.",
+    "comment": [
+      "{0} is a number"
+    ]
+  },
+  "There are too many connections to show at once. Select an item to see its connections.": "There are too many connections to show at once. Select an item to see its connections.",
+  "Show more": "Show more",
+  "Show previous": "Show previous",
+  "Items left: {0}/{0} is the number of items in a long list that aren't shown yet": {
+    "message": "Items left: {0}",
+    "comment": [
+      "{0} is the number of items in a long list that aren't shown yet"
+    ]
+  },
+  "Site metadata hierarchy": "Site metadata hierarchy",
+  "Zoom": "Zoom",
+  "Zoom in": "Zoom in",
+  "Zoom out": "Zoom out",
+  "Fit to window": "Fit to window",
+  "Move the view": "Move the view",
+  "Move left": "Move left",
+  "Move right": "Move right",
+  "Move up": "Move up",
+  "Move down": "Move down",
+  "Item types": "Item types",
+  "Show all": "Show all",
+  "Hide all": "Hide all",
+  "Reference types": "Reference types",
+  "Configuration (solid line)": "Configuration (solid line)",
+  "Content (dashed line)": "Content (dashed line)",
+  "Selection cleared": "Selection cleared",
+  "See connections": "See connections",
+  "Go back to the previous item": "Go back to the previous item",
+  "Go forward to the next item": "Go forward to the next item",
+  "History": "History",
+  "Search for an item to see what it references and what references it.": "Search for an item to see what it references and what references it.",
+  "Most referenced items": "Most referenced items",
+  "This item doesn't reference other items.": "This item doesn't reference other items.",
+  "No items reference this one.": "No items reference this one.",
+  "What to show": "What to show",
+  "Direct: {0}/{0} is the number of items that refer to the selected item themselves": {
+    "message": "Direct: {0}",
+    "comment": [
+      "{0} is the number of items that refer to the selected item themselves"
+    ]
+  },
+  "Pages: {0}/{0} is the number of web pages that use the selected item, also through other items": {
+    "message": "Pages: {0}",
+    "comment": [
+      "{0} is the number of web pages that use the selected item, also through other items"
+    ]
+  },
+  "Most pages": "Most pages",
+  "Pages that use it ({0})/{0} is a number. Heading for the web pages that use the selected item, also through other items.": {
+    "message": "Pages that use it ({0})",
+    "comment": [
+      "{0} is a number. Heading for the web pages that use the selected item, also through other items."
+    ]
+  },
+  "On most pages/Heading for the web pages that show the selected item, because it's in the site's header or footer": {
+    "message": "On most pages",
+    "comment": [
+      "Heading for the web pages that show the selected item, because it's in the site's header or footer"
+    ]
+  },
+  "The site's header or footer uses this item, so it's on every page that shows them.": "The site's header or footer uses this item, so it's on every page that shows them.",
+  "These pages also use it in another place:": "These pages also use it in another place:",
+  "No pages use this item.": "No pages use this item.",
+  "Through {0}/{0} is the name of the item that a web page uses, and that uses the selected item": {
+    "message": "Through {0}",
+    "comment": [
+      "{0} is the name of the item that a web page uses, and that uses the selected item"
+    ]
+  },
+  "Open file": "Open file",
+  "Choose a file to open": "Choose a file to open",
+  "Clear selection": "Clear selection",
+  "Show in graph": "Show in graph",
+  "All items": "All items",
+  "Direct references only": "Direct references only",
+  "Up to 2 levels away": "Up to 2 levels away",
+  "Up to 3 levels away": "Up to 3 levels away",
+  "References ({0})/{0} is a number. Heading for the items that the selected item refers to.": {
+    "message": "References ({0})",
+    "comment": [
+      "{0} is a number. Heading for the items that the selected item refers to."
+    ]
+  },
+  "Referenced by ({0})/{0} is a number. Heading for the items that refer to the selected item.": {
+    "message": "Referenced by ({0})",
+    "comment": [
+      "{0} is a number. Heading for the items that refer to the selected item."
+    ]
+  },
+  "Open the file at: {0}/{0} is a line of code": {
+    "message": "Open the file at: {0}",
+    "comment": [
+      "{0} is a line of code"
+    ]
+  },
+  "Mentioned in ({0})/{0} is a number. Heading for the items that have the name of the selected item in their content.": {
+    "message": "Mentioned in ({0})",
+    "comment": [
+      "{0} is a number. Heading for the items that have the name of the selected item in their content."
+    ]
+  },
+  "These items have the name in their content, but it might not be a reference.": "These items have the name in their content, but it might not be a reference.",
+  "None": "None",
+  "URL: {0}/{0} is the address of a web page or web file, such as /about-us": {
+    "message": "URL: {0}",
+    "comment": [
+      "{0} is the address of a web page or web file, such as /about-us"
+    ]
+  },
+  "{0}: {1}/{0} is an item type, such as Web page. {1} is a list of items of that type, such as Home, About us": {
+    "message": "{0}: {1}",
+    "comment": [
+      "{0} is an item type, such as Web page. {1} is a list of items of that type, such as Home, About us"
+    ]
+  },
+  "{0}, and {1} more/{0} is a list of item names, such as Home, About us. {1} is the number of items that aren't in the list.": {
+    "message": "{0}, and {1} more",
+    "comment": [
+      "{0} is a list of item names, such as Home, About us. {1} is the number of items that aren't in the list."
+    ]
+  },
+  "Site content references this item, but it isn't in the site metadata. Check the name, or add the item.": "Site content references this item, but it isn't in the site metadata. Check the name, or add the item.",
+  "No references found. Power Pages, a script, or another app might still use this item, so check before you delete it.": "No references found. Power Pages, a script, or another app might still use this item, so check before you delete it.",
+  "{0} (not found)/{0} is an item type, such as Web template": {
+    "message": "{0} (not found)",
+    "comment": [
+      "{0} is an item type, such as Web template"
+    ]
+  },
+  "{0}, {1}. References: {2}. Referenced by: {3}./{0} is an item name. {1} is an item type, such as Web template. {2} and {3} are numbers.": {
+    "message": "{0}, {1}. References: {2}. Referenced by: {3}.",
+    "comment": [
+      "{0} is an item name. {1} is an item type, such as Web template. {2} and {3} are numbers."
+    ]
+  },
+  "Site metadata items": "Site metadata items",
+  "The item in the center is between the items that reference it and the items that it references. Select another item to move it to the center. Select code to open the file where the reference is.": "The item in the center is between the items that reference it and the items that it references. Select another item to move it to the center. Select code to open the file where the reference is.",
+  "Each item appears once. Point to an item to see its other connections, or select it to keep them. Double-click an item to open its file.": "Each item appears once. Point to an item to see its other connections, or select it to keep them. Double-click an item to open its file.",
+  "Select an item to highlight its connections. Double-click an item to open its file. Drag to move the graph, and scroll to zoom.": "Select an item to highlight its connections. Double-click an item to open its file. Drag to move the graph, and scroll to zoom.",
+  "Select an item to see its details. Double-click an item to open its file. Select a column heading to sort.": "Select an item to see its details. Double-click an item to open its file. Select a column heading to sort.",
+  "Keyboard": "Keyboard",
+  "Arrow keys/Name of the keys with arrows on a keyboard": {
+    "message": "Arrow keys",
+    "comment": [
+      "Name of the keys with arrows on a keyboard"
+    ]
+  },
+  "Up, Down/Names of arrow keys on a keyboard": {
+    "message": "Up, Down",
+    "comment": [
+      "Names of arrow keys on a keyboard"
+    ]
+  },
+  "Left, Right/Names of arrow keys on a keyboard": {
+    "message": "Left, Right",
+    "comment": [
+      "Names of arrow keys on a keyboard"
+    ]
+  },
+  "Page Up, Page Down/Names of keys on a keyboard": {
+    "message": "Page Up, Page Down",
+    "comment": [
+      "Names of keys on a keyboard"
+    ]
+  },
+  "Space/Name of a key on a keyboard": {
+    "message": "Space",
+    "comment": [
+      "Name of a key on a keyboard"
+    ]
+  },
+  "Enter/Name of a key on a keyboard": {
+    "message": "Enter",
+    "comment": [
+      "Name of a key on a keyboard"
+    ]
+  },
+  "Escape/Name of a key on a keyboard": {
+    "message": "Escape",
+    "comment": [
+      "Name of a key on a keyboard"
+    ]
+  },
+  "Backspace/Name of a key on a keyboard": {
+    "message": "Backspace",
+    "comment": [
+      "Name of a key on a keyboard"
+    ]
+  },
+  "Move between items.": "Move between items.",
+  "Move to a nearby item.": "Move to a nearby item.",
+  "Move through all items.": "Move through all items.",
+  "Move between the columns.": "Move between the columns.",
+  "Expand or collapse an item.": "Expand or collapse an item.",
+  "Select an item.": "Select an item.",
+  "Move an item to the center.": "Move an item to the center.",
+  "Open the file of an item.": "Open the file of an item.",
+  "Clear the selection.": "Clear the selection.",
+  "Go back to the previous item.": "Go back to the previous item.",
+  "Zoom in, zoom out, or fit to the window.": "Zoom in, zoom out, or fit to the window.",
+  "No items to show. Select more item types in the filter.": "No items to show. Select more item types in the filter.",
+  "No site metadata was found.": "No site metadata was found.",
+  "Name": "Name",
+  "Type": "Type",
+  "References": "References",
+  "Referenced by": "Referenced by",
+  "{0} of {1} items/{0} is the number of items that are shown. {1} is the number of items in the site.": {
+    "message": "{0} of {1} items",
+    "comment": [
+      "{0} is the number of items that are shown. {1} is the number of items in the site."
+    ]
+  },
+  "Items shown: {0} of {1}. References shown: {2}./{0}, {1}, and {2} are numbers": {
+    "message": "Items shown: {0} of {1}. References shown: {2}.",
+    "comment": [
+      "{0}, {1}, and {2} are numbers"
+    ]
+  },
+  "Matching items: {0}./{0} is a number": {
+    "message": "Matching items: {0}.",
+    "comment": [
+      "{0} is a number"
+    ]
+  },
+  "Matching items in hidden types: {0}./{0} is a number. Hidden types are item types that aren't selected in the filter.": {
+    "message": "Matching items in hidden types: {0}.",
+    "comment": [
+      "{0} is a number. Hidden types are item types that aren't selected in the filter."
+    ]
+  },
+  "Selected: {0}/{0} describes the selected item": {
+    "message": "Selected: {0}",
+    "comment": [
+      "{0} describes the selected item"
+    ]
+  },
+  "The site metadata couldn't be loaded.": "The site metadata couldn't be loaded.",
+  "No file is available for {0}. If the site is still loading, wait a moment, and then try again./{0} is the name of a site metadata item, such as a web page": {
+    "message": "No file is available for {0}. If the site is still loading, wait a moment, and then try again.",
+    "comment": [
+      "{0} is the name of a site metadata item, such as a web page"
+    ]
+  },
+  "Select a file to open": "Select a file to open",
   "Unable to locate website root folder.": "Unable to locate website root folder.",
   "Start creating": "Start creating",
   "Copy": "Copy",
@@ -492,6 +953,11 @@
   "Site download failed. Please try again later.": "Site download failed. Please try again later.",
   "No differences found between the remote site and your local workspace.": "No differences found between the remote site and your local workspace.",
   "Comparing files...": "Comparing files...",
+  "Explore how the pages, templates, snippets, and other metadata in your site are connected": "Explore how the pages, templates, snippets, and other metadata in your site are connected",
+  "No Power Pages site was found. Open a folder that contains a site, and then try again.": "No Power Pages site was found. Open a folder that contains a site, and then try again.",
+  "Open folder": "Open folder",
+  "Select a site to show in the graph": "Select a site to show in the graph",
+  "The site metadata graph couldn't be opened. Try again.": "The site metadata graph couldn't be opened. Try again.",
   "Site Comparison": "Site Comparison",
   "Find differences between your remote site and local workspace": "Find differences between your remote site and local workspace",
   "Click to compare your local site with an environment": "Click to compare your local site with an environment",
@@ -687,6 +1153,12 @@
     "message": "{0}: {1} (Remote ↔ Local)",
     "comment": [
       "Title for the diff editor when comparing a single file."
+    ]
+  },
+  "Some files couldn't be read, so the graph is incomplete. Check that they contain valid YAML, and then select Refresh. Files: {0}/{0} is a list of file paths. Refresh is a button in the site metadata graph.": {
+    "message": "Some files couldn't be read, so the graph is incomplete. Check that they contain valid YAML, and then select Refresh. Files: {0}",
+    "comment": [
+      "{0} is a list of file paths. Refresh is a button in the site metadata graph."
     ]
   },
   "{0} binary file(s) (e.g., images) were skipped as they cannot be displayed in the diff viewer. You can view them individually in the file tree./Message shown when binary files are skipped in the multi-diff view.": {
