@@ -32,7 +32,7 @@
       </trans-unit>
       <trans-unit id="++CODE++7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7">
         <source xml:lang="en">Account</source>
-        <target state="new">Account</target>
+        <target state="translated">取引先企業</target>
       </trans-unit>
       <trans-unit id="++CODE++20e183e54ca33b94a25f921f68c75c4ec47212f2d94ee04e6fe4b564b96d2826">
         <source xml:lang="en">Accounts don't match, data may not load.</source>
@@ -481,7 +481,7 @@ CodeQL 拡張パネルで使用可能なクエリを確認します。</target>
       </trans-unit>
       <trans-unit id="++CODE++2b5c3d26721ae9c350cf3009318b626f0fc8a90b4a2ac0ca8099c05aa849282e">
         <source xml:lang="en">Contact</source>
-        <target state="new">Contact</target>
+        <target state="translated">取引先担当者</target>
       </trans-unit>
       <trans-unit id="++CODE++31fbef162594de01bab0cd525c51f74de7bcb15063029fa1a54b2cf5944c80d8">
         <source xml:lang="en">Continue</source>
@@ -588,7 +588,7 @@ CodeQL 拡張パネルで使用可能なクエリを確認します。</target>
       </trans-unit>
       <trans-unit id="++CODE++494ca78f7374e46fb2de9ad9f2dbd4aaae89b50b2ca044177a1566a59e06627e">
         <source xml:lang="en">Custom</source>
-        <target state="new">Custom</target>
+        <target state="translated">カスタム</target>
       </trans-unit>
       <trans-unit id="++CODE++ec1f0e40eb1d8b21b1c3e73679727c461ad9922cea5648859e5446ded7f9c97f">
         <source xml:lang="en">Data Model:</source>
@@ -1012,7 +1012,7 @@ The {3} represents Solution's Type (Managed or Unmanaged), but that test is loca
       </trans-unit>
       <trans-unit id="++CODE++a258b30f88c30650e73073d5bdde5cfcc6987100ae62d37789e5c46a0d85b7c6">
         <source xml:lang="en">Global</source>
-        <target state="new">Global</target>
+        <target state="translated">グローバル</target>
       </trans-unit>
       <trans-unit id="++CODE++89897ae1567765f0180fbb840e4b280ba70c63f91e80834819dbdb1082e1abb4">
         <source xml:lang="en">Go to terminal</source>
@@ -1329,7 +1329,7 @@ URL: {1}
       </trans-unit>
       <trans-unit id="++CODE++afa4ffc493f5d679a0014ff389a563845aa6341a349d95d44284e26386dff958">
         <source xml:lang="en">Open metadata definition</source>
-        <target state="new">Open metadata definition</target>
+        <target state="translated">メタデータ定義を開く</target>
       </trans-unit>
       <trans-unit id="++CODE++87fe691d426d47ee588ac957e12a9936b94fe6d70fd9ef97c92f7af1671ed9a0">
         <source xml:lang="en">Opening in VS Code Desktop. If it doesn't open or shows an error, you may need to install VS Code or update the Power Platform extension.</source>
@@ -1386,7 +1386,7 @@ URL: {1}
       </trans-unit>
       <trans-unit id="++CODE++5f7953f7c9b6ba16602898e540795140db39847cf03fd10d32ef636cded0360e">
         <source xml:lang="en">Parent</source>
-        <target state="new">Parent</target>
+        <target state="translated">親</target>
       </trans-unit>
       <trans-unit id="++CODE++116904ea5ee4dd82af7e3da21c5c14755024f98a1e619bdefc161e1d832dbdb2">
         <source xml:lang="en">Please enter a name for the content snippet.</source>
@@ -1678,7 +1678,7 @@ URL: {1}
       </trans-unit>
       <trans-unit id="++CODE++85bc0f95858d757232c2f3662d3edb11168ddbfb426bfc240b478dc444308c9b">
         <source xml:lang="en">Self</source>
-        <target state="new">Self</target>
+        <target state="translated">セルフ</target>
       </trans-unit>
       <trans-unit id="++CODE++f460c321b3d56be39d9fae8946e759608e6b8f34c0378aaa91e2996b2bd8f2b5">
         <source xml:lang="en">Server Logic debugging requires an open workspace.</source>
@@ -2755,7 +2755,7 @@ The second line should be '[TRANSLATION HERE](command:powerplatform-walkthrough.
       </trans-unit>
       <trans-unit id="microsoft.powerplatform.pages.configuration.enableMetadataHints.description">
         <source xml:lang="en">Show names, definition links, and table permission scope labels in local Power Pages YAML metadata files on VS Code Desktop.</source>
-        <target state="new">Show names, definition links, and table permission scope labels in local Power Pages YAML metadata files on VS Code Desktop.</target>
+        <target state="translated">VS Code デスクトップのローカル Power Pages YAML メタデータ ファイルに、名前、定義へのリンク、テーブルのアクセス許可のスコープを示すラベルを表示します。</target>
       </trans-unit>
       <trans-unit id="microsoft.powerplatform.pages.actionsHub.siteDetails.title">
         <source xml:lang="en">Site Details</source>
